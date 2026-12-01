@@ -10,22 +10,6 @@ name: Release
 # - By hand (Actions > Release > Run workflow): a draft of tauri.conf.json's version, which a
 #   maintainer reviews and publishes.
 on:
-  push:
-    branches: [main]
-    # Nothing in these reaches the app: no release for them. Not release.yml itself: a fix to it
-    # ships the commits waiting behind it.
-    paths-ignore:
-      - README.md
-      - CHANGELOG.md
-      - NOTICE.md
-      - LICENSE
-      - .gitignore
-      - docs/**
-      - server/**
-      - web/**
-      - .github/FUNDING.yml
-      - .github/workflows/ci.yml
-      - .github/workflows/winget.yml
   workflow_dispatch:
 
 permissions:
