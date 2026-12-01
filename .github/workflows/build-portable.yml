@@ -1,0 +1,81 @@
+
+name: Build Portable
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Strawberry Perl and Inno Setup
+        shell: pwsh
+        run: |
+          choco install strawberryperl --no-progress -y
+          choco upgrade innosetup --no-progress -y
+
+      - name: Add Strawberry Perl to PATH
+        shell: pwsh
+        run: |
+          $perl = Get-ChildItem "C:\Strawberry" -Filter perl.exe -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\perl\\bin\\perl.exe$' } |
+            Select-Object -First 1
+
+          if (-not $perl) {
+            throw "Strawberry Perl not found"
+          }
+
+          $perlDir = Split-Path $perl.FullName
+          $perlDir | Out-File -FilePath $env:GITHUB_PATH -Append
+          "C:\Strawberry\c\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+          & $perl.FullName -v
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build portable executable
+        run: npm run tauri build -- --no-bundle
+
+      - name: Generate SHA256
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "dist-installer\RoALT-Setup-*.exe" |
+            Select-Object -First 1
+
+          if (-not $setup) {
+            throw "Installer not found"
+          }
+
+          $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($setup.Name)" |
+            Out-File "dist-installer\SHA256SUMS.txt"
+
+      - name: Upload portable executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoALT-Portable-Windows
+          path: src-tauri/target/release/*.exe
+          if-no-files-found: error
+          retention-days: 14
