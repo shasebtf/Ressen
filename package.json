@@ -1,7 +1,7 @@
 {
   "name": "roalt",
   "private": true,
-  "version": "1.5.1f",
+  "version": "1.5.1+f",
   "license": "MIT",
   "type": "module",
   "scripts": {
