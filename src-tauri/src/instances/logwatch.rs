@@ -56,7 +56,7 @@ pub const SENSITIVE: [&str; 7] = ["gameinfo", "ticket", "placelauncher", "roblos
 const TELEPORT: &str = "UgcExperienceController: doTeleport";
 /// Not `[DFLog::NetworkClient] Client:Disconnect`: Roblox logs it too when it moves a client to
 /// another server and that works (no join line follows, only "Replicator created").
-const DISCONNECTS: [&str; 7] = [
+const DISCONNECTS: [&str; 8] = [
     // The last line when a game drops the client ("Disconnected from game, please reconnect"),
     // with none of the others before it: without it such a client stayed "In game".
     "Client has been disconnected with reason",
