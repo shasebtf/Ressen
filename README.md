@@ -1,6 +1,4 @@
-This is a fork of RoAlt, to fix some error.
-
-<br>
+<div align="center">This is a fork of RoAlt, to fix some error.</div>
 
 <div align="center">
 
