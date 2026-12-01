@@ -1,3 +1,7 @@
+This is a fork of RoAlt, to fix some error.
+
+<br>
+
 <div align="center">
 
 <img src="docs/images/banner-wide.png" alt="RoALT: every Roblox alt, one click from any game. Free account manager and multi-client launcher for Windows." width="100%">
