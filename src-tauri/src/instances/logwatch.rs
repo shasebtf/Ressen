@@ -66,6 +66,7 @@ const DISCONNECTS: [&str; 7] = [
     "Sending disconnect with reason",
     "Disconnected from server for reason",
     "Connection closed by server",
+    "Failed to connect to server after falling back",
 ];
 
 /// The text of Roblox's error 403 dialog. As reported by players, not seen in a log yet: if Roblox
