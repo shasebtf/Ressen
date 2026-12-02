@@ -1,8 +1,6 @@
-<div align="center">Ressen a fork of RoAlt designed to fix some of RoAlt’s issues. This project has nothing to do with RoAlt and is not RoAlt itself.</div>
+<div align="center">Ressen is an independent fork of RoAlt, created to fix some of RoAlt's issues. This project is not affiliated with, sponsored by, or endorsed by the authors of RoAlt.</div>
 
 <br>
-
-[**⬇ Download**](https://github.com/shasebtf/Ressen/releases/latest) &nbsp;·&nbsp;
 
 ## 📥 Install
 
