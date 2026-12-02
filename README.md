@@ -32,7 +32,7 @@ uninstaller leaves that folder alone: delete it yourself.
 
 ## ⚖️ License
 
-[MIT](LICENSE). The license covers the code, not the Ressen name or logo; see [NOTICE](NOTICE.md) before you fork or reuse it.
+[MIT](LICENSE). The license covers the code, not the Ressen name or logo.
 
 <br>
 
