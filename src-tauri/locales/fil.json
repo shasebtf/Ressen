@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Dapat nasa pagitan ng 5 at 300 segundo ang pagbura ng clipboard.",
   "Cache time must be between 1 minute and 24 hours.": "Dapat nasa pagitan ng 1 minuto at 24 na oras ang cache time.",
   "The restart limit must be between 1 and 20.": "Dapat nasa pagitan ng 1 at 20 ang restart limit.",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "Dapat nasa pagitan ng 30 at 900 segundo ang timeout sa pagsisimula nang walang window.",
   "The restart window must be between 1 minute and 4 hours.": "Dapat nasa pagitan ng 1 minuto at 4 na oras ang restart window.",
   "The close grace must be between 1 and 60 seconds.": "Dapat nasa pagitan ng 1 at 60 segundo ang palugit sa pagsara.",
   "Anti-AFK must press a key every 1 to 19 minutes.": "Dapat pumindot ng key ang Anti-AFK kada 1 hanggang 19 minuto.",

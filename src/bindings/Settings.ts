@@ -67,10 +67,16 @@ launchDelayMs: number,
  */
 autoRejoin: boolean, 
 /**
- * Relaunch a client that ended without Ressen closing it or stopped responding (a window
- * closed by hand looks the same, so it is opt-in), within the breaker.
+ * Relaunch a client that ended without Ressen closing it, stopped responding, or stayed
+ * Starting without a window past `startupWindowTimeoutS` (a window closed by hand looks the same,
+ * so it is opt-in), within the breaker.
  */
 autoRestartOnCrash: boolean, 
+/**
+ * Seconds a directly followed client may stay Starting without a window before Auto-restart
+ * treats it as hung (30..=900).
+ */
+startupWindowTimeoutS: number,
 /**
  * Crash breaker: at most this many rejoins and restarts of one account (1..=20) ...
  */

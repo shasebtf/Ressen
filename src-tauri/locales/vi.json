@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Thời gian xóa bộ nhớ tạm phải từ 5 đến 300 giây.",
   "Cache time must be between 1 minute and 24 hours.": "Thời gian lưu cache phải từ 1 phút đến 24 giờ.",
   "The restart limit must be between 1 and 20.": "Giới hạn khởi động lại phải từ 1 đến 20.",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "Thời gian chờ khởi động không cửa sổ phải từ 30 đến 900 giây.",
   "The restart window must be between 1 minute and 4 hours.": "Khoảng thời gian khởi động lại phải từ 1 phút đến 4 giờ.",
   "The close grace must be between 1 and 60 seconds.": "Thời gian chờ đóng phải từ 1 đến 60 giây.",
   "Anti-AFK must press a key every 1 to 19 minutes.": "Anti-AFK phải nhấn phím mỗi 1 đến 19 phút.",

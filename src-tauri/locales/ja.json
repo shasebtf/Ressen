@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "クリップボードの消去は 5〜300 秒にしてください。",
   "Cache time must be between 1 minute and 24 hours.": "アカウント情報の保持期間は 1 分〜24 時間にしてください。",
   "The restart limit must be between 1 and 20.": "再起動の上限は 1〜20 にしてください。",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "ウィンドウなしの起動タイムアウトは 30〜900 秒にしてください。",
   "The restart window must be between 1 minute and 4 hours.": "再起動の期間は 1 分〜4 時間にしてください。",
   "The close grace must be between 1 and 60 seconds.": "終了の猶予は 1〜60 秒にしてください。",
   "Anti-AFK must press a key every 1 to 19 minutes.": "Anti-AFK のキー入力の間隔は 1〜19 分にしてください。",

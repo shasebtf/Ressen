@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "La limpieza del portapapeles debe estar entre 5 y 300 segundos.",
   "Cache time must be between 1 minute and 24 hours.": "El tiempo de caché debe estar entre 1 minuto y 24 horas.",
   "The restart limit must be between 1 and 20.": "El límite de reinicios debe estar entre 1 y 20.",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "El tiempo de espera del inicio sin ventana debe estar entre 30 y 900 segundos.",
   "The restart window must be between 1 minute and 4 hours.": "El periodo de reinicios debe estar entre 1 minuto y 4 horas.",
   "The close grace must be between 1 and 60 seconds.": "El margen de cierre debe estar entre 1 y 60 segundos.",
   "Anti-AFK must press a key every 1 to 19 minutes.": "El Anti-AFK debe pulsar una tecla cada 1 a 19 minutos.",

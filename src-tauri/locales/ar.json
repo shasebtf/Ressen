@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "يجب أن يكون مسح الحافظة بين 5 و300 ثانية.",
   "Cache time must be between 1 minute and 24 hours.": "يجب أن تكون مدة التخزين المؤقت بين دقيقة و24 ساعة.",
   "The restart limit must be between 1 and 20.": "يجب أن يكون حد إعادة التشغيل بين 1 و20.",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "يجب أن تكون مهلة بدء التشغيل بلا نافذة بين 30 و900 ثانية.",
   "The restart window must be between 1 minute and 4 hours.": "يجب أن تكون فترة إعادة التشغيل بين دقيقة و4 ساعات.",
   "The close grace must be between 1 and 60 seconds.": "يجب أن تكون مهلة الإغلاق بين 1 و60 ثانية.",
   "Anti-AFK must press a key every 1 to 19 minutes.": "يجب أن يضغط Anti-AFK مفتاحًا كل 1 إلى 19 دقيقة.",

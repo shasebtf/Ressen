@@ -292,6 +292,9 @@ pub enum Density {
     Compact,
 }
 
+/// Default no-window startup timeout in seconds.
+pub const STARTUP_WINDOW_TIMEOUT_DEFAULT_S: u32 = 180;
+
 /// App settings, stored as one JSON value. New fields need `#[serde(default)]` semantics,
 /// which the struct-level default gives.
 #[derive(Serialize, Deserialize, TS, Clone, Debug, PartialEq)]
@@ -328,9 +331,13 @@ pub struct Settings {
     /// Relaunch a client Roblox disconnects (kicked, server shut down, connection lost; not the
     /// player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
     pub auto_rejoin: bool,
-    /// Relaunch a client that ended without Ressen closing it or stopped responding (a window
-    /// closed by hand looks the same, so it is opt-in), within the breaker.
+    /// Relaunch a client that ended without Ressen closing it, stopped responding, or stayed
+    /// Starting without a window past `startup_window_timeout_s` (a window closed by hand looks
+    /// the same, so it is opt-in), within the breaker.
     pub auto_restart_on_crash: bool,
+    /// Seconds a directly followed client may stay Starting without a window before Auto-restart
+    /// treats it as hung (30..=900).
+    pub startup_window_timeout_s: u32,
     /// Crash breaker: at most this many rejoins and restarts of one account (1..=20) ...
     pub breaker_max: u32,
     /// ... within this many minutes (1..=240); then Ressen gives up on it.
@@ -946,6 +953,7 @@ impl Default for Settings {
             launch_delay_ms: 6_000,
             auto_rejoin: false,
             auto_restart_on_crash: false,
+            startup_window_timeout_s: STARTUP_WINDOW_TIMEOUT_DEFAULT_S,
             breaker_max: 3,
             breaker_window_min: 10,
             close_grace_s: 5,
@@ -1041,6 +1049,8 @@ pub struct SettingsPatch {
     pub auto_rejoin: Option<bool>,
     #[ts(optional)]
     pub auto_restart_on_crash: Option<bool>,
+    #[ts(optional)]
+    pub startup_window_timeout_s: Option<u32>,
     #[ts(optional)]
     pub breaker_max: Option<u32>,
     #[ts(optional)]

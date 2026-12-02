@@ -48,6 +48,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Очистка буфера обмена — от 5 до 300 секунд.",
   "Cache time must be between 1 minute and 24 hours.": "Время кэша — от 1 минуты до 24 часов.",
   "The restart limit must be between 1 and 20.": "Лимит перезапусков — от 1 до 20.",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "Тайм-аут запуска без окна должен быть от 30 до 900 секунд.",
   "The restart window must be between 1 minute and 4 hours.": "Окно перезапусков — от 1 минуты до 4 часов.",
   "The close grace must be between 1 and 60 seconds.": "Время на закрытие — от 1 до 60 секунд.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Лимит памяти должен быть 0 (выкл.) или от 512 до 65 536 MB.",

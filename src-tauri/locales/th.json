@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "การล้างคลิปบอร์ดต้องอยู่ระหว่าง 5 ถึง 300 วินาที",
   "Cache time must be between 1 minute and 24 hours.": "เวลาแคชต้องอยู่ระหว่าง 1 นาทีถึง 24 ชั่วโมง",
   "The restart limit must be between 1 and 20.": "ขีดจำกัดการรีสตาร์ตต้องอยู่ระหว่าง 1 ถึง 20",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "เวลารอเริ่มต้นโดยไม่มีหน้าต่างต้องอยู่ระหว่าง 30 ถึง 900 วินาที",
   "The restart window must be between 1 minute and 4 hours.": "ช่วงเวลารีสตาร์ตต้องอยู่ระหว่าง 1 นาทีถึง 4 ชั่วโมง",
   "The close grace must be between 1 and 60 seconds.": "เวลารอปิดต้องอยู่ระหว่าง 1 ถึง 60 วินาที",
   "Anti-AFK must press a key every 1 to 19 minutes.": "กัน AFK ต้องกดปุ่มทุก 1 ถึง 19 นาที",

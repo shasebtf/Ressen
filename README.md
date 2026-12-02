@@ -1,12 +1,12 @@
-<div align="center">Ressen is an independent fork of Ressen, created to fix some of Ressen's issues. This project is not affiliated with, sponsored by, or endorsed by the authors of Ressen.</div>
+<div align="center">Ressen is an independent fork of RoALT, originally created by inspectsoftware and licensed under the MIT License. It has its own name, branding and direction. Ressen is not RoALT, and is not affiliated with, sponsored by, or endorsed by inspectsoftware or the RoALT project.</div>
 
 <br>
 
-## 📥 Install
+## How to Install
 
-1. Download **`Ressen-Setup-<version>.exe`** from the [latest release](https://github.com/shasebtf/Ressen/releases/latest).
-2. Run it. No admin rights needed; it installs to `%LOCALAPPDATA%\Programs\Ressen`.
-3. Start Ressen from the Start menu or the desktop icon.
+1. Download **`Ressen-Installer-<version>.exe`** from the [latest release](https://github.com/shasebtf/Ressen/releases/latest).
+2. Run it then it will install to `%LOCALAPPDATA%\Programs\Ressen`.
+3. You can open Ressen from the Start menu or the desktop icon.
 
 | Requirement | |
 |---|---|
@@ -17,12 +17,6 @@
 > [!NOTE]
 > The installer isn't code-signed yet, so Windows SmartScreen shows a warning on first run.
 > Click **More info → Run anyway** to install.
->
-> *(Optional)* To verify the download against `SHA256SUMS.txt` on the release page:
->
-> ```powershell
-> Get-FileHash .\Ressen-Setup-<version>.exe -Algorithm SHA256
-> ```
 
 Your accounts and settings live in `%LOCALAPPDATA%\Ressen`. Uninstalling asks whether to keep them
 (a silent uninstall, like winget's, always keeps them). If you moved the data folder in Settings, the

@@ -48,6 +48,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Rensning av urklipp måste vara mellan 5 och 300 sekunder.",
   "Cache time must be between 1 minute and 24 hours.": "Cachetiden måste vara mellan 1 minut och 24 timmar.",
   "The restart limit must be between 1 and 20.": "Omstartsgränsen måste vara mellan 1 och 20.",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "Tidsgränsen för start utan fönster måste vara mellan 30 och 900 sekunder.",
   "The restart window must be between 1 minute and 4 hours.": "Omstartsfönstret måste vara mellan 1 minut och 4 timmar.",
   "The close grace must be between 1 and 60 seconds.": "Respiten vid stängning måste vara mellan 1 och 60 sekunder.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Minnesgränsen måste vara 0 (av) eller 512 till 65 536 MB.",

@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "剪贴板清空时间必须在 5 到 300 秒之间。",
   "Cache time must be between 1 minute and 24 hours.": "缓存时间必须在 1 分钟到 24 小时之间。",
   "The restart limit must be between 1 and 20.": "重启次数限制必须在 1 到 20 之间。",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "无窗口启动超时必须介于 30 到 900 秒之间。",
   "The restart window must be between 1 minute and 4 hours.": "重启时间窗口必须在 1 分钟到 4 小时之间。",
   "The close grace must be between 1 and 60 seconds.": "关闭宽限期必须在 1 到 60 秒之间。",
   "Anti-AFK must press a key every 1 to 19 minutes.": "防 AFK 的按键间隔必须为 1 到 19 分钟。",

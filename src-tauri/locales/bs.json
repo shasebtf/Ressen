@@ -48,6 +48,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Brisanje međuspremnika mora biti između 5 i 300 sekundi.",
   "Cache time must be between 1 minute and 24 hours.": "Vrijeme čuvanja mora biti između 1 minute i 24 sata.",
   "The restart limit must be between 1 and 20.": "Ograničenje restarta mora biti između 1 i 20.",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "Vremensko ograničenje pokretanja bez prozora mora biti između 30 i 900 sekundi.",
   "The restart window must be between 1 minute and 4 hours.": "Period restarta mora biti između 1 minute i 4 sata.",
   "The close grace must be between 1 and 60 seconds.": "Vrijeme za zatvaranje mora biti između 1 i 60 sekundi.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Ograničenje memorije mora biti 0 (isključeno) ili 512 do 65 536 MB.",

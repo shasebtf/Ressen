@@ -48,6 +48,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Pengosongan papan klip harus antara 5 dan 300 detik.",
   "Cache time must be between 1 minute and 24 hours.": "Waktu cache harus antara 1 menit dan 24 jam.",
   "The restart limit must be between 1 and 20.": "Batas mulai ulang harus antara 1 dan 20.",
+  "The no-window startup timeout must be between 30 and 900 seconds.": "Batas waktu mulai tanpa jendela harus antara 30 hingga 900 detik.",
   "The restart window must be between 1 minute and 4 hours.": "Rentang waktu mulai ulang harus antara 1 menit dan 4 jam.",
   "The close grace must be between 1 and 60 seconds.": "Tenggang penutupan harus antara 1 dan 60 detik.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Batas memori harus 0 (mati) atau 512 sampai 65 536 MB.",
