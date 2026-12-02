@@ -2,11 +2,11 @@
 
 <br>
 
-[**⬇ Download**](https://github.com/inspectsoftware/Ressen/releases/latest) &nbsp;·&nbsp;
+[**⬇ Download**](https://github.com/shasebtf/Ressen/releases/latest) &nbsp;·&nbsp;
 
 ## 📥 Install
 
-1. Download **`Ressen-Setup-<version>.exe`** from the [latest release](https://github.com/inspectsoftware/Ressen/releases/latest).
+1. Download **`Ressen-Setup-<version>.exe`** from the [latest release](https://github.com/shasebtf/Ressen/releases/latest).
 2. Run it. No admin rights needed; it installs to `%LOCALAPPDATA%\Programs\Ressen`.
 3. Start Ressen from the Start menu or the desktop icon.
 
