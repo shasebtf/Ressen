@@ -1,5 +1,5 @@
 
-name: Build Ressen
+name: Build Installer
 
 on:
   workflow_dispatch:
@@ -80,9 +80,9 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: Ressen-Windows-Installer
+          name: Ressen-Installer-Windows-x64
           path: |
-            dist-installer/Ressen-Setup-*.exe
+            dist-installer/Ressen-Installer-*.exe
             dist-installer/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
