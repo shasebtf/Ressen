@@ -1,4 +1,4 @@
-//! What RoALT looks at by itself while it runs, so trouble is known before a launch finds it:
+//! What Ressen looks at by itself while it runs, so trouble is known before a launch finds it:
 //! every account's sign-in (`settings.sign_in_watch`: 90 s after start, then every 6 hours), only
 //! with the vault unlocked, one account at a time.
 

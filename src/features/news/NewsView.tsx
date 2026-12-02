@@ -16,8 +16,8 @@ import { releaseNotes } from "./notes";
 import "./news.css";
 
 type Source = FeedItem["source"];
-const SOURCES: Source[] = ["roalt", "devforum", "newsroom", "client"];
-const LABEL = { roalt: "news.src.roalt", devforum: "news.src.devforum", newsroom: "news.src.newsroom", client: "news.src.client" } as const;
+const SOURCES: Source[] = ["ressen", "devforum", "newsroom", "client"];
+const LABEL = { ressen: "news.src.ressen", devforum: "news.src.devforum", newsroom: "news.src.newsroom", client: "news.src.client" } as const;
 /** Lines a release shows before "All notes". */
 const SHORT = 6;
 const DAY = 24 * 60 * 60_000;
@@ -38,7 +38,7 @@ function open(item: FeedItem) {
   if (item.url) openUrl(item.url).catch(toastError);
 }
 
-/** The newest RoALT release: its notes, and the update when this is the version on offer. */
+/** The newest Ressen release: its notes, and the update when this is the version on offer. */
 function Lead({ item, now }: { item: FeedItem; now: number }) {
   const offer = useUpdateOffer();
   const update = useUpdateInstall(offer);
@@ -57,7 +57,7 @@ function Lead({ item, now }: { item: FeedItem; now: number }) {
     <article className="panel news-lead" aria-labelledby="news-lead-title">
       <p className="news-meta">
         {item.unread && <span className="news-dot" role="img" aria-label={t("news.unread")} />}
-        <b>{t(LABEL.roalt)}</b>
+        <b>{t(LABEL.ressen)}</b>
         <span>{when(item.published, now)}</span>
       </p>
       <h2 id="news-lead-title">{item.title}</h2>
@@ -95,7 +95,7 @@ function Lead({ item, now }: { item: FeedItem; now: number }) {
   );
 }
 
-/** Who sponsors RoALT, said to be so; it opens RoALT's own page that sends on to them. */
+/** Who sponsors Ressen, said to be so; it opens Ressen's own page that sends on to them. */
 function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
   return (
     <button type="button" className="panel news-sponsor" onClick={() => openUrl(SPONSOR_LINK).catch(toastError)}>
@@ -123,7 +123,7 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
       </span>
     </>
   );
-  // The client update has nowhere to go: RoALT already uses it.
+  // The client update has nowhere to go: Ressen already uses it.
   if (!item.url) return <div className="news-row" data-unread={item.unread || undefined}>{body}</div>;
   return (
     <button type="button" className="news-row" data-unread={item.unread || undefined} data-tip={t("news.open")} onClick={() => open(item)}>
@@ -132,7 +132,7 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
   );
 }
 
-/** Home's News tab: RoALT's newest release up front, then everything, newest first, by source.
+/** Home's News tab: Ressen's newest release up front, then everything, newest first, by source.
  * Leaving it marks what it showed as read. */
 export function NewsView() {
   const { items, unread, failed, query, off } = useNewsFeed();
@@ -167,7 +167,7 @@ export function NewsView() {
     );
   }
 
-  const lead = items.find((i) => i.source === "roalt");
+  const lead = items.find((i) => i.source === "ressen");
   const feed = items.filter((i) => i !== lead && (filter === "all" || i.source === filter));
   const count = (s: Source | "all") => items.filter((i) => i.unread && (s === "all" || i.source === s)).length || undefined;
   const sources = SOURCES.filter((s) => items.some((i) => i.source === s));

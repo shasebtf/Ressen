@@ -1,7 +1,7 @@
 import { generateIdentityKeyPair } from "./crypto";
 import type { RemoteRole } from "./types";
 
-const DB_NAME = "roalt-remote-v1";
+const DB_NAME = "ressen-remote-v1";
 const STORE = "kv";
 const PCS_KEY = "pcs";
 /** A re-pairing with no session yet swaps with the other device this often, until one of them has one. */
@@ -146,7 +146,7 @@ export function whyNotStored(list: PairedPc[], pc: Pick<PairedPc, "pcId" | "pcPu
     return `This PC claims to be "${same.pcName}", which is already paired with a different key. Forget "${same.pcName}" first if you replaced it.`;
   }
   if (same?.previous) {
-    return `The last pairing with "${same.pcName}" hasn't connected yet. Open "${same.pcName}" on this dashboard while RoALT runs on it until it connects, or forget it here first, then pair again.`;
+    return `The last pairing with "${same.pcName}" hasn't connected yet. Open "${same.pcName}" on this dashboard while Ressen runs on it until it connects, or forget it here first, then pair again.`;
   }
   return null;
 }
@@ -206,7 +206,7 @@ export function defaultRelayUrl(): string {
     if (param && (param.startsWith("wss://") || param.startsWith("ws://localhost") || param.startsWith("ws://127.0.0.1"))) return param;
     return "ws://127.0.0.1:8788/ws/remote";
   }
-  return "wss://remote.roalt.dev/ws/remote";
+  return "wss://remote.ressen.dev/ws/remote";
 }
 
 export function detectDeviceLabel(): string {

@@ -18,7 +18,7 @@ import { accountName } from "../accounts/shared";
 import { useGameDetails } from "../browse/GameDetails";
 import { RecentGames } from "../launch/RecentGames";
 import { useNow } from "../launch/Running";
-import { copyRoaltLink } from "../launch/target";
+import { copyRessenLink } from "../launch/target";
 import { PrivateTable, PublicTable, short, type Pick } from "./ServerTables";
 import "./servers.css";
 
@@ -555,7 +555,7 @@ function GameHead({ game: g, drawer, onDetails }: { game: GameInfo; drawer: bool
             </Button>
           )}
           {!drawer && (
-            <Button size="sm" variant="ghost" icon="link" onClick={() => copyRoaltLink({ kind: "place", placeId: g.placeId, launchData: null })}>
+            <Button size="sm" variant="ghost" icon="link" onClick={() => copyRessenLink({ kind: "place", placeId: g.placeId, launchData: null })}>
               {t("share.copyLink")}
             </Button>
           )}

@@ -1,10 +1,10 @@
 import { signal } from "../../ui/signal";
 
-/** The QA team's build (`build-installer.ps1 -Qa`): the first-run setup replays every time RoALT starts. */
-export const QA = import.meta.env.VITE_ROALT_QA === "1";
+/** The QA team's build (`build-installer.ps1 -Qa`): the first-run setup replays every time Ressen starts. */
+export const QA = import.meta.env.VITE_RESSEN_QA === "1";
 
 /** Shown this run already (QA): a lock and unlock don't replay it, a restart does. */
-const KEY = "roalt.onboarding";
+const KEY = "ressen.onboarding";
 
 export function seenThisRun() {
   try {

@@ -17,10 +17,10 @@ import { friendly, toast, toastError } from "../../ui/Toast";
 import { reordered } from "../dashboard/homeLayout";
 import { useGridDrag } from "../dashboard/useGridDrag";
 import { AccountPicker } from "./AccountPicker";
-import { copyRoaltLink, roaltLink, targetPlace } from "./target";
+import { copyRessenLink, ressenLink, targetPlace } from "./target";
 import "./launch.css";
 
-/** A favourite's game icon; the star while RoALT doesn't know its game (or it names none). */
+/** A favourite's game icon; the star while Ressen doesn't know its game (or it names none). */
 export function FavIcon({ target, size }: { target: LaunchTarget; size: number }) {
   const url = useGame(targetPlace(target)).data?.iconUrl;
   return url ? (
@@ -171,8 +171,8 @@ export function FavouritesRow({ accounts, active, onPick }: {
         >
           {t("launch.fav.edit")}
         </MenuItem>
-        {menuFor && roaltLink(menuFor.target) && (
-          <MenuItem icon="link" onSelect={() => copyRoaltLink(menuFor.target)}>{t("share.copyLink")}</MenuItem>
+        {menuFor && ressenLink(menuFor.target) && (
+          <MenuItem icon="link" onSelect={() => copyRessenLink(menuFor.target)}>{t("share.copyLink")}</MenuItem>
         )}
         <MenuSeparator />
         <MenuItem icon="trash" danger disabled={remove.isPending} onSelect={() => setDeleting(menuFor)}>

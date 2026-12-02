@@ -169,7 +169,7 @@ export function LaunchView({
           <div className="break-all text-xs text-lime-300">Ready to launch: {describeTarget(parsed.target)}</div>
         )}
         {parsed && (parsed.kind === "username" || parsed.kind === "jobIdOnly") && (
-          <div className="text-xs text-amber-300">Paste a game, server or share link. Usernames and bare server IDs only work in the RoALT app.</div>
+          <div className="text-xs text-amber-300">Paste a game, server or share link. Usernames and bare server IDs only work in the Ressen app.</div>
         )}
         {parsed && (parsed.kind === "invalid" || parsed.kind === "unsupported") && (
           <div className="text-xs text-red-300">{parsed.reason}</div>

@@ -141,7 +141,7 @@ export function AccountsView({ accounts, groups, density, vaultMode, clipboardSe
   );
   const presence = usePresence(presenceIds).data;
   // What the optional columns show that isn't on the account: read only for a column that is on.
-  // All from this PC: playtime RoALT counted, Robux and limiteds as last read (nothing is asked of Roblox).
+  // All from this PC: playtime Ressen counted, Robux and limiteds as last read (nothing is asked of Roblox).
   const has = (c: Col) => cols.includes(c);
   const playtime = useQuery({ queryKey: ["playtime"], queryFn: api.playtimeList, enabled: has("playtime"), staleTime: 60_000 }).data;
   const robux = useQuery({ queryKey: ["accountsRobux"], queryFn: api.accountsRobux, enabled: has("robux"), staleTime: 60_000 }).data;

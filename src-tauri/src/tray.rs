@@ -1,5 +1,5 @@
 //! The tray icon (`tray-icon` feature): left click shows the window; its tooltip counts the running
-//! clients; the menu has Show RoALT, Favourites (those with `in_tray`), the window tools (Tile,
+//! clients; the menu has Show Ressen, Favourites (those with `in_tray`), the window tools (Tile,
 //! Minimize all, Restore all), Play all again, Anti-AFK, Close all clients, Kill all Roblox, Lock
 //! vault (master-password mode), Quit.
 
@@ -42,7 +42,7 @@ fn shown() -> MutexGuard<'static, Option<View>> {
     SHOWN.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Builds the tray icon (the app's window icon, tooltip "RoALT") and its menu; menu events go
+/// Builds the tray icon (the app's window icon, tooltip "Ressen") and its menu; menu events go
 /// to `on_menu`. Called once from setup.
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     let view = view(app);
@@ -65,8 +65,8 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
 }
 
 /// Rebuilds the menu: favourites in tray order by name (ids `fav:<id>`; disabled with the label
-/// "Unlock RoALT to launch" while the vault is locked; "No favourites" when none), "Close all
-/// clients" (disabled when none run), "Kill all Roblox" (always: it also ends clients RoALT
+/// "Unlock Ressen to launch" while the vault is locked; "No favourites" when none), "Close all
+/// clients" (disabled when none run), "Kill all Roblox" (always: it also ends clients Ressen
 /// didn't start), "Lock vault" (only in master-password mode, disabled
 /// while locked). Called after favourites change, the vault locks or unlocks, and clients
 /// start or end. Never fails loudly: errors are logged.
@@ -118,14 +118,14 @@ fn view(app: &AppHandle) -> View {
     }
 }
 
-/// "RoALT", whether locked, how many clients run while any does, and whether a remote device
+/// "Ressen", whether locked, how many clients run while any does, and whether a remote device
 /// watches them.
 fn tooltip(v: &View) -> String {
     let base = match (v.locked, v.running) {
-        (true, 0) => format!("RoALT · {}", tr!("Locked")),
-        (true, n) => format!("RoALT · {} · {}: {}", tr!("Locked"), tr!("Roblox clients"), n),
-        (false, 0) => "RoALT".into(),
-        (false, n) => format!("RoALT · {}: {}", tr!("Roblox clients"), n),
+        (true, 0) => format!("Ressen · {}", tr!("Locked")),
+        (true, n) => format!("Ressen · {} · {}: {}", tr!("Locked"), tr!("Roblox clients"), n),
+        (false, 0) => "Ressen".into(),
+        (false, n) => format!("Ressen · {}: {}", tr!("Roblox clients"), n),
     };
     if v.watching { format!("{base} · {}", tr!("Remote device watching")) } else { base }
 }
@@ -136,7 +136,7 @@ fn menu(app: &AppHandle, v: &View) -> tauri::Result<Menu<Wry>> {
     if v.favourites.is_empty() {
         favourites.append(&MenuItem::new(app, tr!("No favourites"), false, None::<&str>)?)?;
     } else if v.locked {
-        favourites.append(&MenuItem::new(app, tr!("Unlock RoALT to launch"), false, None::<&str>)?)?;
+        favourites.append(&MenuItem::new(app, tr!("Unlock Ressen to launch"), false, None::<&str>)?)?;
     } else {
         for (id, name) in &v.favourites {
             // A single `&` would mark a shortcut key in a Windows menu.
@@ -147,7 +147,7 @@ fn menu(app: &AppHandle, v: &View) -> tauri::Result<Menu<Wry>> {
     let menu = Menu::with_items(
         app,
         &[
-            &item("show", &tr!("Show RoALT"), true)?,
+            &item("show", &tr!("Show Ressen"), true)?,
             &favourites,
             &PredefinedMenuItem::separator(app)?,
             &item("tile", &tr!("Tile windows"), running)?,
@@ -168,7 +168,7 @@ fn menu(app: &AppHandle, v: &View) -> tauri::Result<Menu<Wry>> {
         menu.append(&item("lock", &tr!("Lock vault"), !v.locked)?)?;
     }
     menu.append(&PredefinedMenuItem::separator(app)?)?;
-    menu.append(&item("quit", &tr!("Quit RoALT"), true)?)?;
+    menu.append(&item("quit", &tr!("Quit Ressen"), true)?)?;
     Ok(menu)
 }
 
@@ -274,7 +274,7 @@ pub fn kill_all(app: &AppHandle) {
 /// Launches a favourite from the tray with its stored accounts that have a valid cookie: one →
 /// `commands::launch_tracked` (the favourite marked used); several → `launcher::bulk::start`
 /// with the launch delay and `SameServer::PickFirst`; none → show the window with an
-/// `app://notice` saying to pick accounts for it in RoALT. Errors become `app://notice`
+/// `app://notice` saying to pick accounts for it in Ressen. Errors become `app://notice`
 /// (error), also when the window is hidden.
 fn launch_favourite(app: &AppHandle, id: i64) {
     let app = app.clone();
@@ -308,7 +308,7 @@ async fn launch(app: &AppHandle, id: i64) -> Result<()> {
     match ids.len() {
         0 => {
             show_main(app);
-            notice(app, false, tr!("No account of \"{name}\" can launch. Pick accounts for it in RoALT.", name = fav.name));
+            notice(app, false, tr!("No account of \"{name}\" can launch. Pick accounts for it in Ressen.", name = fav.name));
         }
         1 => {
             // Without the multi-instance lock it would end the client that runs.

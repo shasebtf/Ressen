@@ -20,7 +20,7 @@ export const VIEW_NAME: Record<View, Key> = {
   settings: "app.nav.settings",
 };
 
-/** The island's places, by the ids `roalt.sectionOrder` keeps (Debug moved into Tools). */
+/** The island's places, by the ids `ressen.sectionOrder` keeps (Debug moved into Tools). */
 export const MAIN_SECTIONS = ["home", "play", "browse", "accounts"] as const;
 export const TOOL_SECTIONS = ["servers", "monitor", "discord", "mods", "crashes", "debug"] as const;
 export type Section = (typeof MAIN_SECTIONS)[number] | (typeof TOOL_SECTIONS)[number];

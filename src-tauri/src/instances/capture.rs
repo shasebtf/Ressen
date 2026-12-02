@@ -561,8 +561,8 @@ mod tests {
         use windows::Win32::UI::WindowsAndMessaging::FindWindowW;
         use windows::core::w;
         // SAFETY: looks up a window by class name.
-        // `ROALT_TEST_HWND` picks another window (Windows 10 refuses to capture the taskbar).
-        let hwnd = match std::env::var("ROALT_TEST_HWND") {
+        // `RESSEN_TEST_HWND` picks another window (Windows 10 refuses to capture the taskbar).
+        let hwnd = match std::env::var("RESSEN_TEST_HWND") {
             Ok(h) => windows::Win32::Foundation::HWND(h.parse::<isize>().expect("a window handle") as _),
             Err(_) => unsafe { FindWindowW(w!("Shell_TrayWnd"), None) }.expect("a taskbar"),
         };
@@ -592,12 +592,12 @@ mod tests {
         assert!(t.rgba.chunks(4).any(|p| p[..3] != t.rgba[..3]), "not one flat colour");
     }
 
-    /// Brightness of the window in `ROALT_TEST_HWND` over 6 s of pictures, 15 a second: median,
+    /// Brightness of the window in `RESSEN_TEST_HWND` over 6 s of pictures, 15 a second: median,
     /// max and how many were far brighter than usual (white flashes).
     #[test]
     #[ignore]
     fn measures_flashes() {
-        let Ok(h) = std::env::var("ROALT_TEST_HWND") else { return };
+        let Ok(h) = std::env::var("RESSEN_TEST_HWND") else { return };
         let hwnd = windows::Win32::Foundation::HWND(h.parse::<isize>().unwrap() as _);
         let mut means = Vec::new();
         let mut pictures = std::collections::HashSet::new();

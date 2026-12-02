@@ -1,5 +1,5 @@
 
-name: Build RoALT
+name: Build Ressen
 
 on:
   workflow_dispatch:
@@ -55,7 +55,7 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Build RoALT installer
+      - name: Build Ressen installer
         shell: pwsh
         run: |
           powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
@@ -66,7 +66,7 @@ jobs:
       - name: Generate SHA256
         shell: pwsh
         run: |
-          $setup = Get-ChildItem "dist-installer\RoALT-Setup-*.exe" |
+          $setup = Get-ChildItem "dist-installer\Ressen-Setup-*.exe" |
             Select-Object -First 1
 
           if (-not $setup) {
@@ -80,9 +80,9 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: RoALT-Windows-Installer
+          name: Ressen-Windows-Installer
           path: |
-            dist-installer/RoALT-Setup-*.exe
+            dist-installer/Ressen-Setup-*.exe
             dist-installer/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

@@ -1,4 +1,4 @@
-<div align="center">Ressen is an independent fork of RoAlt, created to fix some of RoAlt's issues. This project is not affiliated with, sponsored by, or endorsed by the authors of RoAlt.</div>
+<div align="center">Ressen is an independent fork of Ressen, created to fix some of Ressen's issues. This project is not affiliated with, sponsored by, or endorsed by the authors of Ressen.</div>
 
 <br>
 

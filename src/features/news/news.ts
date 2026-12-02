@@ -5,16 +5,16 @@ import { t } from "../../i18n";
 import { signal } from "../../ui/signal";
 import { json, readStored, writeStored } from "../../ui/stored";
 
-/** A News row: the backend's, or the Roblox client update RoALT already knows of (`source` "client"). */
+/** A News row: the backend's, or the Roblox client update Ressen already knows of (`source` "client"). */
 export type FeedItem = Omit<NewsItem, "source" | "url"> & { source: NewsSource | "client"; url: string | null; unread: boolean };
 
-const SEEN = "roalt.newsSeen";
+const SEEN = "ressen.newsSeen";
 /** Ids kept: far more than the sources ever list at once. */
 const KEEP = 400;
 /** Older than this, an item is never new (a first start doesn't open on a backlog). */
 const FRESH_MS = 14 * 24 * 60 * 60_000;
 
-/** Read items by id; on this PC only. Without storage they last until RoALT closes. */
+/** Read items by id; on this PC only. Without storage they last until Ressen closes. */
 let seen: string[] = (() => {
   const v = json(readStored(SEEN));
   return Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : [];

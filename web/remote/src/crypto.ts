@@ -15,16 +15,16 @@ function asBuf(u: Uint8Array): BufferSource {
 }
 
 const enc = new TextEncoder();
-const HANDSHAKE_DOMAIN = enc.encode("roalt-remote-v1-hs");
-const SESSION_INFO = enc.encode("roalt-remote-v1-session");
-const QR_PAIR_INFO = enc.encode("roalt-remote-v2-pair-qr");
-const MANUAL_PAIR_INFO = enc.encode("roalt-remote-v2-manual");
-const MANUAL_SAS_INFO = enc.encode("roalt-remote-v2-sas");
-const PAIR_TRANSCRIPT_DOMAIN = enc.encode("roalt-remote-v2-pair");
-const PAIR_COMMIT_DOMAIN = enc.encode("roalt-remote-v2-commit");
-const PAIR_BLOB_DOMAIN = enc.encode("roalt-remote-v2-blob");
-const DEVICE_BIND_DOMAIN = enc.encode("roalt-remote-v2-device");
-const PC_BIND_DOMAIN = enc.encode("roalt-remote-v2-pc");
+const HANDSHAKE_DOMAIN = enc.encode("ressen-remote-v1-hs");
+const SESSION_INFO = enc.encode("ressen-remote-v1-session");
+const QR_PAIR_INFO = enc.encode("ressen-remote-v2-pair-qr");
+const MANUAL_PAIR_INFO = enc.encode("ressen-remote-v2-manual");
+const MANUAL_SAS_INFO = enc.encode("ressen-remote-v2-sas");
+const PAIR_TRANSCRIPT_DOMAIN = enc.encode("ressen-remote-v2-pair");
+const PAIR_COMMIT_DOMAIN = enc.encode("ressen-remote-v2-commit");
+const PAIR_BLOB_DOMAIN = enc.encode("ressen-remote-v2-blob");
+const DEVICE_BIND_DOMAIN = enc.encode("ressen-remote-v2-device");
+const PC_BIND_DOMAIN = enc.encode("ressen-remote-v2-pc");
 
 export const PAIR_MODE_QR = 0x01;
 export const PAIR_MODE_MANUAL = 0x02;

@@ -16,7 +16,7 @@ import { SettingSection } from "../settings/kit/SettingSection";
 
 const profileFilter = () => [{ name: t("performance.profileFilter"), extensions: ["json"] }];
 /** A share code: this prefix, then the profile's JSON as base64url. */
-const CODE = "RoALT-PERF:";
+const CODE = "Ressen-PERF:";
 const toCode = (json: string) => shareCode(CODE, json);
 const fromCode = (code: string) => readCode(CODE, code);
 
@@ -47,7 +47,7 @@ export function ShareRow({ onProfile, block }: { onProfile: (p: Profile) => void
     });
   const exportFile = () =>
     act(async () => {
-      const path = await saveFile({ defaultPath: `RoALT-performance-${new Date().toISOString().slice(0, 10)}.json`, filters: profileFilter() });
+      const path = await saveFile({ defaultPath: `Ressen-performance-${new Date().toISOString().slice(0, 10)}.json`, filters: profileFilter() });
       if (!path) return;
       await api.performanceExport(path, storedFps());
       return t("performance.exported");

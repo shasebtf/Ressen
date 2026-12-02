@@ -257,7 +257,7 @@ export function LookRow() {
 }
 
 /** The theme as a code to copy, and someone else's to paste. */
-const THEME_CODE = "RoALT-THEME:";
+const THEME_CODE = "Ressen-THEME:";
 function LookShare() {
   const { ctx, write, setResult, fail } = useRow();
   const { replace, dialog } = useReplace();

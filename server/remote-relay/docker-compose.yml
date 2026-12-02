@@ -1,8 +1,8 @@
 services:
   remote-relay:
     build: .
-    image: roalt-remote-relay:local
-    container_name: roalt-remote-relay
+    image: ressen-remote-relay:local
+    container_name: ressen-remote-relay
     restart: unless-stopped
     environment:
       - RELAY_BIND=0.0.0.0:8788

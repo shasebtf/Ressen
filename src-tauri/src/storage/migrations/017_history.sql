@@ -1,4 +1,4 @@
--- What the autopsy made of a client's end (`autopsy::Verdict::code`; none for the ends RoALT made
+-- What the autopsy made of a client's end (`autopsy::Verdict::code`; none for the ends Ressen made
 -- itself), and each account's time in games per local day (YYYYMMDD; the last 90 days are kept).
 ALTER TABLE crashes ADD COLUMN verdict TEXT;
 CREATE TABLE playtime_days (

@@ -17,10 +17,10 @@ import { ActionButton } from "../kit/ActionButton";
 import { useRow } from "../kit/rowError";
 import { SettingRow } from "../kit/SettingRow";
 
-const backupFilter = () => [{ name: t("settings.backupFilter"), extensions: ["roalt"] }];
+const backupFilter = () => [{ name: t("settings.backupFilter"), extensions: ["ressen"] }];
 
-/** Open the folder or RoALT's own logs; move it elsewhere (confirmed: RoALT restarts to use it).
- * There is no Move while ROALT_DATA_DIR decides the folder. */
+/** Open the folder or Ressen's own logs; move it elsewhere (confirmed: Ressen restarts to use it).
+ * There is no Move while RESSEN_DATA_DIR decides the folder. */
 function FolderActions({ movable }: { movable: boolean }) {
   const row = useRow();
   const [to, setTo] = useState<string | null>(null);
@@ -29,7 +29,7 @@ function FolderActions({ movable }: { movable: boolean }) {
     const path = await openFile({ directory: true, multiple: false, title: t("settings.moveDialog") }).catch(row.fail);
     if (path) setTo(path);
   }
-  // Settles only on failure: on success RoALT restarts from the new folder.
+  // Settles only on failure: on success Ressen restarts from the new folder.
   const move = () => {
     setMoving(true);
     api.dataDirMove(to!).catch((e) => {
@@ -115,12 +115,12 @@ function ImportResult({ report, onDone }: { report: ImportReport; onDone: () => 
   );
 }
 
-/** One backup file into RoALT: its password and what to do with accounts already here, then the
+/** One backup file into Ressen: its password and what to do with accounts already here, then the
  * report, in one dialog. */
 function ImportFlow({ path, onClose }: { path: string | null; onClose: () => void }) {
   const qc = useQueryClient();
   const [policy, setPolicy] = useState<ConflictPolicy>("skip");
-  // The backup's settings replace this PC's: asked for, and offered ticked only on a RoALT with
+  // The backup's settings replace this PC's: asked for, and offered ticked only on a Ressen with
   // no accounts yet (a new PC), where there is nothing of its own to lose.
   const empty = useAccounts().data?.length === 0;
   const [withSettings, setWithSettings] = useState<boolean | null>(null);
@@ -212,7 +212,7 @@ function BackupActions() {
         minLength={12}
         onSubmit={async ({ current, next }) => {
           const date = new Date().toISOString().slice(0, 10);
-          const path = await saveFile({ defaultPath: `RoALT-backup-${date}.roalt`, filters: backupFilter() });
+          const path = await saveFile({ defaultPath: `Ressen-backup-${date}.ressen`, filters: backupFilter() });
           // No file picked: the dialog stays, quietly.
           if (!path) throw { kind: "cancelled", message: "" };
           row.setResult(t("settings.exported", { count: await api.backupExport(path, next, master ? current : undefined) }));

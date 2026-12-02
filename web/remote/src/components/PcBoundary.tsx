@@ -17,7 +17,7 @@ export class PcBoundary extends Component<{ pcName: string; onForget: () => void
       <div className="glass-card mx-auto max-w-md rounded-2xl p-6 text-center">
         <div className="text-base font-semibold text-red-300">Can't show this PC</div>
         <p className="mt-1 text-sm text-zinc-400">
-          <bdi>{this.props.pcName}</bdi> sent data this dashboard can't display. Update RoALT on that PC, or forget it here.
+          <bdi>{this.props.pcName}</bdi> sent data this dashboard can't display. Update Ressen on that PC, or forget it here.
         </p>
         <div className="mt-4 flex justify-center gap-2">
           <button type="button" onClick={this.props.onForget} className="rounded-xl border border-white/10 px-4 py-2 text-xs text-zinc-300 hover:text-red-300">

@@ -226,7 +226,7 @@ function PresetCard({ preset: p, active, fit, recommended, onPick }: { preset: P
   );
 }
 
-/** How hard RoALT works this PC: what is in use now, and a preset to pick, reviewed before it
+/** How hard Ressen works this PC: what is in use now, and a preset to pick, reviewed before it
  * applies. `block`: its name on Settings' page (as the other panels'). */
 export function PresetsPanel({ block }: { block?: string }) {
   const settings = useSettings().data!;

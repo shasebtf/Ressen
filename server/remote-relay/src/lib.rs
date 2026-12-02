@@ -1,7 +1,7 @@
-//! Stateless, blind, in-memory WebSocket relay for RoALT Remote Dashboard.
+//! Stateless, blind, in-memory WebSocket relay for Ressen Remote Dashboard.
 //!
 //! Stores nothing on disk and never sees plaintext application data, cookies, or keys.
-//! Routes authenticated encrypted binary frames between RoALT PCs and browser viewers,
+//! Routes authenticated encrypted binary frames between Ressen PCs and browser viewers,
 //! and hosts short-lived (120 s) pairing rooms.
 
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -82,7 +82,7 @@ const MESSAGE_OVERHEAD: usize = 256;
 const RATE_ERR_INTERVAL: Duration = Duration::from_secs(1);
 const MAX_THROTTLE_STEP: Duration = Duration::from_secs(1);
 const WS_BUFFER: usize = 16 * 1024;
-const DASHBOARD_ORIGIN: &str = "https://remote.roalt.dev";
+const DASHBOARD_ORIGIN: &str = "https://remote.ressen.dev";
 const KICK_REASONS: [&str; 2] = ["paused", "device_sessions"];
 
 /// Token bucket sizes for inbound traffic on one connection.
@@ -140,7 +140,7 @@ pub struct RelayConfig {
     /// a busy neighbour can't use up a small client's share and rotating through fresh prefixes is
     /// still limited.
     pub connect_rate: RateLimit,
-    /// Lowest RoALT version (`pc_hello.app`) accepted, if set.
+    /// Lowest Ressen version (`pc_hello.app`) accepted, if set.
     pub min_app_version: Option<(u32, u32, u32)>,
     /// Peers (besides loopback) whose `X-Real-IP` header is trusted.
     pub trusted_proxies: Vec<IpAddr>,
@@ -2595,7 +2595,7 @@ pub async fn serve(addr: SocketAddr, state: RelayState) -> std::io::Result<()> {
         max_connections = state.config.max_connections,
         max_connections_per_ip = state.config.max_connections_per_ip,
         trusted_proxies = ?state.config.trusted_proxies,
-        "roalt-remote-relay listening"
+        "ressen-remote-relay listening"
     );
     axum::serve(listener, router(state).into_make_service_with_connect_info::<SocketAddr>())
         .with_graceful_shutdown(async {
@@ -2610,7 +2610,7 @@ pub async fn serve(addr: SocketAddr, state: RelayState) -> std::io::Result<()> {
             }
             #[cfg(not(unix))]
             let _ = tokio::signal::ctrl_c().await;
-            warn!("shutting down roalt-remote-relay");
+            warn!("shutting down ressen-remote-relay");
         })
         .await
 }
@@ -2634,17 +2634,17 @@ mod tests {
 
     #[test]
     fn origin_allow_list() {
-        assert!(origin_allowed("https://remote.roalt.dev"));
+        assert!(origin_allowed("https://remote.ressen.dev"));
         assert!(origin_allowed("http://localhost:5175"));
         assert!(origin_allowed("https://127.0.0.1:8443"));
         assert!(origin_allowed("http://localhost"));
-        assert!(!origin_allowed("https://roalt.dev"));
-        assert!(!origin_allowed("https://remote.roalt.dev.evil.com"));
+        assert!(!origin_allowed("https://ressen.dev"));
+        assert!(!origin_allowed("https://remote.ressen.dev.evil.com"));
         assert!(!origin_allowed("http://localhost.evil.com"));
         assert!(!origin_allowed("http://localhost:"));
         assert!(!origin_allowed("http://localhost:80@evil.com"));
         assert!(!origin_allowed("null"));
-        assert!(!origin_allowed("http://remote.roalt.dev"));
+        assert!(!origin_allowed("http://remote.ressen.dev"));
     }
 
     #[test]

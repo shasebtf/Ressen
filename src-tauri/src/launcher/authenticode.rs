@@ -1,4 +1,4 @@
-//! Authenticode check of a downloaded installer (Windows), before RoALT ever runs it.
+//! Authenticode check of a downloaded installer (Windows), before Ressen ever runs it.
 //!
 //! Two checks, both required:
 //! 1. `WinVerifyTrust` (`WINTRUST_ACTION_GENERIC_VERIFY_V2`, no UI) on the file's own embedded
@@ -137,7 +137,7 @@ mod tests {
 
     #[test]
     fn unsigned_file_is_refused() {
-        let dir = std::env::temp_dir().join(format!("roalt-sig-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("ressen-sig-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&dir).unwrap();
         let exe = dir.join("unsigned.exe");
         std::fs::write(&exe, b"MZ not really a program").unwrap();
@@ -158,7 +158,7 @@ mod tests {
         assert!(e.contains("\"Microsoft Windows\", not Roblox Corporation"), "{e}");
     }
 
-    /// An embedded-signed Microsoft program (the WebView2 runtime RoALT needs anyway) is
+    /// An embedded-signed Microsoft program (the WebView2 runtime Ressen needs anyway) is
     /// trusted, but isn't Roblox's.
     #[test]
     fn signed_by_someone_else_is_refused() {

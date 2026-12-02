@@ -11,7 +11,7 @@
 //! getting frames). Input lands only on the client's own area (`point_at`, `hits`). Anything held is
 //! let go when the phone stops refreshing it for `STALE` (it re-sends held keys and drags), when its
 //! client leaves the front, and when the phone goes (`release_owner`: only what that session holds,
-//! and its events queued before that; `release_all` for everyone; `release_now` when RoALT exits,
+//! and its events queued before that; `release_all` for everyone; `release_now` when Ressen exits,
 //! after which nothing is pressed again), so nothing stays pressed in a game nobody watches. A
 //! refresh never presses a key again that was let go meanwhile, and a lift never moves. While
 //! Windows is locked nothing is pressed or moved, also what was queued before the lock. Each device
@@ -239,7 +239,7 @@ fn remember(released: &mut Vec<(Uuid, u64)>, owner: Uuid, at: u64) {
     }
 }
 
-/// Whether an event may run now: while Windows is locked, or RoALT is exiting, only lifts do (pure).
+/// Whether an event may run now: while Windows is locked, or Ressen is exiting, only lifts do (pure).
 fn runs(ev: &Event, blocked: bool) -> bool {
     !blocked || ev.is_release()
 }
@@ -489,7 +489,7 @@ pub fn release_owner(owner: Uuid) {
 }
 
 /// Lets go of everything held now, waiting up to `wait` for the input thread to do it (keys and
-/// the right button go up from here if it doesn't), and takes no input afterwards: RoALT is
+/// the right button go up from here if it doesn't), and takes no input afterwards: Ressen is
 /// exiting or restarting, and the thread dies with the process.
 pub fn release_now(wait: Duration) {
     CLOSED.store(true, Ordering::SeqCst);
@@ -850,7 +850,7 @@ mod tests {
     }
 
     #[test]
-    fn nothing_is_queued_once_roalt_is_exiting() {
+    fn nothing_is_queued_once_ressen_is_exiting() {
         release_now(Duration::ZERO);
         assert!(blocked());
         assert!(!key(Uuid::new_v4(), Uuid::new_v4(), Client::NONE, MoveKey::W, true, false));

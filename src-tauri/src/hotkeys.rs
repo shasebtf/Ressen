@@ -1,9 +1,9 @@
-//! The global keys besides the panic key (`commands`): show or hide RoALT, tile and
+//! The global keys besides the panic key (`commands`): show or hide Ressen, tile and
 //! minimize the clients (`settings.*_hotkey`), and one per favourite (`FavouriteOptions::hotkey`).
 //! Each does what its tray menu item does (`tray::on_menu`), so a key is kept with that item's id.
 //! All unset by default: a global key is taken from every other app.
 //!
-//! A key that can't be had (another app holds it, or it is also RoALT's panic key) is off
+//! A key that can't be had (another app holds it, or it is also Ressen's panic key) is off
 //! and the others still work. A change that sets such a key is refused (`try_change`).
 
 use std::sync::Mutex;
@@ -140,7 +140,7 @@ fn set(app: &AppHandle, keys: &[(String, String)], reserved: &[Shortcut]) -> Vec
             Ok(()) => true,
             Err(e) => {
                 log::warn!("hotkeys: could not register {key}: {e}");
-                off.push(((*key).to_owned(), Some(*k), AppError::Invalid(tr!("Windows wouldn't give RoALT {key}: another app probably uses it. Pick another.", key = *key))));
+                off.push(((*key).to_owned(), Some(*k), AppError::Invalid(tr!("Windows wouldn't give Ressen {key}: another app probably uses it. Pick another.", key = *key))));
                 false
             }
         }

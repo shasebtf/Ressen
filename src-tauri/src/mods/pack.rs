@@ -21,7 +21,7 @@ pub const MAX_FILE_BYTES: u64 = 256 << 20;
 /// Roblox's own longest is 121; a deep data folder plus the copy's path must stay under 260.
 const MAX_PATH: usize = 140;
 const MAX_JSON_BYTES: usize = 64 << 10;
-/// RoALT's own file in each mod's folder, and the optional one in a pack.
+/// Ressen's own file in each mod's folder, and the optional one in a pack.
 pub const META_FILE: &str = "mod.json";
 
 /// A pack's `mod.json`: all a mod says about itself (clipped, control characters dropped).
@@ -214,7 +214,7 @@ pub fn unzip(zip: &Path, dest: &Path) -> Result<Unzipped> {
     // shortcut: the zip crate reads the whole central directory here, before the entry count can be
     // checked: a crafted 1 GB zip of millions of empty entries takes GBs of memory. Read the end
     // record's entry count first if such packs ever turn up.
-    let mut archive = zip::ZipArchive::new(file).map_err(|_| AppError::Invalid(tr!("That isn't a zip file RoALT can read.")))?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|_| AppError::Invalid(tr!("That isn't a zip file Ressen can read.")))?;
     if archive.len() > MAX_FILES {
         return Err(too_big());
     }
@@ -232,7 +232,7 @@ pub fn unzip(zip: &Path, dest: &Path) -> Result<Unzipped> {
                 continue;
             }
             Err(zip::result::ZipError::UnsupportedArchive(_)) => {
-                return Err(AppError::Invalid(tr!("That zip is packed in a way RoALT can't read. Re-zip it as a normal zip.")));
+                return Err(AppError::Invalid(tr!("That zip is packed in a way Ressen can't read. Re-zip it as a normal zip.")));
             }
             Err(e) => return Err(AppError::Invalid(tr!("That zip is damaged: {why}", why = e))),
         };
@@ -317,7 +317,7 @@ pub fn still_ok(dir: &Path, rel: &str) -> bool {
 /// Writes the mod in `dir` as a zip at `dest`: its files and a `mod.json` with only `meta`.
 /// Through a temporary file, so a failure never leaves half a zip at `dest`.
 pub fn zip_to(dir: &Path, meta: &Meta, dest: &Path) -> Result<()> {
-    let tmp = dest.with_extension("zip.roalt");
+    let tmp = dest.with_extension("zip.ressen");
     let done = (|| -> Result<()> {
         let mut w = zip::ZipWriter::new(File::create(&tmp)?);
         let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
@@ -434,7 +434,7 @@ mod tests {
     }
 
     fn temp(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("roalt-pack-{tag}-{}", uuid::Uuid::new_v4()));
+        let d = std::env::temp_dir().join(format!("ressen-pack-{tag}-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&d).unwrap();
         d
     }

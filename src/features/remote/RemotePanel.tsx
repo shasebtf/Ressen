@@ -229,7 +229,7 @@ export function RemotePanel({ block }: { block?: string }) {
           saveRemote({ relayUrl: relayUrl.trim() });
         }}
         title={t("remote.relayConfirmTitle")}
-        text={t("remote.relayConfirmText", { url: relayUrl.trim() || "wss://remote.roalt.dev/ws/remote" })}
+        text={t("remote.relayConfirmText", { url: relayUrl.trim() || "wss://remote.ressen.dev/ws/remote" })}
         confirmLabel={t("remote.relayConfirm")}
       />
     </SettingSection>

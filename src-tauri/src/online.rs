@@ -1,6 +1,6 @@
-//! How many people use RoALT now, and how many accounts they're playing, shown beside the Discord
+//! How many people use Ressen now, and how many accounts they're playing, shown beside the Discord
 //! button while `settings.online_count` is on. Each ping sends only a random id made once per
-//! launch and how many Roblox clients RoALT is running to RoALT's counter (a Cloudflare Worker,
+//! launch and how many Roblox clients Ressen is running to Ressen's counter (a Cloudflare Worker,
 //! `server/online-counter`), which answers how many ids it saw lately, their clients added up,
 //! and when to ping next.
 
@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-const ONLINE_URL: &str = "https://roalt-online.roalt-counterlive.workers.dev/ping";
+const ONLINE_URL: &str = "https://ressen-online.ressen-counterlive.workers.dev/ping";
 
 /// One per launch: the counter tells runs apart, never people.
 static LAUNCH_ID: LazyLock<Uuid> = LazyLock::new(Uuid::new_v4);
@@ -19,7 +19,7 @@ static LAUNCH_ID: LazyLock<Uuid> = LazyLock::new(Uuid::new_v4);
 #[derive(Serialize, Deserialize, TS, Clone, Debug, PartialEq, Eq)]
 #[ts(export)]
 pub struct Online {
-    /// RoALTs running now.
+    /// Ressens running now.
     pub online: u32,
     /// Their Roblox clients added up; None from a counter older than this field.
     #[serde(default)]
@@ -30,7 +30,7 @@ pub struct Online {
     pub every: Option<u32>,
 }
 
-/// Tells the counter this RoALT runs `playing` clients. The counter's answer, or None (logged)
+/// Tells the counter this Ressen runs `playing` clients. The counter's answer, or None (logged)
 /// when it can't be reached or read.
 pub async fn ping(playing: usize) -> Option<Online> {
     let http = crate::http::client("online")?;

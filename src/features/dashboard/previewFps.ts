@@ -6,8 +6,8 @@ import { readStored, writeStored } from "../../ui/stored";
  * this PC and shared by the Dashboard and the Performance tab. */
 export const PREVIEW_FPS = [0, 1, 5, 15, 30, 60] as const;
 export type PreviewFps = (typeof PREVIEW_FPS)[number];
-const KEY = "roalt.previewFps";
-const CHANGED = "roalt:previewFps";
+const KEY = "ressen.previewFps";
+const CHANGED = "ressen:previewFps";
 
 export function storedFps(): PreviewFps {
   const s = readStored(KEY);
@@ -24,7 +24,7 @@ export function setPreviewFps(f: PreviewFps) {
 /** A preview rate in words: "Off" for 0. */
 export const fpsLabel = (fps: number) => (fps ? t("dashboard.fps", { fps }) : t("common.off"));
 
-/** The preview rate, following changes made anywhere in RoALT. */
+/** The preview rate, following changes made anywhere in Ressen. */
 export function usePreviewFps(): [PreviewFps, (f: PreviewFps) => void] {
   const [fps, setFps] = useState(storedFps);
   useEffect(() => {

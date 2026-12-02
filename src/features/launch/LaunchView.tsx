@@ -457,7 +457,7 @@ export function LaunchView({ accounts, picked, setPicked, sameServer, setSameSer
                             aria-label={t("launch.layoutMonitor")}
                             value={monitors.some((m) => m.id === settings?.layoutMonitor) ? settings!.layoutMonitor : ""}
                             options={[
-                              { value: "", label: t("launch.monitorRoalt") },
+                              { value: "", label: t("launch.monitorRessen") },
                               ...monitors.map((m, i) => ({
                                 value: m.id,
                                 label: t(m.primary ? "launch.monitorMain" : "launch.monitorN", { n: m.id.match(/\d+$/)?.[0] ?? i + 1, w: m.width, h: m.height }),
@@ -555,7 +555,7 @@ export function LaunchView({ accounts, picked, setPicked, sameServer, setSameSer
         accounts={accounts}
         initial={
           fav ?? {
-            // The game by its name once RoALT knows it, not "Game · place 1818".
+            // The game by its name once Ressen knows it, not "Game · place 1818".
             name: (seedGame ?? (look ? `${look.kind} · ${look.detail}`.replace(/ · [^·]*••••/, "") : "")).slice(0, 60),
             accountIds: accounts.filter((a) => a.status === "valid" && picked.includes(a.id)).map((a) => a.id),
             inTray: false,

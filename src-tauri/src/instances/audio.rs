@@ -1,7 +1,7 @@
 //! "Mute clients on launch": sets one client's own Windows audio session muted or not (Core Audio,
 //! by process id); Roblox's settings file is untouched. Windows may remember a mute for the next
-//! session of the same exe, so every RoALT client gets set, unmuted when the setting is off; a
-//! Roblox started outside RoALT can still inherit one. The user can change it in the volume mixer.
+//! session of the same exe, so every Ressen client gets set, unmuted when the setting is off; a
+//! Roblox started outside Ressen can still inherit one. The user can change it in the volume mixer.
 
 use std::time::Duration;
 

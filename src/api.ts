@@ -128,7 +128,7 @@ export function asError(e: unknown): ErrorPayload {
   return { kind: "internal", message: String(e) };
 }
 
-/** A line into roalt.log (the Debug tab), target "ui". Never throws. */
+/** A line into ressen.log (the Debug tab), target "ui". Never throws. */
 export function debugLog(level: "error" | "warn" | "info" | "debug", message: string) {
   rawInvoke("debug_log", { level, message }).catch(() => {});
 }
@@ -181,7 +181,7 @@ export const api = {
   /** Master mode needs the password; DPAPI mode shows Windows Hello. */
   accountRevealCookie: (id: number, password?: string) => invoke<string>("account_reveal_cookie", { id, password }),
   accountCopyCookie: (id: number, password?: string) => invoke<void>("account_copy_cookie", { id, password }),
-  /** `username:cookie` lines in a file in RoALT's folder, selected in Explorer; all accounts with no ids. */
+  /** `username:cookie` lines in a file in Ressen's folder, selected in Explorer; all accounts with no ids. */
   accountsExportCookies: (accountIds?: number[], password?: string) => invoke<CookieExport>("accounts_export_cookies", { accountIds, password }),
   cookieExportDelete: () => invoke<number>("cookie_export_delete"),
   cookieExportReveal: () => invoke<void>("cookie_export_reveal"),
@@ -211,7 +211,7 @@ export const api = {
   modsSetOn: (id: string, on: boolean) => invoke<void>("mods_set_on", { id, on }),
   /** The new order, top first: the top mod wins a file two mods change. */
   modsReorder: (ids: string[]) => invoke<void>("mods_reorder", { ids }),
-  /** The game or server of the `roalt://` link RoALT was last opened with, once. */
+  /** The game or server of the `ressen://` link Ressen was last opened with, once. */
   takePendingLink: () => invoke<LaunchTarget | null>("take_pending_link"),
   /** A Roblox username (current or previous) to its user. */
   userLookup: (name: string) => invoke<UserRef>("user_lookup", { name }),
@@ -251,7 +251,7 @@ export const api = {
   instanceTrim: (id: string) => invoke<[number, number]>("instance_trim", { id }),
   /** Opts one running client in or out of anti-AFK. */
   instanceSetAntiAfk: (id: string, enabled: boolean) => invoke<void>("instance_set_anti_afk", { id, enabled }),
-  /** Takes control of one running client (RoALT leaves it alone, its window comes to the front) or gives it back. */
+  /** Takes control of one running client (Ressen leaves it alone, its window comes to the front) or gives it back. */
   instanceTakeControl: (id: string, on: boolean) => invoke<void>("instance_take_control", { id, on }),
   /** The client's preview at most maxW wide: always a 24-byte header, then RGBA unless its picture number is `known` or it has no picture (`window::Preview::to_bytes`). */
   instanceThumbnail: (id: string, maxW: number, known: number) => invoke<ArrayBuffer>("instance_thumbnail", { id, maxW, known }),
@@ -364,27 +364,27 @@ export const api = {
   robloxClient: () => invoke<RobloxClient>("roblox_client"),
   /** Downloads Roblox's installer, checks it is signed by Roblox Corporation, runs it; progress on onRobloxInstall. */
   robloxInstall: () => invoke<RobloxClient>("roblox_install"),
-  /** Roblox, the bootstrappers installed and RoALT: who can open Roblox's links, and who does. */
+  /** Roblox, the bootstrappers installed and Ressen: who can open Roblox's links, and who does. */
   robloxLaunchers: () => invoke<RobloxLauncher[]>("roblox_launchers"),
-  /** Makes one of `robloxLaunchers` open Roblox's links (RoALT launches through it); the list again. */
+  /** Makes one of `robloxLaunchers` open Roblox's links (Ressen launches through it); the list again. */
   robloxLauncherSet: (path: string) => invoke<RobloxLauncher[]>("roblox_launcher_set", { path }),
   news: () => invoke<News>("news"),
-  /** RoALT's sponsor and supporters, from roalt.dev; empty when it can't be read. */
+  /** Ressen's sponsor and supporters, from ressen.dev; empty when it can't be read. */
   extras: () => invoke<Extras>("extras"),
   onlinePing: () => invoke<Online | null>("online_ping"),
-  /** RoALT's version and the newer release the last check found (no network). */
+  /** Ressen's version and the newer release the last check found (no network). */
   selfUpdateStatus: () => invoke<AppUpdate>("self_update_status"),
-  /** Asks GitHub for a newer RoALT now. */
+  /** Asks GitHub for a newer Ressen now. */
   selfUpdateCheck: () => invoke<AppUpdate>("self_update_check"),
-  /** Downloads the newer RoALT, checks its signature, runs its installer and quits (the installer starts RoALT again). */
+  /** Downloads the newer Ressen, checks its signature, runs its installer and quits (the installer starts Ressen again). */
   selfUpdateInstall: () => invoke<void>("self_update_install"),
   dataDirInfo: () => invoke<DataDir>("data_dir_info"),
   dataDirOpen: () => invoke<void>("data_dir_open"),
-  /** Copies the database to `path` and restarts RoALT to use it (resolves only on failure). */
+  /** Copies the database to `path` and restarts Ressen to use it (resolves only on failure). */
   dataDirMove: (path: string) => invoke<void>("data_dir_move", { path }),
-  /** RoALT's own log folder (data folder\logs) in Explorer. */
+  /** Ressen's own log folder (data folder\logs) in Explorer. */
   logsOpen: () => invoke<void>("logs_open"),
-  /** The last lines of roalt.log, oldest first. */
+  /** The last lines of ressen.log, oldest first. */
   debugTail: (lines: number) => invoke<string[]>("debug_tail", { lines }),
   backgroundSet: (path: string) => invoke<void>("background_set", { path }),
   backgroundClear: () => invoke<void>("background_clear"),
@@ -396,7 +396,7 @@ export const api = {
   shutdownSchedule: (when: { atMs?: number; inSecs?: number }, closeClients: boolean) =>
     invoke<number | null>("shutdown_schedule", { atMs: when.atMs ?? null, inSecs: when.inSecs ?? null, closeClients }),
   shutdownCancel: () => invoke<number | null>("shutdown_cancel"),
-  /** The deadline of the shutdown RoALT scheduled, or null. */
+  /** The deadline of the shutdown Ressen scheduled, or null. */
   shutdownStatus: () => invoke<number | null>("shutdown_status"),
 
   /** Whether a Public network is connected; app://network sends changes. */
@@ -426,15 +426,15 @@ export const events = {
   onSettingsChanged: (f: () => void): Promise<UnlistenFn> => listen("settings://changed", f),
   /** The tray's Play all again was picked. */
   onPlayAgain: (f: () => void): Promise<UnlistenFn> => listen("app://play-again", f),
-  /** The window was closed while RoALT looks after running clients: ask whether to quit. */
+  /** The window was closed while Ressen looks after running clients: ask whether to quit. */
   onCloseAsk: (f: () => void): Promise<UnlistenFn> => listen("app://close-ask", f),
-  /** RoALT was opened with a `roalt://` link: `api.takePendingLink` has it. */
+  /** Ressen was opened with a `ressen://` link: `api.takePendingLink` has it. */
   onOpenLink: (f: () => void): Promise<UnlistenFn> => listen("app://open-link", f),
   onLog: (f: (r: LogRecord) => void): Promise<UnlistenFn> => listen<LogRecord>("log://log", (e) => f(e.payload)),
   onBulkProgress: (f: (p: BulkProgress) => void): Promise<UnlistenFn> => listen<BulkProgress>("bulk://progress", (e) => f(e.payload)),
   /** The client or its versions changed (version check at start and every 30 min, an install). */
   onRobloxClient: (f: (c: RobloxClient) => void): Promise<UnlistenFn> => listen<RobloxClient>("roblox://client", (e) => f(e.payload)),
-  /** A newer RoALT is out (checked 10 s after start and every 6 h). */
+  /** A newer Ressen is out (checked 10 s after start and every 6 h). */
   onAppUpdate: (f: (u: AppUpdate) => void): Promise<UnlistenFn> => listen<AppUpdate>("app://update", (e) => f(e.payload)),
   onRobloxInstall: (f: (p: InstallProgress) => void): Promise<UnlistenFn> => listen<InstallProgress>("roblox://install", (e) => f(e.payload)),
   /** Joined or left a Public network (checked every 10 s). */

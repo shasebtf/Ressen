@@ -6,8 +6,8 @@ COPY src ./src
 RUN cargo build --release --locked
 
 FROM scratch
-COPY --from=builder /app/target/release/roalt-remote-relay /roalt-remote-relay
+COPY --from=builder /app/target/release/ressen-remote-relay /ressen-remote-relay
 USER 10001:10001
 ENV RELAY_BIND=0.0.0.0:8788
 EXPOSE 8788
-ENTRYPOINT ["/roalt-remote-relay"]
+ENTRYPOINT ["/ressen-remote-relay"]

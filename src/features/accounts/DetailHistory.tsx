@@ -80,7 +80,7 @@ function Robux({ account: a }: { account: AccountSummary }) {
           ) : (
             <ul className="flex flex-col">
               {rows.data.map((r, i) => (
-                // By place: Roblox gives the lines no id RoALT reads.
+                // By place: Roblox gives the lines no id Ressen reads.
                 <li key={i} className="flex items-baseline gap-2 py-2 border-b border-line last:border-b-0 min-w-0">
                   <span className="flex-1 min-w-0 flex flex-col">
                     <span className="truncate">{r.what || r.who || t(KINDS[kind])}</span>

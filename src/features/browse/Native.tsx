@@ -1,4 +1,4 @@
-// Browse's own tabs, drawn by RoALT rather than roblox.com: Popular (Roblox's Charts) and Playtime.
+// Browse's own tabs, drawn by Ressen rather than roblox.com: Popular (Roblox's Charts) and Playtime.
 import { useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { api, asError, type AccountSummary, type GameInfo, type PopularGame } from "../../api";
@@ -13,7 +13,7 @@ import { friendly } from "../../ui/Toast";
 import { accountName, ago, Avatar, formatDate } from "../accounts/shared";
 import { exportCsv } from "../crashes/exportCsv";
 import { uptime } from "../launch/Running";
-import { copyRoaltLink } from "../launch/target";
+import { copyRessenLink } from "../launch/target";
 // GameIcon is also drawn by Servers and Play's game details, which load without BrowseView.
 import "./browse.css";
 
@@ -85,7 +85,7 @@ function PopularCard({ game: g, onOpen, onPlay, onDetails }: { game: PopularGame
         <Button size="sm" icon="play" onClick={() => onPlay(g.rootPlaceId)}>{t("browse.play")}</Button>
         <Button size="sm" variant="ghost" icon="globe" onClick={() => onOpen(g.rootPlaceId)}>{t("browse.open")}</Button>
         <Button size="sm" variant="ghost" icon="info" onClick={() => onDetails(g.rootPlaceId)}>{t("game.details")}</Button>
-        <IconButton icon="link" size="sm" label={t("share.copyLink")} onClick={() => copyRoaltLink({ kind: "place", placeId: g.rootPlaceId, launchData: null })} />
+        <IconButton icon="link" size="sm" label={t("share.copyLink")} onClick={() => copyRessenLink({ kind: "place", placeId: g.rootPlaceId, launchData: null })} />
       </div>
     </article>
   );
@@ -94,7 +94,7 @@ function PopularCard({ game: g, onOpen, onPlay, onDetails }: { game: PopularGame
 /** A game's time: its places together (a teleport moves to another place of the same game). */
 type Played = { key: string; game: GameInfo | undefined; placeId: number; ms: number; last: number; byAccount: Map<number, number> };
 
-/** How long each account spent in each game, from the clients RoALT followed. */
+/** How long each account spent in each game, from the clients Ressen followed. */
 export function PlaytimeTab({ accounts, onOpen, onPlay, onDetails }: { accounts: AccountSummary[] } & Actions) {
   const q = useQuery({ queryKey: ["playtime"], queryFn: api.playtimeList, refetchInterval: 60_000 });
   const places = [...new Set((q.data ?? []).map((r) => r.placeId))];
@@ -155,7 +155,7 @@ export function PlaytimeTab({ accounts, onOpen, onPlay, onDetails }: { accounts:
               <Button size="sm" icon="play" onClick={() => onPlay(g.placeId)}>{t("browse.play")}</Button>
               <Button size="sm" variant="ghost" icon="globe" onClick={() => onOpen(g.placeId)}>{t("browse.open")}</Button>
               <Button size="sm" variant="ghost" icon="info" onClick={() => onDetails(g.placeId)}>{t("game.details")}</Button>
-              <Button size="sm" variant="ghost" icon="link" onClick={() => copyRoaltLink({ kind: "place", placeId: g.placeId, launchData: null })}>{t("share.copyLink")}</Button>
+              <Button size="sm" variant="ghost" icon="link" onClick={() => copyRessenLink({ kind: "place", placeId: g.placeId, launchData: null })}>{t("share.copyLink")}</Button>
             </div>
           </li>
         ))}
@@ -170,7 +170,7 @@ const dayOf = (d: Date) => d.getFullYear() * 10_000 + (d.getMonth() + 1) * 100 +
 const dateOf = (day: number) => new Date(Math.floor(day / 10_000), (Math.floor(day / 100) % 100) - 1, day % 100).getTime();
 
 /** Time in games per day, of every account or one: a bar a day, and the days as a CSV file. Nothing
- * shows until a day was counted (RoALT counts days from the version that brought this). */
+ * shows until a day was counted (Ressen counts days from the version that brought this). */
 function PlaytimeDays({ accounts }: { accounts: AccountSummary[] }) {
   const q = useQuery({ queryKey: ["playtimeDays"], queryFn: api.playtimeDays, refetchInterval: 60_000 });
   const [span, setSpan] = useState<(typeof SPANS)[number]>(30);
@@ -204,7 +204,7 @@ function PlaytimeDays({ accounts }: { accounts: AccountSummary[] }) {
               options={[{ value: "", label: t("common.allAccounts") }, ...had.map((a) => ({ value: String(a.id), label: accountName(a) }))]}
             />
           )}
-          <Button size="sm" variant="ghost" icon="download" onClick={() => void exportCsv("RoALT-playtime", api.playtimeExport)}>
+          <Button size="sm" variant="ghost" icon="download" onClick={() => void exportCsv("Ressen-playtime", api.playtimeExport)}>
             {t("common.exportCsv")}
           </Button>
         </span>

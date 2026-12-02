@@ -7,7 +7,7 @@ export const inSeason = (d = new Date()) =>
 const forced = import.meta.env.DEV && new URLSearchParams(location.search).has("season");
 
 /** For the splash, before any setting reaches the UI: `main_window` sets the flag from Settings.seasonal. */
-export const seasonalAtStart = forced || (!!(window as { __ROALT_SEASONAL?: boolean }).__ROALT_SEASONAL && inSeason());
+export const seasonalAtStart = forced || (!!(window as { __RESSEN_SEASONAL?: boolean }).__RESSEN_SEASONAL && inSeason());
 
 export const useSeasonal = () => {
   const on = useSettings().data?.seasonal ?? false;

@@ -1,21 +1,21 @@
 <#
 .SYNOPSIS
-  Builds the Windows installer: dist-installer\RoALT-Setup-<version>.exe.
+  Builds the Windows installer: dist-installer\Ressen-Setup-<version>.exe.
 
 .DESCRIPTION
-  Release-builds the app (npm run tauri build -- --no-bundle), then compiles installer\RoALT.iss
+  Release-builds the app (npm run tauri build -- --no-bundle), then compiles installer\Ressen.iss
   with Inno Setup 6. Prints the installer's path and SHA-256. Needs Rust (with the Build Tools'
   C++ workload), Node.js and Inno Setup 6 (https://jrsoftware.org/isdl.php).
 
 .PARAMETER Dev
-  Also keeps a copy as Downloads\RoALT-Setup-<version>-dev-<yyyyMMdd-HHmm>.exe (its symbols in
-  installers\<that name>-symbols): one installer per change, earlier ones never overwritten. The build never offers a RoALT update (ROALT_DEV,
+  Also keeps a copy as Downloads\Ressen-Setup-<version>-dev-<yyyyMMdd-HHmm>.exe (its symbols in
+  installers\<that name>-symbols): one installer per change, earlier ones never overwritten. The build never offers a Ressen update (RESSEN_DEV,
   self_update.rs): the published release would replace it with older code.
 
 .PARAMETER Qa
-  The QA team's build: as -Dev (no RoALT updates, symbols kept), named
-  Downloads\RoALT-Setup-<version>-qa-<yyyyMMdd-HHmm>.exe, and the first-run setup replays every time
-  RoALT starts (VITE_ROALT_QA, features/onboarding/qa.ts). Never published: release.yml passes neither.
+  The QA team's build: as -Dev (no Ressen updates, symbols kept), named
+  Downloads\Ressen-Setup-<version>-qa-<yyyyMMdd-HHmm>.exe, and the first-run setup replays every time
+  Ressen starts (VITE_RESSEN_QA, features/onboarding/qa.ts). Never published: release.yml passes neither.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
@@ -71,11 +71,11 @@ $perl = @("C:\Strawberry\perl\bin", "$env:ProgramFiles\Strawberry\perl\bin", $(i
 if (-not $perl) { Stop-Build 'Strawberry Perl was not found (OpenSSL, for the encrypted database, needs it to build)' 'winget install StrawberryPerl.StrawberryPerl, then run this again' }
 $env:PATH = "$perl;$env:PATH"
 
-Write-Host "Building RoALT $version (release$(if ($Qa) { ', QA' }))"
+Write-Host "Building Ressen $version (release$(if ($Qa) { ', QA' }))"
 # Set or cleared for every build: a release must never inherit them from the shell.
-$env:ROALT_DEV = if ($indev) { '1' } else { $null }
-$env:VITE_ROALT_QA = if ($Qa) { '1' } else { $null }
-# An indev build's PDB has RoALT's function names (debug info goes in the PDB, not the exe), so a
+$env:RESSEN_DEV = if ($indev) { '1' } else { $null }
+$env:VITE_RESSEN_QA = if ($Qa) { '1' } else { $null }
+# An indev build's PDB has Ressen's function names (debug info goes in the PDB, not the exe), so a
 # stuck main thread's stack in the log (`watchdog`) can be named. LTO makes them internal: public
 # symbols alone don't name them.
 $env:CARGO_PROFILE_RELEASE_STRIP = if ($indev) { 'none' } else { $null }
@@ -93,10 +93,10 @@ try {
 # Where cargo put the build (CARGO_TARGET_DIR may move it).
 $meta = & cargo metadata --no-deps --format-version 1 --manifest-path "$root\src-tauri\Cargo.toml" | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { Stop-Build 'cargo metadata failed' 'run it yourself to see why' }
-$exe = Join-Path $meta.target_directory 'release\roalt.exe'
+$exe = Join-Path $meta.target_directory 'release\ressen.exe'
 
 Write-Host 'Compiling the installer'
-$isccArgs = @('/Q', "/DAppVersion=$version", "/DAppNumVersion=$($version -replace '[-+].*$','')", "/DAppExe=$exe", "$root\installer\RoALT.iss")
+$isccArgs = @('/Q', "/DAppVersion=$version", "/DAppNumVersion=$($version -replace '[-+].*$','')", "/DAppExe=$exe", "$root\installer\Ressen.iss")
 # Antivirus scanning the fresh setup.exe can make ISCC's resource update fail once (error 110).
 foreach ($try in 1..2) {
     $ErrorActionPreference = 'Continue'
@@ -107,10 +107,10 @@ foreach ($try in 1..2) {
 }
 if ($LASTEXITCODE -ne 0) { Stop-Build "ISCC failed (exit $LASTEXITCODE)" 'fix the error ISCC names above, then run this again' }
 
-$setup = Get-Item "$root\dist-installer\RoALT-Setup-$version.exe"
+$setup = Get-Item "$root\dist-installer\Ressen-Setup-$version.exe"
 if ($indev) {
     $kind = if ($Qa) { 'qa' } else { 'dev' }
-    $name = "RoALT-Setup-$version-$kind-$(Get-Date -Format 'yyyyMMdd-HHmm')"
+    $name = "Ressen-Setup-$version-$kind-$(Get-Date -Format 'yyyyMMdd-HHmm')"
     # The Downloads folder wherever the user moved it (shell:Downloads follows the Known Folder).
     $downloads = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path
     $setup = Copy-Item $setup.FullName "$downloads\$name.exe" -PassThru

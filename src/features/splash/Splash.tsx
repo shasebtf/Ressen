@@ -11,9 +11,9 @@ const LEAVE_MS = 3000 + 2000;
  * repaints behind the per-frame resize, so a mark still showing would jitter. */
 const GROW_MS = LEAVE_MS + 180;
 /** Set once the splash has run: a webview reload doesn't play it again. */
-const KEY = "roalt.splash";
+const KEY = "ressen.splash";
 
-/** The RoALT tile (`Logo` in ui/Icon), with its hole as an evenodd cut-out. */
+/** The Ressen tile (`Logo` in ui/Icon), with its hole as an evenodd cut-out. */
 const TILE =
   "M8.5 7.5h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z M10.7 10.3h1.6a.4.4 0 0 1 .4.4v1.6a.4.4 0 0 1-.4.4h-1.6a.4.4 0 0 1-.4-.4v-1.6a.4.4 0 0 1 .4-.4z";
 
@@ -29,7 +29,7 @@ function seen() {
   // A dev preview with ?splash=1 plays it again.
   if (import.meta.env.DEV && new URLSearchParams(location.search).has("splash")) return false;
   // Settings.skip_splash, from `main_window`: the window is already full size.
-  if ((window as { __ROALT_SKIP_SPLASH?: boolean }).__ROALT_SKIP_SPLASH) return true;
+  if ((window as { __RESSEN_SKIP_SPLASH?: boolean }).__RESSEN_SKIP_SPLASH) return true;
   try {
     return sessionStorage.getItem(KEY) !== null;
   } catch {
@@ -41,7 +41,7 @@ function seen() {
 const FIRST: SplashPhase = seen() ? "gone" : "play";
 setSplashPhase(FIRST);
 
-/** The start-up splash over the app: the tile glitches into the RoALT mark, then the window
+/** The start-up splash over the app: the tile glitches into the Ressen mark, then the window
  * (opened small by `splash::start`) grows into the app and this fades away. */
 export function Splash() {
   const [state, setState] = useState<SplashPhase>(FIRST);
@@ -93,7 +93,7 @@ export function Splash() {
       </div>
       <div className="mark">
         <div className="word">
-          <b>ROALT</b>
+          <b>RESSEN</b>
           <span>v{import.meta.env.APP_VERSION}</span>
         </div>
       </div>

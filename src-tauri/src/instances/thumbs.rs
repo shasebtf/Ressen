@@ -1,8 +1,8 @@
 //! Frame-free live previews, where Windows can't capture a client without drawing its yellow frame
 //! around it (`capture`, before Windows 11): DWM draws each client's window over its card, straight
-//! onto RoALT's window (`DwmRegisterThumbnail`, as Alt+Tab does). Nothing is captured or read
+//! onto Ressen's window (`DwmRegisterThumbnail`, as Alt+Tab does). Nothing is captured or read
 //! back. The page places them (`place`) as its cards move, and leaves out every one a dialog, a menu
-//! or the edge of the view would cut: DWM draws a thumbnail over everything in RoALT's window.
+//! or the edge of the view would cut: DWM draws a thumbnail over everything in Ressen's window.
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
@@ -37,7 +37,7 @@ const DIM: u8 = 70;
 /// The thumbnails drawn now, by instance id: the client's window and DWM's handle.
 static SHOWN: LazyLock<Mutex<HashMap<String, (isize, isize)>>> = LazyLock::new(Mutex::default);
 
-/// Draws the clients in `places` on `dest` (RoALT's window, `scale` physical pixels per CSS pixel);
+/// Draws the clients in `places` on `dest` (Ressen's window, `scale` physical pixels per CSS pixel);
 /// every other thumbnail goes. `window_of`: a client's main window when it has one that isn't
 /// minimized (looked up only when the one drawn is gone, hidden or minimized).
 pub fn place(dest: HWND, scale: f64, places: &[ThumbPlace], window_of: impl Fn(&str) -> Option<HWND>) {
@@ -111,7 +111,7 @@ fn usable(h: HWND) -> bool {
 /// Where `dest`'s client area starts inside the window, in physical pixels.
 fn client_offset(dest: HWND) -> (i32, i32) {
     let (mut window, mut client) = (RECT::default(), POINT::default());
-    // SAFETY: reads RoALT's own window's position.
+    // SAFETY: reads Ressen's own window's position.
     let ok = unsafe { GetWindowRect(dest, &mut window).is_ok() && ClientToScreen(dest, &mut client).as_bool() };
     if ok { (client.x - window.left, client.y - window.top) } else { (0, 0) }
 }

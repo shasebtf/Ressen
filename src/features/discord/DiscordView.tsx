@@ -195,7 +195,7 @@ function RpcPreviewRow() {
                 <div className="dc-card-body">
                   {p.image && <RpcPicture src={p.image} text={p.imageText} />}
                   <div className="min-w-0">
-                    <p className="font-medium">RoALT</p>
+                    <p className="font-medium">Ressen</p>
                     <p className="truncate">{p.details}</p>
                     {p.state && <p className="truncate">{p.state}</p>}
                     {p.elapsed && <p className="text-fg-2 text-xs">{t("discord.rpc.elapsedSample")}</p>}
@@ -217,7 +217,7 @@ function RpcPreviewRow() {
 /** The presence picture: the logo, a Roblox icon, or (the app's CSP loads no other host) a stand-in
  * naming the user's own link. */
 function RpcPicture({ src, text }: { src: string; text: string }) {
-  if (src === "roalt") return <span className="dc-card-img" title={text}><Logo /></span>;
+  if (src === "ressen") return <span className="dc-card-img" title={text}><Logo /></span>;
   if (/^https:\/\/[^/]*\.rbxcdn\.com\//.test(src)) return <img className="dc-card-img" src={src} alt="" title={text} referrerPolicy="no-referrer" />;
   return <span className="dc-card-img dc-card-own" title={`${text}
 ${src}`}><Icon name="globe" size={24} /></span>;

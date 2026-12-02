@@ -7,6 +7,6 @@ import type { ModsLast } from "./ModsLast";
  */
 export type ModsList = { mods: Array<ModItem>, 
 /**
- * The last launch with mods on (since RoALT started).
+ * The last launch with mods on (since Ressen started).
  */
 last: ModsLast | null, };

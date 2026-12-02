@@ -54,7 +54,7 @@ export function useMaximized(win: Window) {
   return maximized;
 }
 
-/** The window's 1px edge: the accent while RoALT has the focus, a faint line when it hasn't, none
+/** The window's 1px edge: the accent while Ressen has the focus, a faint line when it hasn't, none
  * when maximized. Above everything, the splash included. */
 export function WindowEdge() {
   const maximized = useMaximized(useMemo(() => getCurrentWindow(), []));

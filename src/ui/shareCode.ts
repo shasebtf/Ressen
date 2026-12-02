@@ -1,6 +1,6 @@
 // Share codes: a prefix naming what it is, then JSON as base64url. Pure (scripts/test-look.mjs).
 
-/** `json` as a share code starting `prefix` ("RoALT-PERF:"). */
+/** `json` as a share code starting `prefix` ("Ressen-PERF:"). */
 export function toCode(prefix: string, json: string) {
   const bytes = new TextEncoder().encode(json);
   return prefix + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

@@ -6,7 +6,7 @@ import type { LauncherKind } from "./LauncherKind";
  */
 export type RobloxLauncher = { kind: LauncherKind, 
 /**
- * "Roblox", "RoALT", or the bootstrapper's file name ("Bloxstrap").
+ * "Roblox", "Ressen", or the bootstrapper's file name ("Bloxstrap").
  */
 name: string, path: string, 
 /**

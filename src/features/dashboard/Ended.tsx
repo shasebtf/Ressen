@@ -15,7 +15,7 @@ import { isLive, isRunning, uptime, useNow } from "../launch/Running";
 import { tabLaunch } from "./homeLayout";
 
 
-/** What RoALT recorded about an ended client: how it ended, what its log said, its log. */
+/** What Ressen recorded about an ended client: how it ended, what its log said, its log. */
 function CrashDetails({ crash: c }: { crash: Crash }) {
   const verdict = verdictOf(c);
   return (

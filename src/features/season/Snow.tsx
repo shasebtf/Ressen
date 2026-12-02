@@ -16,7 +16,7 @@ const FLAKES = Array.from({ length: 22 }, (_, i) => {
   } as CSSProperties;
 });
 
-/** Light snow behind the whole app in season; holds still while RoALT isn't in front, never with reduced motion. */
+/** Light snow behind the whole app in season; holds still while Ressen isn't in front, never with reduced motion. */
 export function SeasonSnow() {
   const seasonal = useSeasonal();
   const focused = useFocused();

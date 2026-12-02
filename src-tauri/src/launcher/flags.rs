@@ -1,4 +1,4 @@
-//! FFlags for the clients RoALT starts, in `<version folder>\ClientSettings\ClientAppSettings.json`:
+//! FFlags for the clients Ressen starts, in `<version folder>\ClientSettings\ClientAppSettings.json`:
 //! lighter rendering (`Settings.lighter_rendering`; lowest geometry detail always, and what
 //! `Settings.render_flags` picks: less GPU memory and time per client), then the user's own
 //! (`Settings.custom_flags` or the account's), which win. Roblox honours only its allowlist
@@ -115,7 +115,7 @@ pub fn check(flags: &BTreeMap<String, String>) -> Result<()> {
 
 /// Replaces the file in one step; a read-only one stays read-only.
 fn write(file: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let tmp = file.with_extension("json.roalt");
+    let tmp = file.with_extension("json.ressen");
     let readonly = std::fs::metadata(file).is_ok_and(|m| m.permissions().readonly());
     let done = retry(|| std::fs::write(&tmp, bytes)).and_then(|()| {
         if readonly {
@@ -133,7 +133,7 @@ fn write(file: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 /// The original beside the flag file: `1` then its bytes, or `0` when there was no file.
-const SAVED: &str = "ClientAppSettings.json.roalt-before";
+const SAVED: &str = "ClientAppSettings.json.ressen-before";
 
 /// Puts back the original kept beside `file`, if one is; it stays there until that worked. False
 /// when it is still there.
@@ -298,7 +298,7 @@ mod tests {
 
     #[test]
     fn puts_the_file_back_exactly() {
-        let dir = std::env::temp_dir().join(format!("roalt-test-flags-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ressen-test-flags-{}", std::process::id()));
         let exe = dir.join("RobloxPlayerBeta.exe");
         let file = dir.join("ClientSettings").join("ClientAppSettings.json");
         let _ = std::fs::remove_dir_all(&dir);

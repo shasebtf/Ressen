@@ -2,7 +2,7 @@ import type { Key } from "../../i18n";
 import type { IconName } from "../../ui/Icon";
 import { ROW_IDS, type Panel } from "./areas";
 
-/** Settings' rows a second way: by what a person wants to do, for someone who doesn't know RoALT's
+/** Settings' rows a second way: by what a person wants to do, for someone who doesn't know Ressen's
  * own words yet. `start`: the rows to begin with; `tune`: the rest; `links`: entries of other views,
  * shown as the way there; `top` and `end`: panels (the preset cards, the key table) before its rows
  * and after them. */

@@ -14,7 +14,7 @@ import { useRow } from "../kit/rowError";
 import { SettingRow } from "../kit/SettingRow";
 import { unhideUpdate } from "../UpdateBanner";
 
-const RELEASES = "https://github.com/inspectsoftware/RoALT/releases";
+const RELEASES = "https://github.com/shasebtf/Ressen/releases";
 
 /** Check now (and what it found) beside the switch for the background checks. A found update shows
  * in the island again, even one Later hid. */
@@ -62,11 +62,11 @@ function Releases() {
   );
 }
 
-/** RoALT's own version: the one place it shows. */
+/** Ressen's own version: the one place it shows. */
 export function VersionRow() {
   const version = import.meta.env.APP_VERSION;
   return (
-    <SettingRow id="version" name={`RoALT ${version}`} title={<span className="set-label">RoALT <span className="mono">{version}</span></span>} detail={t("settings.olderVersions")}>
+    <SettingRow id="version" name={`Ressen ${version}`} title={<span className="set-label">Ressen <span className="mono">{version}</span></span>} detail={t("settings.olderVersions")}>
       <Releases />
     </SettingRow>
   );
@@ -94,7 +94,7 @@ function Support() {
 }
 
 export function SupportRow() {
-  // Asked for with About open; nothing shows until roalt.dev answers.
+  // Asked for with About open; nothing shows until ressen.dev answers.
   const names = useExtras(true).data?.supporters;
   const detail = names && (names.length ? t("settings.supporters", { names: fmtList(names) }) : t("settings.supportersNone"));
   return (

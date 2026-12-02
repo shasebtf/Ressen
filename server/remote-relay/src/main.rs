@@ -1,6 +1,6 @@
 use std::net::SocketAddr;
 
-use roalt_remote_relay::{RelayConfig, RelayState, serve};
+use ressen_remote_relay::{RelayConfig, RelayState, serve};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]

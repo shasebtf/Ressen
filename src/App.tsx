@@ -194,7 +194,7 @@ function Root() {
   );
 }
 
-/** Closing the window while RoALT looks after running clients (rejoin, restart, anti-AFK, Discord):
+/** Closing the window while Ressen looks after running clients (rejoin, restart, anti-AFK, Discord):
  * quitting stops all of it, so it asks. Esc or × keeps the window open. */
 function CloseAskDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const textId = useId();

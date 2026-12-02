@@ -1,6 +1,6 @@
-# RoALT Remote: threat model and residual risks
+# Ressen Remote: threat model and residual risks
 
-What RoALT Remote protects, from whom, and the risks that stay after the fixes in
+What Ressen Remote protects, from whom, and the risks that stay after the fixes in
 [REMOTE_SECURITY_AUDIT.md](REMOTE_SECURITY_AUDIT.md). The wire and crypto details are in
 [REMOTE_DASHBOARD.md](REMOTE_DASHBOARD.md).
 
@@ -8,11 +8,11 @@ What RoALT Remote protects, from whom, and the risks that stay after the fixes i
 
 | Part | Where | Holds |
 |---|---|---|
-| RoALT on the PC | the user's Windows PC | The PC's identity key, the list of paired devices and their roles, everything Remote shows. It approves every pairing and is the trust anchor. |
-| Dashboard | `https://remote.roalt.dev/`, static files built from `web/remote/` | Each browser's identity key (non-extractable, in IndexedDB on that origin) and its list of paired PCs. |
-| Relay | `wss://remote.roalt.dev/ws/remote`, built from `server/remote-relay/` | Nothing durable. It routes frames between PCs and browsers and keeps rooms and connections in memory only. |
+| Ressen on the PC | the user's Windows PC | The PC's identity key, the list of paired devices and their roles, everything Remote shows. It approves every pairing and is the trust anchor. |
+| Dashboard | `https://remote.ressen.dev/`, static files built from `web/remote/` | Each browser's identity key (non-extractable, in IndexedDB on that origin) and its list of paired PCs. |
+| Relay | `wss://remote.ressen.dev/ws/remote`, built from `server/remote-relay/` | Nothing durable. It routes frames between PCs and browsers and keeps rooms and connections in memory only. |
 
-Remote is off by default. RoALT opens no connection to the relay until the user turns Remote on, and
+Remote is off by default. Ressen opens no connection to the relay until the user turns Remote on, and
 then only while a device is paired or a pairing is open.
 
 ## 2. What end-to-end encryption covers
@@ -26,8 +26,8 @@ then only while a device is paired or a pairing is open.
   PC's identity key. The PC accepts one joiner per pairing, and nothing is paired until the user
   clicks Approve on the PC and then confirms on the device (for a code pairing: that both screens
   show the same check code). Only then does the PC enroll the device.
-- **Custom relays.** A relay other than RoALT's gets a credential derived for that relay alone, so
-  it can't use what it learns to take the PC's place on RoALT's relay.
+- **Custom relays.** A relay other than Ressen's gets a credential derived for that relay alone, so
+  it can't use what it learns to take the PC's place on Ressen's relay.
 - **Never sent at all**, even to a Control device: `.ROBLOSECURITY` cookies, vault passwords,
   recovery codes, cookie exports, account notes, launch arguments, custom FFlags, performance
   profiles, and private-server link and access codes.
@@ -45,7 +45,7 @@ Not covered: the metadata in risk 3, and the dashboard's own code (risk 1).
 | A paired View device | See clients, live previews, the monitor and crashes | Launch, close, change anything, or send input |
 | A paired Control device | See risk 2 | Read cookies, vault secrets or the items listed in section 2 |
 | A hostile PC paired to the same dashboard | Send its own events to that dashboard | Answer another PC's requests (request ids are random and kept per PC) |
-| Other scripts on `roalt.dev` | Nothing: the dashboard has its own origin | Reach the dashboard's keys or storage |
+| Other scripts on `ressen.dev` | Nothing: the dashboard has its own origin | Reach the dashboard's keys or storage |
 
 ## 4. Residual risks
 
@@ -81,7 +81,7 @@ Content is encrypted, routing information is not. The relay, and anyone who read
 host's logs, can see:
 
 - the IP address of the PC and of each browser, and each browser's user agent and origin;
-- the PC's stable pcId and the hash it authenticates with, its RoALT version, and the hashes of its
+- the PC's stable pcId and the hash it authenticates with, its Ressen version, and the hashes of its
   devices' room tokens;
 - when the PC is online, and when each device connects;
 - each paired device's id, how many devices a PC has connected, and which PCs one browser follows
@@ -103,16 +103,16 @@ names a relay, so a custom relay's address never reaches this log.
 
 ### 4.4 Version skew and the support window
 
-RoALT updates only when the user clicks Update, so one hosted dashboard and relay serve a long tail of
+Ressen updates only when the user clicks Update, so one hosted dashboard and relay serve a long tail of
 desktop builds. Every PC and browser states its protocol version (`proto`, now 2) when it connects,
-and the PC also sends its RoALT version. The relay refuses anything below its minimum with
-`upgrade_required`; the PC then tells the user to update RoALT, and the dashboard asks to reload.
+and the PC also sends its Ressen version. The relay refuses anything below its minimum with
+`upgrade_required`; the PC then tells the user to update Ressen, and the dashboard asks to reload.
 
 Support window: a change that breaks the wire format raises `proto`. The hosted dashboard and relay
-keep accepting the previous `proto` for at least 90 days after the RoALT release that introduces the
+keep accepting the previous `proto` for at least 90 days after the Ressen release that introduces the
 new one, then raise the minimum. A security bug in an old protocol raises the minimum at once, with no
 window. The dashboard and relay are deployed apart from the app: a push that changes only `web/` or
-`server/` publishes no RoALT release.
+`server/` publishes no Ressen release.
 
 ### 4.5 Pairing codes can be guessed, harmlessly
 
@@ -138,8 +138,8 @@ re-pairing of that PC.
 ### 4.6 Windows 10 shows a yellow border, Windows 11 shows nothing
 
 While a device watches a client's live preview, Windows 10 draws a yellow border around that client.
-RoALT cannot remove it, and it is the only cue from Windows itself. Windows 11 captures without a
-border, so there the cues are RoALT's own: the Remote pill in the title bar and the notice for each
+Ressen cannot remove it, and it is the only cue from Windows itself. Windows 11 captures without a
+border, so there the cues are Ressen's own: the Remote pill in the title bar and the notice for each
 new pairing.
 
 ## 5. What users should do

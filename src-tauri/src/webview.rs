@@ -1,5 +1,5 @@
 //! Roblox pages on kept WebView2 profiles: the sign-in window, and each account's own profile
-//! for Browse (`browse`, Roblox inside the RoALT window). A fresh profile each time looked like a
+//! for Browse (`browse`, Roblox inside the Ressen window). A fresh profile each time looked like a
 //! never-seen browser to Roblox and drew a captcha (403) on most sign-ins. `.ROBLOSECURITY` (the
 //! vault holds it) and Google / Apple sign-ins are deleted when a page opens and again before it
 //! closes. One that never closed normally (crash, quit with it open) leaves an `OPEN_MARK` behind:
@@ -31,7 +31,7 @@ const TMP_DIR: &str = "tmp-webview";
 const LOGIN_DIR: &str = "webview-login";
 const SESSIONS_DIR: &str = "webview-sessions";
 /// In a profile while its window is open; still there at start-up → the profile may hold a cookie.
-pub(crate) const OPEN_MARK: &str = ".roalt-open";
+pub(crate) const OPEN_MARK: &str = ".ressen-open";
 const POLL: Duration = Duration::from_millis(700);
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 
@@ -93,7 +93,7 @@ pub async fn capture_login(app: &AppHandle, data_dir: &Path, fill: Option<&Login
     mark_open(&profile);
     // Blank first: the old cookie goes before anything loads from Roblox.
     let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::External(parse_url("about:blank")?))
-        .title(tr!("Sign in to Roblox — RoALT"))
+        .title(tr!("Sign in to Roblox — Ressen"))
         .inner_size(480.0, 760.0)
         .center()
         .data_directory(profile.clone())
@@ -546,7 +546,7 @@ const SIGN_IN_HOSTS: [&str; 2] = ["accounts.google.com", "appleid.apple.com"];
 
 /// Where a Roblox page (Browse) may go: Roblox over https. A Tauri window's page can crash the app
 /// through its IPC with a crafted host name, so it stays off anything else. Never Create
-/// (`creating`): building games is not what RoALT is for.
+/// (`creating`): building games is not what Ressen is for.
 pub(crate) fn allowed(url: &Url) -> bool {
     allowed_on(url, false)
 }
@@ -631,7 +631,7 @@ mod tests {
 
     #[test]
     fn profiles_left_open_are_swept() {
-        let d = std::env::temp_dir().join(format!("roalt-sweep-{}", uuid::Uuid::new_v4()));
+        let d = std::env::temp_dir().join(format!("ressen-sweep-{}", uuid::Uuid::new_v4()));
         let (left, clean) = (session_profile(&d, 1), session_profile(&d, 2));
         mark_open(&left);
         mark_open(&clean);
@@ -646,7 +646,7 @@ mod tests {
     #[test]
     fn a_profile_left_behind_stays_marked() {
         use std::os::windows::fs::OpenOptionsExt;
-        let d = std::env::temp_dir().join(format!("roalt-held-{}", uuid::Uuid::new_v4()));
+        let d = std::env::temp_dir().join(format!("ressen-held-{}", uuid::Uuid::new_v4()));
         let p = session_profile(&d, 1);
         mark_open(&p);
         let held = std::fs::OpenOptions::new().create(true).truncate(true).write(true).share_mode(0).open(p.join("Cookies")).unwrap();
@@ -658,7 +658,7 @@ mod tests {
 
     #[test]
     fn profiles_of_removed_accounts_are_swept() {
-        let d = std::env::temp_dir().join(format!("roalt-orphan-{}", uuid::Uuid::new_v4()));
+        let d = std::env::temp_dir().join(format!("ressen-orphan-{}", uuid::Uuid::new_v4()));
         let (kept, gone) = (session_profile(&d, 1), session_profile(&d, 2));
         std::fs::create_dir_all(&kept).unwrap();
         std::fs::create_dir_all(&gone).unwrap();
@@ -750,7 +750,7 @@ mod tests {
 
     #[test]
     fn sweep_removes_leftover_profiles() {
-        let root = std::env::temp_dir().join(format!("roalt-sweep-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("ressen-sweep-{}", uuid::Uuid::new_v4()));
         let tmp = root.join(TMP_DIR);
         std::fs::create_dir_all(tmp.join("a").join("EBWebView")).unwrap();
         std::fs::write(tmp.join("a").join("EBWebView").join("Cookies"), b"x").unwrap();

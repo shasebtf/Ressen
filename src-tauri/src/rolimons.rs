@@ -1,5 +1,5 @@
 //! Rolimons' values for limiteds, only while `settings.rolimons_values` is on. While an account's
-//! limiteds are counted or Browse › Limiteds is open, RoALT downloads
+//! limiteds are counted or Browse › Limiteds is open, Ressen downloads
 //! Rolimons' public item list (one GET of api.rolimons.com, at most every 30 minutes; no user id,
 //! name or cookie is sent) and keeps it in the cache table. Rolimons isn't part of Roblox: values
 //! are their opinion, RAP stays Roblox's.
@@ -35,7 +35,7 @@ struct State {
 /// Held across a download: two counts at once download once.
 static STATE: LazyLock<tokio::sync::Mutex<State>> = LazyLock::new(Default::default);
 
-/// The list RoALT holds (seeded from the cache table, at any age). With `fetch` (a count), one
+/// The list Ressen holds (seeded from the cache table, at any age). With `fetch` (a count), one
 /// older than 30 minutes is downloaded again first, unless a download failed in the last 5. None
 /// when there is no list at all.
 pub async fn items(db: &Db, now: i64, fetch: bool) -> Option<Arc<Items>> {

@@ -4,12 +4,12 @@
 //! pages the client's memory out, it pages back in as used; nothing is read or written). `plan` adds the settings:
 //! the adaptive manager's background limits, the fair CPU cap, the default trim and auto-spread
 //! affinity; the client being played, loading or hung, and Full quality accounts, get none of those.
-//! Roblox has no per-client frame cap RoALT could set without touching the client; a CPU cap is
+//! Roblox has no per-client frame cap Ressen could set without touching the client; a CPU cap is
 //! what lowers its load (its frame rate drops with it). Trim and memory priority lower the working
 //! set and RAM pressure, not commit. Process handles stay short-lived and are checked against the
 //! start time as in `process`; only the job handle is kept, so its cap can change later.
-//! A job outlives RoALT while its client runs, but a restarted RoALT can't find it again (nor
-//! knows what was set), so RoALT takes its limits back when it exits (`release_all`), resets what
+//! A job outlives Ressen while its client runs, but a restarted Ressen can't find it again (nor
+//! knows what was set), so Ressen takes its limits back when it exits (`release_all`), resets what
 //! it can on the clients it follows again (`reset_followed`) and sets them anew.
 
 use std::collections::HashMap;
@@ -194,7 +194,7 @@ impl Limiter {
         self.old_jobs.lock().unwrap_or_else(|e| e.into_inner()).push(pid);
     }
 
-    /// What RoALT was doing to instance `id` (process `pid`) as it ended, for the autopsy.
+    /// What Ressen was doing to instance `id` (process `pid`) as it ended, for the autopsy.
     pub fn at_end(&self, id: &str, pid: u32) -> String {
         if let Some((_, s)) = self.gone.lock().unwrap_or_else(|e| e.into_inner()).remove(id) {
             return s;
@@ -377,8 +377,8 @@ impl Limiter {
     }
 
     /// At exit: takes back what was set (CPU cap off, efficiency mode off, every core), so a
-    /// restarted RoALT, which assumes nothing is set, starts from the client's own state.
-    // ponytail: a RoALT killed outright or aborted by a panic can't: see `reset_followed`.
+    /// restarted Ressen, which assumes nothing is set, starts from the client's own state.
+    // ponytail: a Ressen killed outright or aborted by a panic can't: see `reset_followed`.
     pub fn release_all(&self) {
         RELEASED.store(true, std::sync::atomic::Ordering::Relaxed);
         let applied = std::mem::take(&mut *self.applied.lock().unwrap_or_else(|e| e.into_inner()));
@@ -446,10 +446,10 @@ impl Limiter {
     }
 }
 
-/// A client followed again after RoALT restarted, which may never have got to `release_all`: its
+/// A client followed again after Ressen restarted, which may never have got to `release_all`: its
 /// efficiency mode and cores go back to the client's own (`sync` then sets what it should have).
-// ponytail: a cap can't be reset: its job's name went with RoALT's handle, and Windows has no way to
-// reach a process's job without one. So after RoALT is killed the old cap stays until the client
+// ponytail: a cap can't be reset: its job's name went with Ressen's handle, and Windows has no way to
+// reach a process's job without one. So after Ressen is killed the old cap stays until the client
 // closes (a new job nests inside it), even on the client played. A helper process holding the job
 // handles would lift it. Being in a job doesn't prove a cap (one taken off leaves its job behind),
 // so this is only logged. Returns whether it is in a job.
@@ -462,20 +462,20 @@ pub fn reset_followed(pid: u32, t0: u64) -> bool {
     // SAFETY: `h` is live; `inside` is a local.
     let inside = unsafe { IsProcessInJob(*h, None, &mut inside) }.is_ok() && inside.as_bool();
     if inside {
-        log::info!("client {pid} is already in a job: a CPU cap from before RoALT restarted may stay on until it closes");
+        log::info!("client {pid} is already in a job: a CPU cap from before Ressen restarted may stay on until it closes");
     }
     inside
 }
 
-/// What RoALT was doing to a client (pure, `a` as applied to it, `now` when asked): its limits,
+/// What Ressen was doing to a client (pure, `a` as applied to it, `now` when asked): its limits,
 /// how long since they were last set and since it was last trimmed, whether it carried a job from
-/// before a RoALT restart, and whether it ran free (in front or played). For the autopsy, to see
+/// before a Ressen restart, and whether it ran free (in front or played). For the autopsy, to see
 /// whether disconnects follow any of these.
 fn summary(a: Option<&Applied>, old_job: bool, free: bool, now: Instant) -> String {
     let ago = |t: Option<Instant>| t.map_or_else(|| "never".to_owned(), |t| format!("{} s before", now.saturating_duration_since(t).as_secs()));
     let l = a.map(|a| a.limits).unwrap_or_default();
     format!(
-        "CPU cap {}, efficiency mode {}, cores {}, trim every {}; limits last set {}, last trimmed {}; in a job from before a RoALT restart: {old_job}; in front or played: {free}",
+        "CPU cap {}, efficiency mode {}, cores {}, trim every {}; limits last set {}, last trimmed {}; in a job from before a Ressen restart: {old_job}; in front or played: {free}",
         l.cpu_cap.map_or_else(|| "none".to_owned(), |c| format!("{c} %")),
         if l.eco { "on" } else { "off" },
         l.affinity.map_or_else(|| "all".to_owned(), |m| format!("{m:#x}")),
@@ -826,7 +826,7 @@ mod tests {
     #[test]
     fn a_followed_client_gets_its_efficiency_mode_and_cores_back() {
         let (mut child, pid, t0) = ping();
-        // What a RoALT that was killed leaves behind: it never told this one.
+        // What a Ressen that was killed leaves behind: it never told this one.
         Limiter::new().apply("i", pid, t0, Limits { eco: true, affinity: Some(1), ..Limits::default() }).unwrap();
         reset_followed(pid, t0);
         if let Some(masks) = throttling(pid) {
@@ -911,7 +911,7 @@ mod tests {
         assert_eq!(l.grown_trim(at(195), busy, |_, _| panic!("read before the next look")), None);
         assert_eq!(grown(200, 850), None, "under a quarter");
         assert_eq!(grown(210, 850), None);
-        // Far lower without a trim of RoALT's: the user's, or Windows'. It must settle again.
+        // Far lower without a trim of Ressen's: the user's, or Windows'. It must settle again.
         assert_eq!(grown(220, 50), None);
         assert_eq!(l.applied.lock().unwrap()["a"].baseline, None);
         assert_eq!(grown(230, 900), None, "not growth");
@@ -1007,14 +1007,14 @@ mod tests {
         let now = Instant::now() + Duration::from_secs(1000);
         assert_eq!(
             summary(None, false, true, now),
-            "CPU cap none, efficiency mode off, cores all, trim every off; limits last set never, last trimmed never; in a job from before a RoALT restart: false; in front or played: true"
+            "CPU cap none, efficiency mode off, cores all, trim every off; limits last set never, last trimmed never; in a job from before a Ressen restart: false; in front or played: true"
         );
         let mut a = Applied::new(7, 9);
         a.limits = Limits { cpu_cap: Some(25), eco: true, affinity: Some(0xF), trim_every_min: Some(10) };
         (a.changed, a.trimmed_at) = (Some(now - Duration::from_secs(312)), Some(now - Duration::from_secs(4)));
         assert_eq!(
             summary(Some(&a), true, false, now),
-            "CPU cap 25 %, efficiency mode on, cores 0xf, trim every 10 min; limits last set 312 s before, last trimmed 4 s before; in a job from before a RoALT restart: true; in front or played: false"
+            "CPU cap 25 %, efficiency mode on, cores 0xf, trim every 10 min; limits last set 312 s before, last trimmed 4 s before; in a job from before a Ressen restart: true; in front or played: false"
         );
     }
 

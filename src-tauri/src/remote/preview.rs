@@ -1,4 +1,4 @@
-//! On-demand JPEG encoding of RoALT's existing `Windows.Graphics.Capture` thumbnails.
+//! On-demand JPEG encoding of Ressen's existing `Windows.Graphics.Capture` thumbnails.
 //!
 //! Only runs while at least one remote browser has an active preview subscription.
 //! Zero extra capture work when idle, minimized, or while Windows is locked.

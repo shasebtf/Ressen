@@ -3,7 +3,7 @@ import { defaultRelayUrl, detectDeviceLabel, isLocalDashboard, type PairedPc } f
 import { pairWithManualCode, pairWithQr, type PairOffer } from "../transport";
 import { nameKey } from "../validate";
 
-const DOWNLOAD_URL = "https://github.com/inspectsoftware/RoALT/releases/latest";
+const DOWNLOAD_URL = "https://github.com/shasebtf/Ressen/releases/latest";
 
 const pill =
   "inline-flex h-12 items-center justify-center gap-2.5 rounded-full px-[22px] text-[17px] font-medium whitespace-nowrap transition-[background-color,scale] duration-200 active:scale-[.97] disabled:opacity-40 disabled:active:scale-100";
@@ -113,13 +113,13 @@ export function PairView({
     <div className="pair-view flex min-h-screen flex-col bg-[#f2f2ef] font-[Geist,'Segoe_UI',system-ui,sans-serif] text-[#111] antialiased [color-scheme:light] selection:bg-[#111] selection:text-[#f2f2ef]">
       <header className="flex h-16 items-center justify-center text-[13px]">
         <div className="flex flex-col items-center text-center leading-[1.15]">
-          <b className="font-semibold">RoALT</b>
+          <b className="font-semibold">Ressen</b>
           <span>Remote</span>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-md flex-1 px-4 pt-[clamp(20px,5vh,56px)] pb-10">
-        <h1 className="text-center text-[clamp(34px,9vw,44px)] leading-[1.02] font-semibold tracking-[-.035em] text-balance">Pair a RoALT PC</h1>
+        <h1 className="text-center text-[clamp(34px,9vw,44px)] leading-[1.02] font-semibold tracking-[-.035em] text-balance">Pair a Ressen PC</h1>
         <p className="mt-2 text-center text-[15px] text-[#55554f]">End-to-end encrypted · No account required</p>
 
         <div className="mt-8">
@@ -139,7 +139,7 @@ export function PairView({
                 <>
                   <div className="my-2 font-mono text-3xl font-bold tracking-[0.2em]">{offer.sas}</div>
                   <p className="text-[13px] text-[#55554f]">
-                    Pair only if RoALT on your PC shows exactly this code. If the codes differ, or RoALT shows no code, cancel: someone
+                    Pair only if Ressen on your PC shows exactly this code. If the codes differ, or Ressen shows no code, cancel: someone
                     else answered.
                   </p>
                 </>
@@ -161,7 +161,7 @@ export function PairView({
               <div className="text-[13px] text-[#55554f]">Verify on your PC</div>
               <div className="my-3 font-mono text-4xl font-bold tracking-[0.2em]">{sas}</div>
               <p className="text-[13px] text-[#55554f]">
-                Check that this 6-digit code matches the dialog in RoALT on your PC, then click <strong className="text-[#111]">Approve</strong>{" "}
+                Check that this 6-digit code matches the dialog in Ressen on your PC, then click <strong className="text-[#111]">Approve</strong>{" "}
                 there. You confirm here next.
               </p>
               <button type="button" onClick={cancelOffer} className={`mt-5 ${pill} bg-[#f2f2ef] hover:bg-[#dcdcd6]`}>
@@ -172,9 +172,9 @@ export function PairView({
             <div className={panel}>
               <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-[#111] border-t-transparent" />
               <div className="text-[17px] font-medium">Waiting for approval on your PC…</div>
-              <p className="mt-1 text-[13px] text-[#55554f]">Click Approve in RoALT on the PC that shows the QR code.</p>
+              <p className="mt-1 text-[13px] text-[#55554f]">Click Approve in Ressen on the PC that shows the QR code.</p>
               <p className={`mt-3 text-left ${warning}`}>
-                RoALT should say this request <strong>scanned the QR code</strong>, with no 6-digit code. If it shows a 6-digit code or says
+                Ressen should say this request <strong>scanned the QR code</strong>, with no 6-digit code. If it shows a 6-digit code or says
                 the code was typed, click Deny there: someone else answered.
               </p>
               <button type="button" onClick={cancelOffer} className={`mt-5 ${pill} bg-[#f2f2ef] hover:bg-[#dcdcd6]`}>
@@ -184,7 +184,7 @@ export function PairView({
           ) : (
             <form onSubmit={(e) => void submitManual(e)} className="space-y-5">
               <p className="text-[15px] leading-normal text-[#55554f]">
-                Open <strong className="font-semibold text-[#111]">RoALT → Settings → Remote → Pair device</strong> on your Windows PC, then
+                Open <strong className="font-semibold text-[#111]">Ressen → Settings → Remote → Pair device</strong> on your Windows PC, then
                 scan the QR code or enter the 8-character code below:
               </p>
 
@@ -251,12 +251,12 @@ export function PairView({
 
         {pairedPcs.length === 0 && (
           <div className="mt-8 flex flex-col items-center gap-3 border-t border-[rgb(17_17_17/.12)] pt-8 text-center">
-            <p className="text-[15px] text-[#55554f]">Don't have RoALT on your PC yet?</p>
+            <p className="text-[15px] text-[#55554f]">Don't have Ressen on your PC yet?</p>
             <a href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className={`w-full ${fieldPill}`}>
               <svg viewBox="0 0 16 16" className="h-4 w-4 flex-none" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M8 2.5v8M4.8 7.3 8 10.5l3.2-3.2M2.5 13.5h11" />
               </svg>
-              Download RoALT
+              Download Ressen
             </a>
           </div>
         )}

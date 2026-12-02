@@ -20,7 +20,7 @@ showCount: boolean,
  */
 showElapsed: boolean, 
 /**
- * Show the "Get RoALT" and "Join Discord" buttons.
+ * Show the "Get Ressen" and "Join Discord" buttons.
  */
 showButtons: boolean, 
 /**
@@ -32,7 +32,7 @@ customDetails: string,
  */
 customState: string, 
 /**
- * What Discord says the user is doing with RoALT: "Playing", "Watching"...
+ * What Discord says the user is doing with Ressen: "Playing", "Watching"...
  */
 activity: RpcActivity, 
 /**
@@ -48,7 +48,7 @@ image: RpcImage,
  */
 imageUrl: string, 
 /**
- * The picture's hover text (up to 128 chars, placeholders as the lines); "" for RoALT's own.
+ * The picture's hover text (up to 128 chars, placeholders as the lines); "" for Ressen's own.
  */
 imageText: string, 
 /**
@@ -60,7 +60,7 @@ idleDetails: string, idleState: string,
  */
 onlyInGame: boolean, 
 /**
- * Buttons of the user's own in place of RoALT's two (label up to 32 chars, https:// link);
+ * Buttons of the user's own in place of Ressen's two (label up to 32 chars, https:// link);
  * a button without both is left out.
  */
 button1Label: string, button1Url: string, button2Label: string, button2Url: string, };

@@ -1,7 +1,7 @@
-//! The main thread runs the window, the tray icon and its menu: stuck there, RoALT can't even be
+//! The main thread runs the window, the tray icon and its menu: stuck there, Ressen can't even be
 //! quit from the tray. Every 5 s it is asked to answer; after 30 s without an answer what it is
-//! stuck in is logged (its call stack, as module+offset: `roalt.exe` ones are named with that
-//! build's PDB), and after 60 s RoALT restarts in the tray. Its clients run on and the new RoALT
+//! stuck in is logged (its call stack, as module+offset: `ressen.exe` ones are named with that
+//! build's PDB), and after 60 s Ressen restarts in the tray. Its clients run on and the new Ressen
 //! follows them again (`Tracker::readopt`). An open menu or a window being dragged is the user, not
 //! a hang.
 
@@ -19,7 +19,7 @@ use windows::Win32::System::Threading::{
 use windows::Win32::UI::WindowsAndMessaging::{GUI_INMENUMODE, GUI_INMOVESIZE, GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE, GUITHREADINFO, GetGUIThreadInfo};
 use windows::core::PCWSTR;
 
-/// The restarted RoALT's arguments: wait for this pid to be gone, then start in the tray.
+/// The restarted Ressen's arguments: wait for this pid to be gone, then start in the tray.
 const AFTER_ARG: &str = "--after";
 pub const TRAY_ARG: &str = "--tray";
 /// File in the data folder holding recent watchdog restart timestamps (Unix seconds).
@@ -29,7 +29,7 @@ const MAX_RESTARTS: usize = 3;
 const RESTART_WINDOW_SECS: u64 = 10 * 60;
 
 const TICK: Duration = Duration::from_secs(5);
-/// Unanswered ticks before the stack is logged (30 s), and before RoALT restarts (60 s).
+/// Unanswered ticks before the stack is logged (30 s), and before Ressen restarts (60 s).
 const LOG_AFTER: u32 = 6;
 const RESTART_AFTER: u32 = 12;
 
@@ -70,7 +70,7 @@ pub fn spawn(app: AppHandle) {
             }
             stuck += 1;
             if stuck == LOG_AFTER {
-                log::warn!("watchdog: the main thread hasn't answered for {} s; RoALT {} is stuck in: {}", stuck * 5, env!("CARGO_PKG_VERSION"), main_stack());
+                log::warn!("watchdog: the main thread hasn't answered for {} s; Ressen {} is stuck in: {}", stuck * 5, env!("CARGO_PKG_VERSION"), main_stack());
             } else if stuck == RESTART_AFTER {
                 log::error!("watchdog: the main thread hasn't answered for {} s; restarting in the tray (still in: {})", stuck * 5, main_stack());
                 if !restart(&app) {
@@ -245,7 +245,7 @@ fn allow_restart(data_dir: &std::path::Path) -> bool {
 }
 
 /// Does what quitting does off the main thread (at most 5 s: it may hold what that needs), starts
-/// RoALT again in the tray once this one is gone, and ends this one. Returns `false` without
+/// Ressen again in the tray once this one is gone, and ends this one. Returns `false` without
 /// restarting when the restart cap has been reached.
 fn restart(app: &AppHandle) -> bool {
     if let Some(state) = app.try_state::<crate::App>()
@@ -269,10 +269,10 @@ fn restart(app: &AppHandle) -> bool {
     match std::env::current_exe() {
         Ok(exe) => {
             if let Err(e) = std::process::Command::new(exe).args([AFTER_ARG, &std::process::id().to_string(), TRAY_ARG]).spawn() {
-                log::error!("watchdog: could not start RoALT again: {e}");
+                log::error!("watchdog: could not start Ressen again: {e}");
             }
         }
-        Err(e) => log::error!("watchdog: could not start RoALT again: {e}"),
+        Err(e) => log::error!("watchdog: could not start Ressen again: {e}"),
     }
     remove_tray_icon();
     log::logger().flush();
@@ -304,7 +304,7 @@ fn remove_tray_icon() {
     }
 }
 
-/// Started by `restart`: waits (at most 10 s) until the RoALT it replaces is gone, so that one isn't
+/// Started by `restart`: waits (at most 10 s) until the Ressen it replaces is gone, so that one isn't
 /// the instance this start hands over to.
 pub fn wait_for_previous() {
     let mut args = std::env::args().skip_while(|a| a != AFTER_ARG).skip(1);

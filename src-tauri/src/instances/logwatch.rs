@@ -173,7 +173,7 @@ fn is_player_log(e: &std::fs::DirEntry) -> bool {
 }
 
 /// The `_Player_` log a client started at `start` (Unix s) created: the one created closest to
-/// it, at most `skew` s away. For a client RoALT didn't launch, whose tracker id isn't known.
+/// it, at most `skew` s away. For a client Ressen didn't launch, whose tracker id isn't known.
 pub fn log_started_at(dir: &Path, start: u64, skew: u64) -> Option<PathBuf> {
     std::fs::read_dir(dir)
         .ok()?
@@ -319,7 +319,7 @@ pub fn problem_of(line: &str) -> Option<&str> {
     Some(&rest[..rest.char_indices().nth(300).map_or(rest.len(), |(i, _)| i)])
 }
 
-/// The client's channel and update decision from its tag on, worth a line in RoALT's log: a
+/// The client's channel and update decision from its tag on, worth a line in Ressen's log: a
 /// foreground update closes every client. Never a URL (pure).
 fn update_line(line: &str) -> Option<&str> {
     const MARKS: [&str; 3] = ["RobloxChannel has been set to ", "Update check thread: updateRequired ", "Update mode is chosen as "];
@@ -475,7 +475,7 @@ mod tests {
     }
 
     fn temp_dir() -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("roalt-logwatch-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("ressen-logwatch-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -547,7 +547,7 @@ mod tests {
     }
 
     /// The end of a real client log (Roblox 0.748, 2026-11-24, addresses masked): a server move
-    /// that worked, then the game dropped the client. RoALT kept it "In game" before.
+    /// that worked, then the game dropped the client. Ressen kept it "In game" before.
     const MOVED: [&str; 5] = [
         "2026-11-24T22:34:14.020Z,1653.020996,6480,6,Info [DFLog::NetworkClient] Client:Disconnect",
         "2026-11-24T22:34:14.419Z,1653.419800,6480,7 [FLog::Network] NetworkClient:Remove",
@@ -855,7 +855,7 @@ mod tests {
 
     #[test]
     fn capped_read_skips_oversized_middle_and_parses_tail() {
-        let dir = std::env::temp_dir().join(format!("roalt-logwatch-cap-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ressen-logwatch-cap-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("big.log");

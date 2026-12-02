@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "RoALT",
+  "productName": "Ressen",
   "version": "1.5.1+f",
-  "identifier": "com.inspectsoftware.roalt",
+  "identifier": "com.shasebtf.ressen",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",

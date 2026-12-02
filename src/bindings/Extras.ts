@@ -2,10 +2,10 @@
 import type { Sponsor } from "./Sponsor";
 
 /**
- * What roalt.dev says beyond the app itself (`extras`); empty when it couldn't be read.
+ * What ressen.dev says beyond the app itself (`extras`); empty when it couldn't be read.
  */
 export type Extras = { sponsor: Sponsor | null, 
 /**
- * The names of those who support RoALT, as listed.
+ * The names of those who support Ressen, as listed.
  */
 supporters: Array<string>, };

@@ -522,8 +522,8 @@ mod tests {
         let pid = std::process::id();
         // SAFETY: private hidden windows of this thread, destroyed here.
         unsafe {
-            RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(plain), lpszClassName: w!("roalt-test-windows"), ..Default::default() });
-            let make = || CreateWindowExW(WINDOW_EX_STYLE(0), w!("roalt-test-windows"), w!("t"), WS_OVERLAPPEDWINDOW, 0, 0, 10, 10, None, None, None, None).unwrap();
+            RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(plain), lpszClassName: w!("ressen-test-windows"), ..Default::default() });
+            let make = || CreateWindowExW(WINDOW_EX_STYLE(0), w!("ressen-test-windows"), w!("t"), WS_OVERLAPPEDWINDOW, 0, 0, 10, 10, None, None, None, None).unwrap();
             let first = make();
             // A new window shows once the list is old (other tests here look up this process too).
             std::thread::sleep(WINDOWS_FRESH);

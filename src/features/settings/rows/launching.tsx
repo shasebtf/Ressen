@@ -280,7 +280,7 @@ function Install({ client }: { client: RobloxClient }) {
   );
 }
 
-/** Who opens Roblox's links: Roblox, a bootstrapper installed, or RoALT; RoALT launches through
+/** Who opens Roblox's links: Roblox, a bootstrapper installed, or Ressen; Ressen launches through
  * it. Its own command (it changes Windows' link handler); the client card below follows it. */
 function LauncherControl() {
   const { describedBy, setError } = useRow();
@@ -325,7 +325,7 @@ export function LauncherRow() {
   );
 }
 
-/** The client RoALT starts: what it is (pill and version, under the group's "Roblox client"
+/** The client Ressen starts: what it is (pill and version, under the group's "Roblox client"
  * heading), where it is, and Install or Update (never over a bootstrapper, as the pill says). */
 export function ClientCard() {
   // Asked again each time: Roblox may have been installed meanwhile.

@@ -27,7 +27,7 @@ signIn: boolean,
  */
 throttle: boolean, 
 /**
- * A newer RoALT is out.
+ * A newer Ressen is out.
  */
 update: boolean, 
 /**

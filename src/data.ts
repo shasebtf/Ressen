@@ -139,17 +139,17 @@ export function publicBlock(network: { public: boolean } | undefined, settings: 
 export const useGame = (placeId: number | null) =>
   useQuery({ queryKey: qk.game(placeId ?? 0), queryFn: () => api.gameInfo(placeId!), enabled: placeId !== null, staleTime: 10 * 60_000, retry: false });
 
-/** Home's News: fetched at start, then every 30 minutes while RoALT runs; only while `enabled` (Settings' news). */
+/** Home's News: fetched at start, then every 30 minutes while Ressen runs; only while `enabled` (Settings' news). */
 export const useNews = (enabled: boolean) => useQuery({ queryKey: qk.news, queryFn: api.news, enabled, staleTime: 30 * 60_000, refetchInterval: 30 * 60_000 });
 
-/** RoALT's sponsor and supporters (roalt.dev), asked only while `enabled`: News with Settings'
+/** Ressen's sponsor and supporters (ressen.dev), asked only while `enabled`: News with Settings'
  * showSponsor on, or Settings › About open. They change rarely: kept 6 hours. */
 export const useExtras = (enabled: boolean) => useQuery({ queryKey: qk.extras, queryFn: api.extras, enabled, staleTime: 6 * 3_600_000 });
 
 /** Ms until the next ping: as the counter asks (1 to 60 minutes). Without an answer every 5 minutes, the counter's own pace: a counter in trouble must not be pinged more often. */
 const pingGap = (q: { state: { data: Online | null | undefined } }) => Math.min(3600, Math.max(60, q.state.data?.every ?? 300)) * 1000;
 
-/** How many people use RoALT now, and their accounts playing: pinged as often as the counter asks while `enabled`
+/** How many people use Ressen now, and their accounts playing: pinged as often as the counter asks while `enabled`
  * (Settings' onlineCount), also hidden or in the tray, since the ping is what counts this run. */
 export const useOnline = (enabled: boolean) =>
   useQuery({ queryKey: qk.online, queryFn: api.onlinePing, enabled, staleTime: pingGap, refetchInterval: pingGap, refetchIntervalInBackground: true });

@@ -1,9 +1,9 @@
-//! Whole-file encryption of roalt.db (SQLCipher: AES-256 per page, HMAC-SHA512 per page).
+//! Whole-file encryption of ressen.db (SQLCipher: AES-256 per page, HMAC-SHA512 per page).
 //!
 //! The 256-bit raw key is random, made once, and kept beside the database in `<db>.key` as
 //! `DPAPI(key)` (current Windows user, entropy `ENTROPY`). DPAPI only, never the master
 //! password: settings, the theme and the vault record are read before any unlock. So a copied
-//! roalt.db is unreadable on another PC or Windows account; secrets inside it keep their own
+//! ressen.db is unreadable on another PC or Windows account; secrets inside it keep their own
 //! layer (`vault`).
 //!
 //! A plain database from before is encrypted once (`migrate`), crash-safely:
@@ -23,9 +23,9 @@ use crate::error::{AppError, Result};
 use crate::vault::master::random_bytes;
 use crate::vault::{protect_with, unprotect_with};
 
-const ENTROPY: &[u8] = b"RoALT/db/v1";
+const ENTROPY: &[u8] = b"Ressen/db/v1";
 
-/// `<db>` plus a suffix: `roalt.db` → `roalt.db.key`.
+/// `<db>` plus a suffix: `ressen.db` → `ressen.db.key`.
 pub fn beside(db: &Path, suffix: &str) -> PathBuf {
     let mut name = db.file_name().unwrap_or_default().to_os_string();
     name.push(suffix);
@@ -194,7 +194,7 @@ mod tests {
     use crate::storage::Db;
 
     fn tmp() -> PathBuf {
-        std::env::temp_dir().join(format!("roalt-cipher-{}", uuid::Uuid::new_v4()))
+        std::env::temp_dir().join(format!("ressen-cipher-{}", uuid::Uuid::new_v4()))
     }
 
     fn plain_has_rows(path: &Path) -> rusqlite::Result<i64> {
@@ -213,7 +213,7 @@ mod tests {
     #[test]
     fn a_new_database_is_unreadable_without_its_key() {
         let dir = tmp();
-        let path = dir.join("roalt.db");
+        let path = dir.join("ressen.db");
         drop(Db::open(&path).unwrap());
         assert!(beside(&path, ".key").is_file());
         assert!(plain_has_rows(&path).is_err(), "opens as plain SQLite");
@@ -230,8 +230,8 @@ mod tests {
     #[test]
     fn a_plain_database_is_encrypted_with_its_data() {
         let dir = tmp();
-        let path = dir.join("roalt.db");
-        // A plain database as an older RoALT left it: migrated schema, one account, WAL.
+        let path = dir.join("ressen.db");
+        // A plain database as an older Ressen left it: migrated schema, one account, WAL.
         std::fs::create_dir_all(&dir).unwrap();
         Db::open_in_memory().unwrap().copy_to(&path, || Ok(())).unwrap();
         put(&path, 42);
@@ -251,7 +251,7 @@ mod tests {
     #[test]
     fn an_interrupted_commit_is_finished() {
         let dir = tmp();
-        let path = dir.join("roalt.db");
+        let path = dir.join("ressen.db");
         std::fs::create_dir_all(&dir).unwrap();
         Db::open_in_memory().unwrap().copy_to(&path, || Ok(())).unwrap();
         put(&path, 7);
@@ -270,8 +270,8 @@ mod tests {
     #[test]
     fn a_copy_is_encrypted_and_carries_its_key() {
         let dir = tmp();
-        let db = Db::open(&dir.join("roalt.db")).unwrap();
-        let copy = dir.join("moved").join("roalt.db");
+        let db = Db::open(&dir.join("ressen.db")).unwrap();
+        let copy = dir.join("moved").join("ressen.db");
         std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
         db.copy_to(&copy, || Ok(())).unwrap();
         assert!(plain_has_rows(&copy).is_err());

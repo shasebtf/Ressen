@@ -66,11 +66,11 @@ pub struct App {
     pub self_update: self_update::SelfUpdater,
     /// Whether a Public network is connected (`network`).
     pub network: network::Network,
-    /// When the shutdown RoALT scheduled is due (Unix ms; `commands::shutdown_schedule`).
+    /// When the shutdown Ressen scheduled is due (Unix ms; `commands::shutdown_schedule`).
     pub shutdown: Mutex<Option<i64>>,
     /// Rotated cookies that arrived while the vault was locked, stored at the next unlock.
     pub rotated_later: Mutex<Vec<(i64, vault::Secret)>>,
-    /// Opt-in E2EE Remote Dashboard (`https://remote.roalt.dev/`).
+    /// Opt-in E2EE Remote Dashboard (`https://remote.ressen.dev/`).
     pub remote: remote::Remote,
 }
 
@@ -93,13 +93,13 @@ impl App {
     }
 }
 
-pub const DB_FILE: &str = "roalt.db";
+pub const DB_FILE: &str = "ressen.db";
 /// The database, its journal and its key (`storage::key_path`): all a data folder move ever
 /// deletes, from the old folder.
-pub const DB_FILES: [&str; 4] = [DB_FILE, "roalt.db-wal", "roalt.db-shm", "roalt.db.key"];
+pub const DB_FILES: [&str; 4] = [DB_FILE, "ressen.db-wal", "ressen.db-shm", "ressen.db.key"];
 const LOCATION: &str = "location.json";
 
-/// `%LOCALAPPDATA%\RoALT\location.json`: where the data folder was moved to (and from, until
+/// `%LOCALAPPDATA%\Ressen\location.json`: where the data folder was moved to (and from, until
 /// the next start has deleted the old database).
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -109,22 +109,22 @@ pub struct Location {
     pub moved_from: Option<PathBuf>,
 }
 
-/// `%LOCALAPPDATA%\RoALT`: the data folder unless moved, and where location.json lives.
+/// `%LOCALAPPDATA%\Ressen`: the data folder unless moved, and where location.json lives.
 pub fn default_dir() -> PathBuf {
-    std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("RoALT")
+    std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Ressen")
 }
 
-/// A test run (`ROALT_DATA_DIR`): its data folder can't be moved.
+/// A test run (`RESSEN_DATA_DIR`): its data folder can't be moved.
 pub fn data_dir_overridden() -> bool {
-    std::env::var_os("ROALT_DATA_DIR").is_some()
+    std::env::var_os("RESSEN_DATA_DIR").is_some()
 }
 
-/// `ROALT_DATA_DIR` (test runs), else the folder `%LOCALAPPDATA%\RoALT\location.json` names
-/// (`dataDir`), else `%LOCALAPPDATA%\RoALT`. After a move, also the folder it left
+/// `RESSEN_DATA_DIR` (test runs), else the folder `%LOCALAPPDATA%\Ressen\location.json` names
+/// (`dataDir`), else `%LOCALAPPDATA%\Ressen`. After a move, also the folder it left
 /// (`movedFrom`): `init` deletes its database files once the new database has opened, then
 /// drops `movedFrom`. Err: the moved folder isn't available (a message for `fatal`).
 fn data_dir() -> std::result::Result<(PathBuf, Option<PathBuf>), String> {
-    if let Some(d) = std::env::var_os("ROALT_DATA_DIR") {
+    if let Some(d) = std::env::var_os("RESSEN_DATA_DIR") {
         return Ok((d.into(), None));
     }
     let default = default_dir();
@@ -134,7 +134,7 @@ fn data_dir() -> std::result::Result<(PathBuf, Option<PathBuf>), String> {
 
 /// The folder location.json points at, with `movedFrom`: its `dataDir` when that is a full
 /// path; else `default`. Missing or malformed JSON counts as no move. A moved folder without
-/// a roalt.db (a drive not connected) is an error, not a fresh empty vault in `default`.
+/// a ressen.db (a drive not connected) is an error, not a fresh empty vault in `default`.
 fn chosen_dir(default: PathBuf, json: Option<&str>) -> std::result::Result<(PathBuf, Option<PathBuf>), String> {
     match json.and_then(|j| serde_json::from_str::<Location>(j).ok()) {
         Some(l) if l.data_dir.is_absolute() => {
@@ -144,7 +144,7 @@ fn chosen_dir(default: PathBuf, json: Option<&str>) -> std::result::Result<(Path
                 Ok((default, None))
             } else {
                 Err(tr!(
-                    "RoALT's data folder {folder} isn't available (no {db}). Connect that drive and start RoALT again, \
+                    "Ressen's data folder {folder} isn't available (no {db}). Connect that drive and start Ressen again, \
                      or delete {location} to start fresh in the default folder.",
                     folder = l.data_dir.display(),
                     db = DB_FILE,
@@ -157,7 +157,7 @@ fn chosen_dir(default: PathBuf, json: Option<&str>) -> std::result::Result<(Path
 }
 
 /// Writes location.json through a temporary file flushed to disk, so neither a crash nor a power
-/// cut leaves half of it (or an empty one, which would send RoALT to the default folder).
+/// cut leaves half of it (or an empty one, which would send Ressen to the default folder).
 pub fn write_location(l: &Location) -> std::io::Result<()> {
     use std::io::Write;
     let dir = default_dir();
@@ -185,22 +185,22 @@ pub fn same_dir(a: &Path, b: &Path) -> bool {
 }
 
 /// Where a data folder move to `path` goes: a full path that isn't the current folder or
-/// inside it, and holds no RoALT database yet.
+/// inside it, and holds no Ressen database yet.
 pub fn move_target(current: &Path, path: &str) -> Result<PathBuf> {
     let refuse = |why: String| Err(AppError::Invalid(why));
     let path = Path::new(path.trim());
     if !path.is_absolute() {
-        return refuse(tr!("Pick a full folder path, like D:\\RoALT."));
+        return refuse(tr!("Pick a full folder path, like D:\\Ressen."));
     }
     let target = std::path::absolute(path)?;
     if same_dir(&target, current) {
-        return refuse(tr!("RoALT already keeps its data there."));
+        return refuse(tr!("Ressen already keeps its data there."));
     }
     if path_key(&target).starts_with(&path_key(current)) {
         return refuse(tr!("Pick a folder outside the current data folder."));
     }
     if DB_FILES.iter().any(|f| target.join(f).exists()) {
-        return refuse(tr!("That folder already has a RoALT database. Pick another one."));
+        return refuse(tr!("That folder already has a Ressen database. Pick another one."));
     }
     Ok(target)
 }
@@ -216,7 +216,7 @@ fn finish_move(data_dir: &Path, old: &Path) {
     }
 }
 
-/// Deletes roalt.db and its journal files from `old`: nothing else, and nothing when `old` is
+/// Deletes ressen.db and its journal files from `old`: nothing else, and nothing when `old` is
 /// the folder in use. True when none of them is left there.
 fn remove_old_db(data_dir: &Path, old: &Path) -> bool {
     if same_dir(old, data_dir) {
@@ -236,11 +236,11 @@ fn remove_old_db(data_dir: &Path, old: &Path) -> bool {
     gone
 }
 
-/// `hidden`: built in the tray (RoALT started by a Play click on roblox.com).
+/// `hidden`: built in the tray (Ressen started by a Play click on roblox.com).
 fn main_window(app: &AppHandle, data_dir: &Path, skip_splash: bool, seasonal: bool, hidden: bool) -> std::result::Result<(), String> {
     let failed = |e: tauri::Error| -> ! {
         log::error!("main window failed: {e}");
-        // Keep the raw Tauri error in roalt.log and offer a direct WebView2 download prompt.
+        // Keep the raw Tauri error in ressen.log and offer a direct WebView2 download prompt.
         fatal_webview2()
     };
     // The dark theme's --ground (src/styles/tokens.css) in either theme: the splash is dark, and
@@ -248,7 +248,7 @@ fn main_window(app: &AppHandle, data_dir: &Path, skip_splash: bool, seasonal: bo
     let bg = Color(10, 10, 10, 255);
 
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-        .title("RoALT")
+        .title("Ressen")
         .inner_size(splash::DEFAULT.0, splash::DEFAULT.1)
         // The minimum size is set once the splash has grown (`splash`); shown by it too.
         .visible(false)
@@ -259,10 +259,10 @@ fn main_window(app: &AppHandle, data_dir: &Path, skip_splash: bool, seasonal: bo
         .on_navigation(in_app);
     // The splash decides before any setting could reach the UI.
     if skip_splash || hidden {
-        builder = builder.initialization_script("window.__ROALT_SKIP_SPLASH = true;");
+        builder = builder.initialization_script("window.__RESSEN_SKIP_SPLASH = true;");
     }
     if seasonal {
-        builder = builder.initialization_script("window.__ROALT_SEASONAL = true;");
+        builder = builder.initialization_script("window.__RESSEN_SEASONAL = true;");
     }
     if let Some(args) = cdp_args() {
         builder = builder.additional_browser_args(&args);
@@ -285,13 +285,13 @@ fn main_window(app: &AppHandle, data_dir: &Path, skip_splash: bool, seasonal: bo
 /// on the UI's WebView2 profile passes the same (WebView2 refuses a second set of options).
 pub(crate) fn cdp_args() -> Option<String> {
     #[cfg(debug_assertions)]
-    if let Ok(port) = std::env::var("ROALT_CDP_PORT") {
+    if let Ok(port) = std::env::var("RESSEN_CDP_PORT") {
         return Some(format!("--remote-debugging-port={port} --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"));
     }
     None
 }
 
-/// Only the RoALT window: pages in Roblox windows are never to reach a command, whatever origin
+/// Only the Ressen window: pages in Roblox windows are never to reach a command, whatever origin
 /// they manage to appear as.
 fn main_only(handler: impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static) -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     move |invoke| {
@@ -304,7 +304,7 @@ fn main_only(handler: impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'stati
     }
 }
 
-/// The RoALT window stays on the app's own pages.
+/// The Ressen window stays on the app's own pages.
 fn in_app(url: &url::Url) -> bool {
     let host = url.host_str();
     (host == Some("tauri.localhost") && url.port().is_none() && url.username().is_empty() && url.password().is_none())
@@ -313,14 +313,14 @@ fn in_app(url: &url::Url) -> bool {
         || (cfg!(debug_assertions) && host == Some("localhost"))
 }
 
-/// Keeps a folder RoALT creates from being writable by other users of the PC: what lands in it
+/// Keeps a folder Ressen creates from being writable by other users of the PC: what lands in it
 /// includes the UI's WebView2 profile. A drive without permissions (exFAT) can't, and is left so.
 pub fn restrict_to_user(dir: &Path) {
     restrict_path(dir, true);
 }
 
 /// Same as `restrict_to_user` for a single file (no `(OI)(CI)` inheritance flags), used when
-/// RoALT writes its database into a non-empty folder whose own ACLs shouldn't be stripped.
+/// Ressen writes its database into a non-empty folder whose own ACLs shouldn't be stripped.
 pub fn restrict_file_to_user(file: &Path) {
     restrict_path(file, false);
 }
@@ -392,12 +392,12 @@ fn fatal(message: &str) -> ! {
     log::error!("{message}");
     // Before the log plugin exists `log::error!` goes nowhere, so append the line directly.
     if let Some(dir) = LOG_DIR.get()
-        && let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("roalt.log"))
+        && let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("ressen.log"))
     {
         let _ = writeln!(f, "[fatal] {message}");
     }
     // SAFETY: a plain modal message box with no owner window.
-    unsafe { MessageBoxW(None, &windows::core::HSTRING::from(message), windows::core::w!("RoALT"), MB_ICONERROR | MB_OK) };
+    unsafe { MessageBoxW(None, &windows::core::HSTRING::from(message), windows::core::w!("Ressen"), MB_ICONERROR | MB_OK) };
     std::process::exit(1)
 }
 
@@ -406,12 +406,12 @@ fn fatal_webview2() -> ! {
     use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::Win32::UI::WindowsAndMessaging::{IDYES, MB_ICONERROR, MB_YESNO, MessageBoxW, SW_SHOWNORMAL};
     let text = tr!(
-        "RoALT couldn't open its window. If this PC was very busy, try starting RoALT again.\n\n\
-         Otherwise, RoALT needs the Microsoft Edge WebView2 Runtime. Open Microsoft's download page in your browser now?"
+        "Ressen couldn't open its window. If this PC was very busy, try starting Ressen again.\n\n\
+         Otherwise, Ressen needs the Microsoft Edge WebView2 Runtime. Open Microsoft's download page in your browser now?"
     );
     // SAFETY: plain modal message box; opens Microsoft's WebView2 download link if the user clicks Yes.
     unsafe {
-        if MessageBoxW(None, &windows::core::HSTRING::from(text), windows::core::w!("RoALT"), MB_ICONERROR | MB_YESNO) == IDYES {
+        if MessageBoxW(None, &windows::core::HSTRING::from(text), windows::core::w!("Ressen"), MB_ICONERROR | MB_YESNO) == IDYES {
             let _ = ShellExecuteW(
                 None,
                 windows::core::w!("open"),
@@ -451,13 +451,13 @@ fn set_aside_unreadable(data_dir: &Path) -> bool {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let aside = data_dir.join(format!("unreadable-{secs}"));
     let text = tr!(
-        "Windows can't unlock RoALT's database on this account. This happens after a Windows password \
+        "Windows can't unlock Ressen's database on this account. This happens after a Windows password \
          reset or reinstall, or with a data folder copied from another PC.\n\nStart with an empty \
          database? The old files are kept in {path}.",
         path = aside.display()
     );
     // SAFETY: a plain modal message box with no owner window.
-    let answer = unsafe { MessageBoxW(None, &windows::core::HSTRING::from(text), windows::core::w!("RoALT"), MB_ICONWARNING | MB_YESNO) };
+    let answer = unsafe { MessageBoxW(None, &windows::core::HSTRING::from(text), windows::core::w!("Ressen"), MB_ICONWARNING | MB_YESNO) };
     if answer != IDYES {
         return false;
     }
@@ -477,15 +477,15 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
         Err(AppError::Crypto) if set_aside_unreadable(data_dir) => storage::Db::open(&db_path),
         r => r,
     }
-    .map_err(|e| tr!("RoALT can't open its database {path}: {why}", path = db_path.display(), why = e.message()))?;
+    .map_err(|e| tr!("Ressen can't open its database {path}: {why}", path = db_path.display(), why = e.message()))?;
     let record = db.vault_record().map_err(|e| e.message())?;
     // Only a database with a vault is the copy that replaces the old one.
     let moved_from = moved_from.filter(|_| record.is_some());
     let vault = match record {
         Some(rec) => vault::Vault::open(&rec).map_err(|e| {
             tr!(
-                "RoALT can't open its vault on this Windows account ({why}).\n\nIf this data folder came from another PC or \
-                 Windows account, rename {path} and import a .roalt backup.",
+                "Ressen can't open its vault on this Windows account ({why}).\n\nIf this data folder came from another PC or \
+                 Windows account, rename {path} and import a .ressen backup.",
                 why = e.message(),
                 path = db_path.display()
             )
@@ -537,7 +537,7 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
     });
     // Before any client starts: what a launch cut short by a quit or crash left behind goes.
     launcher::flags::restore();
-    // Opened by a `roalt://` link: Play takes it once the UI is up. A Play click on roblox.com
+    // Opened by a `ressen://` link: Play takes it once the UI is up. A Play click on roblox.com
     // starts its client now, ahead of the rest.
     // Restarted by the watchdog: back in the tray, except in master-password mode where the vault
     // comes back locked (hiding it would leave auto-rejoin and Discord alerts silently stalled).
@@ -548,13 +548,13 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
         let handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
             tokio::time::sleep(Duration::from_secs(5)).await;
-            commands::notice(&handle, true, tr!("RoALT restarted after it stopped responding. Unlock the vault so auto-rejoin and Discord alerts can keep running."));
+            commands::notice(&handle, true, tr!("Ressen restarted after it stopped responding. Unlock the vault so auto-rejoin and Discord alerts can keep running."));
         });
     } else if watchdog_restart {
         let handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
             tokio::time::sleep(Duration::from_secs(5)).await;
-            commands::notice(&handle, false, tr!("RoALT restarted in the tray after it stopped responding. Your running clients weren't closed."));
+            commands::notice(&handle, false, tr!("Ressen restarted in the tray after it stopped responding. Your running clients weren't closed."));
         });
     }
     if let Err(e) = commands::set_panic_hotkey(app.handle(), "", &settings.panic_hotkey) {
@@ -576,7 +576,7 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
     if let Err(e) = tray::setup(app.handle()) {
         log::warn!("no tray icon: {e}");
     }
-    // Before anything else is started, so a newer RoALT is offered as soon as possible.
+    // Before anything else is started, so a newer Ressen is offered as soon as possible.
     self_update::spawn(app.handle().clone());
     app.manage(splash::Pending::default());
     if quiet {
@@ -640,7 +640,7 @@ pub(crate) fn exit_cleanup(app: &AppHandle) {
         log::warn!("could not record playtime at exit: {e}");
     }
     s.limiter.release_all();
-    // Cookie exports don't outlive RoALT (the next start's sweep covers a kill or a crash).
+    // Cookie exports don't outlive Ressen (the next start's sweep covers a kill or a crash).
     cookie_export::delete_all();
     launcher::client_settings::restore(&s.db);
     launcher::flags::restore();
@@ -648,7 +648,7 @@ pub(crate) fn exit_cleanup(app: &AppHandle) {
     // and waiting for them here would hold up quitting.
 }
 
-/// Windows drops the bandwidth policy when it restarts; RoALT never sets it again on its own
+/// Windows drops the bandwidth policy when it restarts; Ressen never sets it again on its own
 /// (that needs admin rights), so it says so once the window is up.
 fn remind_bandwidth(handle: AppHandle) {
     tauri::async_runtime::spawn(async move {
@@ -694,7 +694,7 @@ pub(crate) fn set_main_shown(app: &AppHandle, shown: bool) {
 enum Close {
     /// To the tray (`settings.close_to_tray`).
     Hide,
-    /// Clients run that RoALT looks after: the page asks whether to quit (`app://close-ask`).
+    /// Clients run that Ressen looks after: the page asks whether to quit (`app://close-ask`).
     Ask,
     /// Browse closes first, then the window.
     BrowseFirst,
@@ -710,7 +710,7 @@ fn close_action(to_tray: bool, supervising: bool, browse_open: bool) -> Close {
     }
 }
 
-/// Quitting would stop something RoALT does for running clients: rejoin, restart, anti-AFK or
+/// Quitting would stop something Ressen does for running clients: rejoin, restart, anti-AFK or
 /// Discord alerts (and their CPU caps are lifted).
 fn supervising(s: &App, v: &model::Settings) -> bool {
     s.tracker.any_running() && (v.auto_rejoin || v.auto_restart_on_crash || !s.tracker.afk_clients().is_empty() || discord::configured(s))
@@ -732,7 +732,7 @@ fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
         let shown = window.is_visible().unwrap_or(true) && !window.is_minimized().unwrap_or(false);
         set_main_shown(window.app_handle(), shown);
     }
-    // A layout preview left on screen would keep RoALT running for its last seconds.
+    // A layout preview left on screen would keep Ressen running for its last seconds.
     if let WindowEvent::Destroyed = event
         && window.label() == "main"
     {
@@ -777,7 +777,7 @@ fn main() {
     i18n::set("");
     let (data_dir, moved_from) = data_dir().unwrap_or_else(|e| fatal(&e));
     if let Err(e) = std::fs::create_dir_all(&data_dir) {
-        fatal(&tr!("RoALT can't create its data folder {path}: {why}", path = data_dir.display(), why = e));
+        fatal(&tr!("Ressen can't create its data folder {path}: {why}", path = data_dir.display(), why = e));
     }
     let log_dir = data_dir.join("logs");
     let _ = std::fs::create_dir_all(&log_dir);
@@ -786,7 +786,7 @@ fn main() {
     tauri::Builder::default()
         // Must be first: a second launch shows the running window instead.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
-            // A Play click on roblox.com starts its client without bringing RoALT up.
+            // A Play click on roblox.com starts its client without bringing Ressen up.
             if commands::open_link(app, args) {
                 tray::show_main(app);
             }
@@ -794,17 +794,17 @@ fn main() {
         .plugin(
             tauri_plugin_log::Builder::new()
                 .clear_targets()
-                .target(Target::new(TargetKind::Folder { path: log_dir, file_name: Some("roalt".into()) }))
+                .target(Target::new(TargetKind::Folder { path: log_dir, file_name: Some("ressen".into()) }))
                 // The Debug tab (`log://log` events); its history comes from `commands::debug_tail`.
                 .target(Target::new(TargetKind::Webview))
                 .level(log::LevelFilter::Info)
-                .level_for("roalt", log::LevelFilter::Debug)
-                // roalt.log plus the 4 before it, 5 MB each.
+                .level_for("ressen", log::LevelFilter::Debug)
+                // ressen.log plus the 4 before it, 5 MB each.
                 .max_file_size(5 << 20)
                 .rotation_strategy(RotationStrategy::KeepSome(5))
                 .build(),
         )
-        // The global shortcuts RoALT registers: the panic hotkey (`settings.panic_hotkey`) kills all.
+        // The global shortcuts Ressen registers: the panic hotkey (`settings.panic_hotkey`) kills all.
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, key, e| {
@@ -994,7 +994,7 @@ fn main() {
             commands::remote_set_paused,
         ]))
         .build(tauri::generate_context!())
-        .unwrap_or_else(|e| fatal(&tr!("RoALT failed to start: {why}", why = e)))
+        .unwrap_or_else(|e| fatal(&tr!("Ressen failed to start: {why}", why = e)))
         .run(|app, event| {
             // Before the Exit event: the clipboard plugin has cleaned up by then.
             if let tauri::RunEvent::ExitRequested { code, api, .. } = &event {
@@ -1024,7 +1024,7 @@ mod tests {
     use super::*;
 
     fn temp_dir() -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("roalt-datadir-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("ressen-datadir-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -1050,7 +1050,7 @@ mod tests {
     fn location_json_picks_a_folder_with_a_database() {
         let tmp = temp_dir();
         let (default, moved, empty) = (tmp.join("default"), tmp.join("moved"), tmp.join("empty"));
-        touch(&moved.join("roalt.db"));
+        touch(&moved.join("ressen.db"));
         std::fs::create_dir_all(&empty).unwrap();
         let pick = |j: Option<&str>| chosen_dir(default.clone(), j).unwrap();
 
@@ -1078,7 +1078,7 @@ mod tests {
     fn move_targets() {
         let tmp = temp_dir();
         let current = tmp.join("Current");
-        touch(&current.join("roalt.db"));
+        touch(&current.join("ressen.db"));
         let refused = |p: &Path| matches!(move_target(&current, &p.display().to_string()), Err(AppError::Invalid(_)));
 
         assert!(matches!(move_target(&current, r"relative\folder"), Err(AppError::Invalid(_))));
@@ -1109,7 +1109,7 @@ mod tests {
     fn a_finished_move_deletes_only_the_old_database() {
         let tmp = temp_dir();
         let (old, new) = (tmp.join("old"), tmp.join("new"));
-        for f in DB_FILES.iter().chain(&["notes.txt", r"logs\roalt.log", r"webview\x"]) {
+        for f in DB_FILES.iter().chain(&["notes.txt", r"logs\ressen.log", r"webview\x"]) {
             touch(&old.join(f));
             touch(&new.join(f));
         }
@@ -1129,7 +1129,7 @@ mod tests {
         assert!(remove_old_db(&new, &old));
         assert_eq!(left(&old), 0);
         assert_eq!(left(&new), DB_FILES.len());
-        assert!(old.join("notes.txt").exists() && old.join(r"logs\roalt.log").exists() && old.join(r"webview\x").exists());
+        assert!(old.join("notes.txt").exists() && old.join(r"logs\ressen.log").exists() && old.join(r"webview\x").exists());
         // Already gone: nothing to do.
         assert!(remove_old_db(&new, &old));
         std::fs::remove_dir_all(&tmp).unwrap();

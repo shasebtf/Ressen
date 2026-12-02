@@ -1,4 +1,4 @@
-/* Home's News tab: the newest RoALT release beside the feed. */
+/* Home's News tab: the newest Ressen release beside the feed. */
 @layer views {
   .news-grid {
     display: grid;

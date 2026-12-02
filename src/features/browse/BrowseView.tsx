@@ -15,7 +15,7 @@ import { accountName, Avatar } from "../accounts/shared";
 import { FavouriteDialog } from "../launch/Favourites";
 import { launchOne, launchStep } from "../launch/launchQueue";
 import { useMoveConfirm } from "../launch/MoveDialog";
-import { copyRoaltLink } from "../launch/target";
+import { copyRessenLink } from "../launch/target";
 import { useGameDetails } from "./GameDetails";
 import { LimitedsTab } from "./Market";
 import { PlaytimeTab, PopularTab } from "./Native";
@@ -23,7 +23,7 @@ import { usePageCard } from "./pageCard";
 import { usePlayerDetails } from "./PlayerDetails";
 import { RobloxPane } from "./RobloxPane";
 
-const LAST_KEY = "roalt.browseAccount";
+const LAST_KEY = "ressen.browseAccount";
 const lastAccount = () => Number(readStored(LAST_KEY)) || null;
 const remember = (id: number) => writeStored(LAST_KEY, String(id));
 
@@ -48,7 +48,7 @@ const BLOCKED: Record<BrowseBlocked, Key> = {
   signOut: "browse.blocked.signOut",
 };
 
-/** Browse: roblox.com inside RoALT as one of the accounts (its own session), with RoALT's own tabs
+/** Browse: roblox.com inside Ressen as one of the accounts (its own session), with Ressen's own tabs
  * over it, back / forward / reload and a search. Create isn't there. `ask`: an account's "Open on
  * roblox.com" (each one new). */
 export function BrowseView({ accounts, ask }: { accounts: AccountSummary[]; ask: (BrowseRequest & { n: number }) | null }) {
@@ -65,7 +65,7 @@ export function BrowseView({ accounts, ask }: { accounts: AccountSummary[]; ask:
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<"people" | "games">("people");
   const [query, setQuery] = useState("");
-  // One of RoALT's own tabs, over Roblox's page (which stays where it was, hidden).
+  // One of Ressen's own tabs, over Roblox's page (which stays where it was, hidden).
   const [native, setNative] = useState<Native | null>(null);
   // Counts Browse's page reports: a reload of the same page needs the profile card again.
   const [seq, setSeq] = useState(0);
@@ -109,7 +109,7 @@ export function BrowseView({ accounts, ask }: { accounts: AccountSummary[]; ask:
     return () => void un.then((f) => f());
   }, [accountId]);
 
-  // Play or Join on Roblox's page: RoALT launches the account (asking first when it already plays),
+  // Play or Join on Roblox's page: Ressen launches the account (asking first when it already plays),
   // or hands the game or server to Play when Browse was opened to pick one.
   const move = useMoveConfirm();
   const play = useRef<(p: BrowsePlay) => void>(() => {});
@@ -185,7 +185,7 @@ export function BrowseView({ accounts, ask }: { accounts: AccountSummary[]; ask:
               <Button size="sm" variant="ghost" icon="info" onClick={() => details.open(gamePage)}>
                 {t("game.detailsTip")}
               </Button>
-              <Button size="sm" variant="ghost" icon="link" onClick={() => copyRoaltLink({ kind: "place", placeId: gamePage, launchData: null })}>
+              <Button size="sm" variant="ghost" icon="link" onClick={() => copyRessenLink({ kind: "place", placeId: gamePage, launchData: null })}>
                 {t("share.copyLink")}
               </Button>
               {/* The page's own Play starts only the account browsing: these take the game to Play, or keep it. */}

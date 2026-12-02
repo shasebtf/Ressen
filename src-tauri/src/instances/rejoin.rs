@@ -26,7 +26,7 @@ use crate::model::{AccountStatus, AccountSummary, CrashKind, Instance, InstanceS
 static TURN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 /// The crash breaker's memory: when each account was last relaunched (Unix ms), oldest first,
-/// persisted in `settings` under `RECENT_KEY` so restarting RoALT does not reset the breaker.
+/// persisted in `settings` under `RECENT_KEY` so restarting Ressen does not reset the breaker.
 /// Changed only while holding `TURN`.
 const RECENT_KEY: &str = "rejoin_recent";
 /// Upper bound on how long persisted breaker entries are kept (24 hours).
@@ -164,14 +164,14 @@ async fn rejoin(app: &AppHandle, r: Rejoin, user_id: Option<i64>) {
             return;
         }
         if say_waiting(Instant::now()) {
-            notice(app, false, tr!("Waiting to relaunch clients. RoALT keeps trying for up to {minutes} minutes. Last problem: {why}", minutes = RETRY_FOR.as_secs() / 60, why = why));
+            notice(app, false, tr!("Waiting to relaunch clients. Ressen keeps trying for up to {minutes} minutes. Last problem: {why}", minutes = RETRY_FOR.as_secs() / 60, why = why));
         }
         wait = retry_wait(tries);
         tries += 1;
     }
 }
 
-/// `Tracker::give_up`, with the note shown also when RoALT itself closed the client (`closed`).
+/// `Tracker::give_up`, with the note shown also when Ressen itself closed the client (`closed`).
 fn give_up(s: &App, r: &Rejoin, closed: bool, note: String) {
     if closed {
         s.tracker.clear_closing(&r.from);
@@ -187,7 +187,7 @@ fn give_up(s: &App, r: &Rejoin, closed: bool, note: String) {
 /// (`Bulk::begin_rejoin`), whether it is still wanted is asked again; skip it (`skip_reason`;
 /// logged, plus an `app://notice`, unless it may pass); give up (note "Gave up after N ...", error
 /// notice) when the breaker trips; close the client (graceful for `close_grace_s`, then forced;
-/// marked as closed by RoALT); `commands::launch_tracked(account, target, the old
+/// marked as closed by Ressen); `commands::launch_tracked(account, target, the old
 /// client's FPS cap)` and `tracker.set_rejoins(new id, r.rejoins)`. Only a launch that happened
 /// counts for the breaker. `closed`: the old client was closed by an earlier go too.
 async fn attempt(app: &AppHandle, s: &App, r: &Rejoin, user_id: Option<i64>, kills: u64, closed: &mut bool) -> Option<String> {
@@ -221,7 +221,7 @@ async fn attempt(app: &AppHandle, s: &App, r: &Rejoin, user_id: Option<i64>, kil
         return Some(why);
     }
     // Target for this relaunch: after a 288 shutdown, failed join, or repeat rejoin, a fixed
-    // Server job id falls back to its Place so RoALT doesn't loop on a dead server.
+    // Server job id falls back to its Place so Ressen doesn't loop on a dead server.
     let target = effective_target(&r.target, r.fallback_place);
     // Before anything is closed: the relaunch would be refused, and the old client gone for nothing.
     let open = |s: &App| s.tracker.get(&r.from).is_some_and(|i| i.state != InstanceState::Exited);
@@ -293,8 +293,8 @@ async fn attempt(app: &AppHandle, s: &App, r: &Rejoin, user_id: Option<i64>, kil
                 trn!(n, "Gave up after {n} rejoin", "Gave up after {n} rejoins"),
                 trn!(
                     n,
-                    "{name} wasn't rejoined: it needed {n} rejoin in {minutes} minutes, so RoALT gave up.",
-                    "{name} wasn't rejoined: it needed {n} rejoins in {minutes} minutes, so RoALT gave up.",
+                    "{name} wasn't rejoined: it needed {n} rejoin in {minutes} minutes, so Ressen gave up.",
+                    "{name} wasn't rejoined: it needed {n} rejoins in {minutes} minutes, so Ressen gave up.",
                     name = name,
                     minutes = v.breaker_window_min
                 ),
@@ -304,8 +304,8 @@ async fn attempt(app: &AppHandle, s: &App, r: &Rejoin, user_id: Option<i64>, kil
                 trn!(n, "Gave up after {n} restart", "Gave up after {n} restarts"),
                 trn!(
                     n,
-                    "{name} wasn't restarted: it needed {n} restart in {minutes} minutes, so RoALT gave up.",
-                    "{name} wasn't restarted: it needed {n} restarts in {minutes} minutes, so RoALT gave up.",
+                    "{name} wasn't restarted: it needed {n} restart in {minutes} minutes, so Ressen gave up.",
+                    "{name} wasn't restarted: it needed {n} restarts in {minutes} minutes, so Ressen gave up.",
                     name = name,
                     minutes = v.breaker_window_min
                 ),
@@ -392,7 +392,7 @@ async fn attempt(app: &AppHandle, s: &App, r: &Rejoin, user_id: Option<i64>, kil
 }
 
 /// Maps a fixed `Server` target to its `Place` when `fallback_place` is set (after a 288 shutdown,
-/// failed join, or repeat rejoin), so RoALT doesn't loop on a dead job id.
+/// failed join, or repeat rejoin), so Ressen doesn't loop on a dead job id.
 fn effective_target(target: &LaunchTarget, fallback_place: bool) -> LaunchTarget {
     if fallback_place && let LaunchTarget::Server { place_id, .. } = target {
         return LaunchTarget::Place { place_id: *place_id, launch_data: None };

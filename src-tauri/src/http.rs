@@ -1,13 +1,13 @@
-//! Plain HTTPS for the hosts that aren't Roblox's API: News' sources, Rolimons and RoALT's counter.
+//! Plain HTTPS for the hosts that aren't Roblox's API: News' sources, Rolimons and Ressen's counter.
 
 use std::time::Duration;
 
 use reqwest::redirect::Policy;
 
-/// HTTPS only, no redirects, named `RoALT/<version>`. None (logged under `who`) when it can't be built.
+/// HTTPS only, no redirects, named `Ressen/<version>`. None (logged under `who`) when it can't be built.
 pub fn client(who: &str) -> Option<reqwest::Client> {
     reqwest::Client::builder()
-        .user_agent(concat!("RoALT/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Ressen/", env!("CARGO_PKG_VERSION")))
         .https_only(true)
         .redirect(Policy::none())
         .connect_timeout(Duration::from_secs(10))

@@ -12,7 +12,7 @@
 // Each kick is recorded as a disconnect, shown under the ended row in Running clients. "Kill all" ends everything.
 // Monitor: each running client's CPU, memory and IO drift over time; "Alt 01"'s memory keeps growing (a leak).
 // The bandwidth limit "applies" after a pretend admin prompt; 1234 kbit/s fails as a declined prompt.
-// Moving the data folder to a path containing "bad" fails as a folder that already has a RoALT database.
+// Moving the data folder to a path containing "bad" fails as a folder that already has a Ressen database.
 // Anti-AFK (when on) "presses a key" in each opted-in client in a game every 20 s, so the time moves.
 // Discord: any discord.com webhook URL is accepted; one whose token contains "deleted" fails the test.
 import { emit } from "@tauri-apps/api/event";
@@ -92,7 +92,7 @@ let settings: Settings = {
   autoUpdate: false, selfUpdate: true, tabLayout: "top", discordPresence: true, discordRpc: { showGame: true, showCount: true, showElapsed: true, showButtons: true, customDetails: "", customState: "", activity: "playing", statusText: "app", image: "logo", imageUrl: "", imageText: "", idleDetails: "", idleState: "", onlyInGame: false, button1Label: "", button1Url: "", button2Label: "", button2Url: "" }, onlineCount: true, news: true, restartEveryH: 0, closeAfterH: 0, showSponsor: true, signInWatch: true, toggleHotkey: "", tileHotkey: "", minimizeHotkey: "", minimizeOnLaunch: false, microWidth: 320, microHeight: 240, tinyOnLaunch: false, panicHotkey: "", cleanLogs: false, fpsCap: 0, lowGraphics: true, skipSplash: false, seasonal: true, protectMain: true, muteOnLaunch: false, windowLayout: "off", layoutMonitor: "", keepSpots: false, lighterRendering: true, renderFlags: { msaa: "x1", texture: "lowest", mode: "default", graySky: false, noGrass: true, lowestFrm: true, pauseVoxelizer: false },
   askBrowserLinks: false, customFlags: {}, customFlagsScope: "global", lockPurchases: true, rolimonsValues: false,
   allowPublicNetworks: true, language: "", modsOn: true, modsAck: false, onboarded: false,
-  remote: { enabled: false, pcName: "", blockOnPublicNetwork: false, relayUrl: "wss://remote.roalt.dev/ws/remote", allowViewPreviews: true },
+  remote: { enabled: false, pcName: "", blockOnPublicNetwork: false, relayUrl: "wss://remote.ressen.dev/ws/remote", allowViewPreviews: true },
 };
 
 let remoteDevices: import("../api").RemoteDevice[] = [];
@@ -119,12 +119,12 @@ let launchers: RobloxLauncher[] = [
   { kind: "roblox", name: "Roblox", path: robloxClient.path ?? "", current: false },
   { kind: "bootstrapper", name: "Bloxstrap", path: "C:\\Users\\you\\AppData\\Local\\Bloxstrap\\Bloxstrap.exe", current: true },
   { kind: "bootstrapper", name: "Fishstrap", path: "C:\\Users\\you\\AppData\\Local\\Fishstrap\\Fishstrap.exe", current: false },
-  { kind: "roalt", name: "RoALT", path: "C:\\Users\\you\\AppData\\Local\\Programs\\RoALT\\RoALT.exe", current: false },
+  { kind: "ressen", name: "Ressen", path: "C:\\Users\\you\\AppData\\Local\\Programs\\Ressen\\Ressen.exe", current: false },
 ];
-/** RoALT's self-update: the background check "finds" the next minor version 10 s after start. */
+/** Ressen's self-update: the background check "finds" the next minor version 10 s after start. */
 const APP_VERSION: string = import.meta.env.APP_VERSION;
 const NEXT_VERSION = APP_VERSION.replace(/^(\d+)\.(\d+)\..*$/, (_, a, b) => `${a}.${Number(b) + 1}.0`);
-/** The website's demo (`npm run build:demo`) never invents a RoALT release or usage numbers visitors could believe. */
+/** The website's demo (`npm run build:demo`) never invents a Ressen release or usage numbers visitors could believe. */
 const DEMO = import.meta.env.MODE === "demo";
 let appUpdate: string | null = null;
 setTimeout(() => {
@@ -248,20 +248,20 @@ const PERF_KEYS = ["fpsCap", "lowGraphics", "lighterRendering", "renderFlags", "
 function perfProfile(previewFps: number) {
   const s: Record<string, unknown> = {};
   for (const k of PERF_KEYS) s[k] = settings[k];
-  return JSON.stringify({ format: "roalt-performance", version: 1, exportedAt: Date.now(), settings: { ...s, previewFps } }, null, 2);
+  return JSON.stringify({ format: "ressen-performance", version: 1, exportedAt: Date.now(), settings: { ...s, previewFps } }, null, 2);
 }
 
 /** The profile in `text` as performance_parse returns it, or the error message. */
 function perfParse(text: string): Record<string, unknown> | string {
-  const refused = "This isn't a RoALT performance profile.";
+  const refused = "This isn't a Ressen performance profile.";
   let file: { format?: unknown; version?: number; settings?: Record<string, unknown> };
   try {
     file = JSON.parse(text);
   } catch {
     return refused;
   }
-  if (file?.format !== "roalt-performance") return refused;
-  if ((file.version ?? 0) > 1) return "This profile was made by a newer RoALT; update RoALT first.";
+  if (file?.format !== "ressen-performance") return refused;
+  if ((file.version ?? 0) > 1) return "This profile was made by a newer Ressen; update Ressen first.";
   const p = file.settings ?? {};
   const fps = p.fpsCap as number | undefined;
   if (fps && (fps < 5 || fps > 360)) return "The FPS cap must be 0 (off) or 5 to 360.";
@@ -312,7 +312,7 @@ function kick(i: Instance) {
     track(a.id, 14000 + Math.floor(Math.random() * 9000), i.target, i.placeId, i.viaBootstrapper, i.rejoins + 1, i.fpsCap);
   }, settings.launchDelayMs);
 }
-// Debug tab: roalt.log as tauri-plugin-log writes it, and a new line every few seconds.
+// Debug tab: ressen.log as tauri-plugin-log writes it, and a new line every few seconds.
 const LEVEL_NAMES = ["", "TRACE", "DEBUG", "INFO", "WARN", "ERROR"];
 const fakeLog: string[] = [];
 function logLine(level: number, target: string, message: string, live = true) {
@@ -322,14 +322,14 @@ function logLine(level: number, target: string, message: string, live = true) {
   if (live) emit("log://log", { level, message: line });
 }
 [
-  [3, "roalt", "multi-instance not active at start: another client holds the singleton"],
-  [4, "roalt::roblox_api", "users.roblox.com/v1/users/authenticated: HTTP 401, code Some((0, 0)): This cookie is not valid or has expired. Sign in again."],
-  [3, "roalt::commands", "account 3 marked Invalid: This cookie is not valid or has expired. Sign in again."],
-  [2, "roalt::instances::tracker", "instance 7f3a: client log not readable: The process cannot access the file"],
-  [5, "roalt", "panic in thread tokio-runtime-worker at src/instances/tracker.rs:612:9: index out of bounds"],
+  [3, "ressen", "multi-instance not active at start: another client holds the singleton"],
+  [4, "ressen::roblox_api", "users.roblox.com/v1/users/authenticated: HTTP 401, code Some((0, 0)): This cookie is not valid or has expired. Sign in again."],
+  [3, "ressen::commands", "account 3 marked Invalid: This cookie is not valid or has expired. Sign in again."],
+  [2, "ressen::instances::tracker", "instance 7f3a: client log not readable: The process cannot access the file"],
+  [5, "ressen", "panic in thread tokio-runtime-worker at src/instances/tracker.rs:612:9: index out of bounds"],
   [4, "roblox", "account 2 instance 7f3a: [FLog::Error] Texture failed to load (x3)"],
 ].forEach(([l, t, m]) => logLine(l as number, t as string, m as string, false));
-setInterval(() => logLine(1 + Math.ceil(Math.random() * 4), "roalt::mock", "periodic mock line"), 4000);
+setInterval(() => logLine(1 + Math.ceil(Math.random() * 4), "ressen::mock", "periodic mock line"), 4000);
 
 setInterval(() => {
   if (!settings.antiAfk.enabled) return;
@@ -461,8 +461,8 @@ function parseTarget(raw: string): ParsedInput {
   }
   // First occurrence of a key wins, as in the real parser.
   const q = new Map([...u.searchParams].reverse().map(([k, v]) => [k.toLowerCase(), v]));
-  if (u.protocol === "roalt:" || /^(www\.)?roalt\.dev$/i.test(u.hostname)) {
-    const route = (u.protocol === "roalt:" ? `${u.host}${u.pathname}` : u.pathname).replace(/^\/+|\/+$/g, "").toLowerCase();
+  if (u.protocol === "ressen:" || /^(www\.)?ressen\.dev$/i.test(u.hostname)) {
+    const route = (u.protocol === "ressen:" ? `${u.host}${u.pathname}` : u.pathname).replace(/^\/+|\/+$/g, "").toLowerCase();
     if (route !== "play") return { kind: "unsupported", reason: "That link doesn't point to a game." };
     const placeId = idOf(q.get("place"));
     if (!placeId) return bad("That place ID isn't valid.");
@@ -594,7 +594,7 @@ const GAMES: Record<number, [name: string, creator: string, universeId: number]>
   7719004215: ["Mega Obby", "ObbyWorks", 2650339475],
 };
 function fakeGame(placeId: number): GameInfo {
-  const [name, creator, universeId] = GAMES[placeId] ?? [`Test Place ${placeId}`, "RoALT Dev", 1_000_000 + (placeId % 9_000_000)];
+  const [name, creator, universeId] = GAMES[placeId] ?? [`Test Place ${placeId}`, "Ressen Dev", 1_000_000 + (placeId % 9_000_000)];
   return {
     placeId, universeId, rootPlaceId: placeId, name, creator, maxPlayers: 12,
     playing: fakeServers(placeId).reduce((n, s) => n + s.playing, 0), visits: (placeId % 997) * 1_000_003,
@@ -940,7 +940,7 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       await reauth(args.password);
       const n = accounts.filter((a) => !args.accountIds || args.accountIds.includes(a.id)).length;
       await sleep(300);
-      return { path: "C:\\Users\\you\\AppData\\Roaming\\RoALT\\exports\\RoALT-cookies-20261104-211500.txt", count: n, skipped: 0, deletesAt: Date.now() + 600_000 };
+      return { path: "C:\\Users\\you\\AppData\\Roaming\\Ressen\\exports\\Ressen-cookies-20261104-211500.txt", count: n, skipped: 0, deletesAt: Date.now() + 600_000 };
     }
     case "cookie_export_delete":
       return 1;
@@ -1292,8 +1292,8 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       const details = idle(r.idleDetails, r.customDetails) ?? (playing ? (r.showGame ? "Playing Blox Fruits" : "Playing a Roblox game") : "Idling");
       const state = idle(r.idleState, r.customState) ?? (r.showCount ? `Running ${instances.length} alts` : null);
       const own = [[r.button1Label, r.button1Url], [r.button2Label, r.button2Url]].filter(([l, u]) => l.trim() && u.startsWith("https://")).map(([l]) => l);
-      const image = r.image === "none" ? null : r.image === "custom" && r.imageUrl.startsWith("https://") ? r.imageUrl : "roalt";
-      return { shown, activity: r.activity, statusText: r.statusText, details: shown ? details : "", state: shown ? state : null, image: shown ? image : null, imageText: r.imageText || "RoALT · Managing Roblox alts", elapsed: r.showElapsed, buttons: shown && r.showButtons ? (own.length ? own : ["Get RoALT", "Join Discord"]) : [] };
+      const image = r.image === "none" ? null : r.image === "custom" && r.imageUrl.startsWith("https://") ? r.imageUrl : "ressen";
+      return { shown, activity: r.activity, statusText: r.statusText, details: shown ? details : "", state: shown ? state : null, image: shown ? image : null, imageText: r.imageText || "Ressen · Managing Roblox alts", elapsed: r.showElapsed, buttons: shown && r.showButtons ? (own.length ? own : ["Get Ressen", "Join Discord"]) : [] };
     }
     case "monitors":
       return [{ id: String.raw`\\.\DISPLAY1`, width: 2560, height: 1440, primary: true }, { id: String.raw`\\.\DISPLAY2`, width: 1920, height: 1080, primary: false }];
@@ -1403,7 +1403,7 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
         { placeId: 1818, jobId: "1e7d4f5a-6c3b-4d2e-8f90-8b7c6d5e4f30", private: true, joinedAt: Date.now() - 180 * MIN, accountIds: [2] },
       ];
     case "diagnostics_text":
-      return "RoALT (preview) diagnostics";
+      return "Ressen (preview) diagnostics";
     case "diagnostics_save":
       return null;
     case "crashes_list":
@@ -1451,7 +1451,7 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       if (!settings.news) return { items: [], failed: [] };
       await sleep(700);
       const at = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
-      const release = (v: string, hours: number, notes: string) => ({ id: `roalt:${v}`, source: "roalt", title: `RoALT ${v}`, summary: notes, url: `https://github.com/inspectsoftware/RoALT/releases/tag/v${v}`, published: at(hours), version: v });
+      const release = (v: string, hours: number, notes: string) => ({ id: `ressen:${v}`, source: "ressen", title: `Ressen ${v}`, summary: notes, url: `https://github.com/shasebtf/Ressen/releases/tag/v${v}`, published: at(hours), version: v });
       const forum = (id: number, title: string, hours: number, summary: string) => ({ id: `devforum:${id}`, source: "devforum", title, summary, url: `https://devforum.roblox.com/t/topic/${id}`, published: at(hours), version: null });
       const month = new Date().toISOString().slice(0, 7);
       return {
@@ -1475,8 +1475,8 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       appUpdate = DEMO ? null : NEXT_VERSION;
       return { current: APP_VERSION, available: appUpdate };
     case "self_update_install":
-      if (!appUpdate) return fail("invalid", "RoALT is up to date.");
-      if (batch && !batch.done) return fail("invalid", "Wait for the running launch, batch or auto-rejoin to finish, then update RoALT.");
+      if (!appUpdate) return fail("invalid", "Ressen is up to date.");
+      if (batch && !batch.done) return fail("invalid", "Wait for the running launch, batch or auto-rejoin to finish, then update Ressen.");
       // Downloading, checking, then the installer restarts the app.
       await sleep(2500);
       location.reload();
@@ -1515,7 +1515,7 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       }
     }
     case "data_dir_info":
-      return { path: "C:\\Users\\you\\AppData\\Local\\RoALT", overridden: false };
+      return { path: "C:\\Users\\you\\AppData\\Local\\Ressen", overridden: false };
     case "data_dir_open":
     case "window_to_tray":
     case "app_quit":
@@ -1579,7 +1579,7 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
     case "data_dir_move":
       await sleep(1200);
       if (batch && !batch.done) return fail("invalid", MOVE_BUSY);
-      if (/bad/i.test(args.path)) return fail("invalid", "That folder already has a RoALT database. Pick another one.");
+      if (/bad/i.test(args.path)) return fail("invalid", "That folder already has a Ressen database. Pick another one.");
       location.reload();
       return new Promise(() => {});
 
@@ -1643,10 +1643,10 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       return { cpu: "AMD Ryzen 5 5600 6-Core Processor", threads: 12, ramMb: 16_384, gpu: "NVIDIA GeForce RTX 3060", vramMb: 12_288, integrated: false, rooms: { maxAlts: 18, balanced: 12, defaults: 7 } };
 
     case "plugin:dialog|save":
-      return `C:\\Users\\you\\Documents\\${args.options?.defaultPath ?? "backup.roalt"}`;
+      return `C:\\Users\\you\\Documents\\${args.options?.defaultPath ?? "backup.ressen"}`;
     case "plugin:dialog|open":
       if (args.options?.filters?.[0]?.extensions?.includes("zip")) return "C:\\Users\\you\\Downloads\\Purple Cursor.zip";
-      return args.options?.directory ? "D:\\RoALT data" : "C:\\Users\\you\\Documents\\RoALT-backup-2026-10-01.roalt";
+      return args.options?.directory ? "D:\\Ressen data" : "C:\\Users\\you\\Documents\\Ressen-backup-2026-10-01.ressen";
     case "plugin:window|is_maximized":
       return false;
     case "remote_status":
@@ -1667,7 +1667,7 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       const pairId = "demo1234abcd5678";
       remotePairing = {
         pairId,
-        qrUrl: `https://remote.roalt.dev/#pair=${pairId}.mocksecretkey0123456789abcdef`,
+        qrUrl: `https://remote.ressen.dev/#pair=${pairId}.mocksecretkey0123456789abcdef`,
         manualCode: "ROAL-7429",
         expiresAt: Date.now() + 120_000,
         pending: null,
@@ -1736,10 +1736,10 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
 //   ?scenario=busy  three clients start, then a batch of three ("AFK 1" fails in it)
 //   ?bandwidth=lapsed  a limit Windows has dropped (it restarted)   ?bandwidth=error  its status can't be read
 //   ?instances=slow  Home's client list comes late   ?instances=fail  it can't be read
-//   ?link=roalt://play?place%3D1818  opened by a RoALT link (encode its ? and &)
+//   ?link=ressen://play?place%3D1818  opened by a Ressen link (encode its ? and &)
 //   ?rolimons=1  Rolimons values on (Browse › Limiteds lists)
 //   ?fresh  a first start: no accounts, groups or favourites, Windows protection (the setup opens)
-//   ?closeask=1  the window's close asks (as with clients RoALT looks after)   ?news=off  News is off
+//   ?closeask=1  the window's close asks (as with clients Ressen looks after)   ?news=off  News is off
 //   ?mods=none  no mods yet  ?mods=bootstrapper  the last launch skipped them (a bootstrapper)
 //   (?splash=1 replays the splash: Splash.tsx; ?rm=1 reduces motion: ui/motion/reduced.ts)
 const preview = new URLSearchParams(location.search);

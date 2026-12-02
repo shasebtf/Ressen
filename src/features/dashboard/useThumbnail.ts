@@ -3,13 +3,13 @@ import { api } from "../../api";
 import type { PreviewFps } from "./previewFps";
 import { showWindowThumb } from "./windowThumbs";
 
-/** How often a hidden RoALT window looks again whether it is shown. */
+/** How often a hidden Ressen window looks again whether it is shown. */
 const HIDDEN_MS = 500;
 
 /** All cards together ask for at most this many pictures a second: each costs the GPU a copy of the
  * client's whole window, taken from the games. shortcut: a guess, tune it from measurements with many clients. */
 const PICTURES_PER_SECOND = 20;
-/** While RoALT isn't the window in front (a client is being played), each card asks at most this often. */
+/** While Ressen isn't the window in front (a client is being played), each card asks at most this often. */
 const UNFOCUSED_MS = 1000;
 /** With previews Off: a still picture this often, the status every `STATUS_MS` between them. */
 const STILL_MS = 10_000;
@@ -23,7 +23,7 @@ let cardsInView = 0;
 /** How often the client's status is asked while Windows draws its picture (`windowThumbs`) or previews are Off. */
 const STATUS_MS = 1000;
 
-/** Draws the client's window on `canvas` up to `fps` times a second while the RoALT window is
+/** Draws the client's window on `canvas` up to `fps` times a second while the Ressen window is
  * visible, one request in flight at a time; a request that gets no new picture changes nothing on
  * the canvas; `fps` 0 (Off): a still picture every `STILL_MS`. Where pictures can't be taken without
  * Windows' yellow frame ("unsupported"), Windows draws the client over the canvas's box instead

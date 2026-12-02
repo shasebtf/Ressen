@@ -275,7 +275,7 @@ pub struct Look {
 #[serde(rename_all = "lowercase")]
 #[ts(export)]
 pub enum BackgroundMotion {
-    /// While RoALT's window has the focus; a still frame otherwise.
+    /// While Ressen's window has the focus; a still frame otherwise.
     #[default]
     Focused,
     Always,
@@ -328,12 +328,12 @@ pub struct Settings {
     /// Relaunch a client Roblox disconnects (kicked, server shut down, connection lost; not the
     /// player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
     pub auto_rejoin: bool,
-    /// Relaunch a client that ended without RoALT closing it or stopped responding (a window
+    /// Relaunch a client that ended without Ressen closing it or stopped responding (a window
     /// closed by hand looks the same, so it is opt-in), within the breaker.
     pub auto_restart_on_crash: bool,
     /// Crash breaker: at most this many rejoins and restarts of one account (1..=20) ...
     pub breaker_max: u32,
-    /// ... within this many minutes (1..=240); then RoALT gives up on it.
+    /// ... within this many minutes (1..=240); then Ressen gives up on it.
     pub breaker_window_min: u32,
     /// How long a closed client gets to exit before it is terminated, 1..=60 s.
     pub close_grace_s: u32,
@@ -352,7 +352,7 @@ pub struct Settings {
     /// Launched clients go into this layout on `layout_monitor`; not Off: it replaces `tiny_on_launch`.
     pub window_layout: WindowLayout,
     /// The window layout's monitor, by its Windows device name (`\\.\DISPLAY2`); "", or one not
-    /// plugged in: the one RoALT's window is on.
+    /// plugged in: the one Ressen's window is on.
     pub layout_monitor: String,
     /// The window layout gives each account the spot it had before, also after a restart (kept in
     /// the database, `tracker::SPOTS_KEY`); spots of accounts not running stay empty. Off forgets them.
@@ -379,20 +379,20 @@ pub struct Settings {
     /// Install a new Roblox version on its own once no client runs and no launch or batch does
     /// (never over a bootstrapper; the installer is signature-checked as always).
     pub auto_update: bool,
-    /// While RoALT opens Roblox's links: the website's Play button fills in Play, where the
+    /// While Ressen opens Roblox's links: the website's Play button fills in Play, where the
     /// account is picked, instead of starting the client as the browser's account.
     pub ask_browser_links: bool,
-    /// Ask GitHub for a newer RoALT at start and every 6 hours (`self_update`); it is offered,
+    /// Ask GitHub for a newer Ressen at start and every 6 hours (`self_update`); it is offered,
     /// never installed without a click.
     pub self_update: bool,
-    /// Discord rich presence through the Discord app on this PC (`rpc`): "Playing RoALT" with
+    /// Discord rich presence through the Discord app on this PC (`rpc`): "Playing Ressen" with
     /// the game and how many alts run.
     pub discord_presence: bool,
     /// What Discord rich presence shows (`rpc`): game name, alt count, elapsed timer, buttons,
     /// and optional custom lines.
     pub discord_rpc: DiscordRpc,
-    /// Ping RoALT's online counter every few minutes (it says how often) with a random id made once per launch, and
-    /// show how many people use RoALT beside the Discord button (`online`). Off: nothing is sent.
+    /// Ping Ressen's online counter every few minutes (it says how often) with a random id made once per launch, and
+    /// show how many people use Ressen beside the Discord button (`online`). Off: nothing is sent.
     pub online_count: bool,
     /// Restart each client in a game once it has run this many hours (0: off, else 1..=168): long
     /// runs leak memory. Never the clients of Full quality accounts or the one in front.
@@ -400,10 +400,10 @@ pub struct Settings {
     /// Close each client once its account's run has lasted this many hours (0: off, else 1..=168);
     /// a rejoin or restart goes on with the same run. Same exceptions.
     pub close_after_h: u32,
-    /// Home's News tab: RoALT's releases on GitHub, the Roblox DevForum and Roblox's newsroom, every
+    /// Home's News tab: Ressen's releases on GitHub, the Roblox DevForum and Roblox's newsroom, every
     /// 30 minutes while shown (`news`). Off: none of them is asked.
     pub news: bool,
-    /// Show the sponsor's card in Home's News (`extras`, read from roalt.dev). Off: roalt.dev isn't
+    /// Show the sponsor's card in Home's News (`extras`, read from ressen.dev). Off: ressen.dev isn't
     /// asked for it (Settings › About still reads the supporters' names).
     pub show_sponsor: bool,
     /// Check every account's sign-in with Roblox by itself, 90 s after start and every 6 hours
@@ -419,7 +419,7 @@ pub struct Settings {
     pub minimize_on_launch: bool,
     /// System-wide key combination for Kill all, like "Ctrl+Shift+F12"; "" for none.
     pub panic_hotkey: String,
-    /// System-wide keys (`hotkeys`), "" for none: show RoALT or hide it to the tray; tile the
+    /// System-wide keys (`hotkeys`), "" for none: show Ressen or hide it to the tray; tile the
     /// clients' windows; minimize them all.
     pub toggle_hotkey: String,
     pub tile_hotkey: String,
@@ -460,7 +460,7 @@ pub struct Settings {
     /// The first-run setup was finished or skipped (the UI shows it while this is off and there
     /// are no accounts).
     pub onboarded: bool,
-    /// Opt-in E2EE Remote Dashboard (`https://remote.roalt.dev/`). Off by default.
+    /// Opt-in E2EE Remote Dashboard (`https://remote.ressen.dev/`). Off by default.
     pub remote: RemoteSettings,
 }
 
@@ -475,7 +475,7 @@ pub struct RemoteSettings {
     pub pc_name: String,
     /// Pause remote connections when Windows reports a Public network.
     pub block_on_public_network: bool,
-    /// Blind E2EE relay WebSocket URL (default `wss://remote.roalt.dev/ws/remote`).
+    /// Blind E2EE relay WebSocket URL (default `wss://remote.ressen.dev/ws/remote`).
     #[serde(deserialize_with = "relay_url")]
     pub relay_url: String,
     /// View-only devices may watch live previews of the clients.
@@ -483,7 +483,7 @@ pub struct RemoteSettings {
 }
 
 /// The relay's address before it moved to its own origin; settings that still hold it load as the default.
-pub const LEGACY_RELAY_URL: &str = "wss://roalt.dev/ws/remote";
+pub const LEGACY_RELAY_URL: &str = "wss://ressen.dev/ws/remote";
 
 fn relay_url<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<String, D::Error> {
     let url = String::deserialize(d)?;
@@ -496,7 +496,7 @@ impl Default for RemoteSettings {
             enabled: false,
             pc_name: String::new(),
             block_on_public_network: false,
-            relay_url: "wss://remote.roalt.dev/ws/remote".into(),
+            relay_url: "wss://remote.ressen.dev/ws/remote".into(),
             allow_view_previews: true,
         }
     }
@@ -544,7 +544,7 @@ pub enum RemoteState {
     Error,
 }
 
-/// A pairing request (QR or manual code) awaiting user confirmation in RoALT desktop.
+/// A pairing request (QR or manual code) awaiting user confirmation in Ressen desktop.
 #[derive(Serialize, Deserialize, TS, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -566,7 +566,7 @@ pub struct RemotePairPending {
 #[ts(export)]
 pub struct RemotePairSession {
     pub pair_id: String,
-    /// Full URL (`https://remote.roalt.dev/#pair=...`) encoded into the QR code; fragment stays local.
+    /// Full URL (`https://remote.ressen.dev/#pair=...`) encoded into the QR code; fragment stays local.
     pub qr_url: String,
     /// 8-character manual code (`ABCD-1234`) for typing on another device.
     pub manual_code: String,
@@ -598,7 +598,7 @@ pub struct RemoteStatus {
     pub custom_relay: bool,
 }
 
-/// The network RoALT runs on (`network`). Never its name: streamers show RoALT on screen.
+/// The network Ressen runs on (`network`). Never its name: streamers show Ressen on screen.
 #[derive(Serialize, TS, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -724,13 +724,13 @@ pub struct DiscordRpc {
     pub show_count: bool,
     /// Show the elapsed timer.
     pub show_elapsed: bool,
-    /// Show the "Get RoALT" and "Join Discord" buttons.
+    /// Show the "Get Ressen" and "Join Discord" buttons.
     pub show_buttons: bool,
     /// Optional custom top line (`details`, up to 128 chars; supports `{game}` and `{count}`).
     pub custom_details: String,
     /// Optional custom bottom line (`state`, up to 128 chars; supports `{game}` and `{count}`).
     pub custom_state: String,
-    /// What Discord says the user is doing with RoALT: "Playing", "Watching"...
+    /// What Discord says the user is doing with Ressen: "Playing", "Watching"...
     pub activity: RpcActivity,
     /// What the member list and the user's status show: the app's name, or one of the lines.
     pub status_text: RpcStatusText,
@@ -738,14 +738,14 @@ pub struct DiscordRpc {
     pub image: RpcImage,
     /// The picture for `RpcImage::Custom`: an https:// link, up to 512 chars.
     pub image_url: String,
-    /// The picture's hover text (up to 128 chars, placeholders as the lines); "" for RoALT's own.
+    /// The picture's hover text (up to 128 chars, placeholders as the lines); "" for Ressen's own.
     pub image_text: String,
     /// The top and second lines while no client is in a game; "" for the custom lines, else automatic.
     pub idle_details: String,
     pub idle_state: String,
     /// Show nothing on Discord while no client is in a game.
     pub only_in_game: bool,
-    /// Buttons of the user's own in place of RoALT's two (label up to 32 chars, https:// link);
+    /// Buttons of the user's own in place of Ressen's two (label up to 32 chars, https:// link);
     /// a button without both is left out.
     pub button1_label: String,
     pub button1_url: String,
@@ -765,7 +765,7 @@ pub enum RpcActivity {
     Competing,
 }
 
-/// What the member list shows: "Playing RoALT", or the top or second line in its place.
+/// What the member list shows: "Playing Ressen", or the top or second line in its place.
 #[derive(Serialize, Deserialize, TS, Clone, Copy, Debug, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 #[ts(export)]
@@ -776,7 +776,7 @@ pub enum RpcStatusText {
     State,
 }
 
-/// The rich presence picture: RoALT's logo, the icon of the game being played (the logo while
+/// The rich presence picture: Ressen's logo, the icon of the game being played (the logo while
 /// idling), the user's own link, or none.
 #[derive(Serialize, Deserialize, TS, Clone, Copy, Debug, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
@@ -800,7 +800,7 @@ pub struct RpcPreview {
     pub status_text: RpcStatusText,
     pub details: String,
     pub state: Option<String>,
-    /// "roalt" for the logo, else the picture's link; None for no picture.
+    /// "ressen" for the logo, else the picture's link; None for no picture.
     pub image: Option<String>,
     pub image_text: String,
     pub elapsed: bool,
@@ -865,7 +865,7 @@ pub struct DiscordEvents {
     pub sign_in: bool,
     /// A client is held to the memory throttle's CPU cap.
     pub throttle: bool,
-    /// A newer RoALT is out.
+    /// A newer Ressen is out.
     pub update: bool,
     /// With clients running: the PC's memory stayed at 90 % or more for a minute, or the clients'
     /// GPU use at 95 % or more for five (`discord::Sustained`).
@@ -1298,7 +1298,7 @@ pub struct CookieExport {
     pub count: u32,
     /// Accounts whose cookie couldn't be read.
     pub skipped: u32,
-    /// Unix ms when RoALT deletes it.
+    /// Unix ms when Ressen deletes it.
     pub deletes_at: i64,
 }
 
@@ -1419,7 +1419,7 @@ pub struct UserRef {
     pub display_name: String,
 }
 
-/// A client RoALT started.
+/// A client Ressen started.
 #[derive(Serialize, Deserialize, TS, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -1459,7 +1459,7 @@ pub enum InstanceState {
     Exited,
 }
 
-/// A Roblox client RoALT started and is following.
+/// A Roblox client Ressen started and is following.
 #[derive(Serialize, Deserialize, TS, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -1487,17 +1487,17 @@ pub struct Instance {
     pub afk_at: Option<i64>,
     /// Held to `Settings.mem_throttle`'s CPU cap: its memory is over that limit.
     pub throttled: bool,
-    /// Its window was made small by RoALT (`instance_micro`, `instances_tile`); "Normal size"
+    /// Its window was made small by Ressen (`instance_micro`, `instances_tile`); "Normal size"
     /// puts it back.
     pub micro: bool,
     /// The client size it was made small at, when not the Settings tiny size (a window-layout cell):
-    /// the tiny sweep keeps it at that, also after RoALT restarts.
+    /// the tiny sweep keeps it at that, also after Ressen restarts.
     #[serde(default)]
     #[ts(skip)]
     pub micro_size: Option<(u32, u32)>,
     /// The FPS cap its launch asked for (`LaunchInfo::fps_cap`); a rejoin uses it again.
     pub fps_cap: Option<u32>,
-    /// RoALT is working on relaunching it (`instances::rejoin`). Not kept over a restart of RoALT.
+    /// Ressen is working on relaunching it (`instances::rejoin`). Not kept over a restart of Ressen.
     #[serde(default, skip_deserializing)]
     pub relaunching: bool,
     /// Why that relaunch has to wait, while it does.
@@ -1510,7 +1510,7 @@ pub struct Instance {
     /// What it really has now, settings' limits included (`limits` is only what was set on it).
     #[serde(default, skip_deserializing)]
     pub applied_limits: Limits,
-    /// The user took control of it ("Take control"): until it closes or is given back, RoALT doesn't
+    /// The user took control of it ("Take control"): until it closes or is given back, Ressen doesn't
     /// rejoin, restart, close, press anti-AFK keys in, limit or lay it out.
     #[serde(default)]
     pub held: bool,
@@ -1573,7 +1573,7 @@ pub struct ClientMetrics {
 pub struct BandwidthStatus {
     /// The setting: what was last applied (0: none).
     pub kbps: u32,
-    /// The policy RoALT set is in force: applied since Windows last started.
+    /// The policy Ressen set is in force: applied since Windows last started.
     pub active: bool,
 }
 
@@ -1796,7 +1796,7 @@ pub struct PrivateServerPage {
 
 // ---------- M7 ----------
 
-/// The Roblox client RoALT would start.
+/// The Roblox client Ressen would start.
 #[derive(Serialize, TS, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -1804,7 +1804,7 @@ pub struct RobloxClient {
     /// None when Roblox isn't installed.
     pub path: Option<String>,
     /// A bootstrapper (e.g. Bloxstrap) handles launches; it keeps Roblox up to date itself, so
-    /// RoALT never updates or installs over it.
+    /// Ressen never updates or installs over it.
     pub bootstrapper: bool,
     /// The installed version: the `Versions\version-…` folder the client is in. None when not
     /// installed, for a bootstrapper, or a client outside such a folder.
@@ -1821,10 +1821,10 @@ pub struct RobloxClient {
 #[ts(export)]
 pub enum LauncherKind {
     Roblox,
-    /// Bloxstrap, Fishstrap and the like: RoALT launches through it.
+    /// Bloxstrap, Fishstrap and the like: Ressen launches through it.
     Bootstrapper,
-    /// RoALT opens Roblox's links itself.
-    Roalt,
+    /// Ressen opens Roblox's links itself.
+    Ressen,
 }
 
 /// A program that can open Roblox's links (`roblox-player:` and `roblox:`).
@@ -1833,14 +1833,14 @@ pub enum LauncherKind {
 #[ts(export)]
 pub struct RobloxLauncher {
     pub kind: LauncherKind,
-    /// "Roblox", "RoALT", or the bootstrapper's file name ("Bloxstrap").
+    /// "Roblox", "Ressen", or the bootstrapper's file name ("Bloxstrap").
     pub name: String,
     pub path: String,
     /// It opens the links now.
     pub current: bool,
 }
 
-/// RoALT's own version and a newer published release, once found (`self_update`).
+/// Ressen's own version and a newer published release, once found (`self_update`).
 #[derive(Serialize, TS, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -1855,7 +1855,7 @@ pub struct AppUpdate {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub enum NewsSource {
-    Roalt,
+    Ressen,
     Devforum,
     Newsroom,
 }
@@ -1869,13 +1869,13 @@ pub struct NewsItem {
     pub id: String,
     pub source: NewsSource,
     pub title: String,
-    /// Plain text; a RoALT release's notes as Markdown.
+    /// Plain text; a Ressen release's notes as Markdown.
     pub summary: String,
     /// Rebuilt from ids and slugs on the source's own host, never taken as given.
     pub url: String,
     /// RFC 3339, or `YYYY-MM` where the source names only the month (the newsroom).
     pub published: String,
-    /// A RoALT release's version (`x.y.z`).
+    /// A Ressen release's version (`x.y.z`).
     pub version: Option<String>,
 }
 
@@ -1888,7 +1888,7 @@ pub struct News {
     pub failed: Vec<NewsSource>,
 }
 
-/// Who sponsors RoALT now (`extras`): plain text. Its link is RoALT's own, never taken from here.
+/// Who sponsors Ressen now (`extras`): plain text. Its link is Ressen's own, never taken from here.
 #[derive(Serialize, TS, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -1897,13 +1897,13 @@ pub struct Sponsor {
     pub text: String,
 }
 
-/// What roalt.dev says beyond the app itself (`extras`); empty when it couldn't be read.
+/// What ressen.dev says beyond the app itself (`extras`); empty when it couldn't be read.
 #[derive(Serialize, TS, Clone, Debug, Default, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct Extras {
     pub sponsor: Option<Sponsor>,
-    /// The names of those who support RoALT, as listed.
+    /// The names of those who support Ressen, as listed.
     pub supporters: Vec<String>,
 }
 
@@ -1921,13 +1921,13 @@ pub enum InstallProgress {
     Error { message: String },
 }
 
-/// Where RoALT keeps its data.
+/// Where Ressen keeps its data.
 #[derive(Serialize, TS, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct DataDir {
     pub path: String,
-    /// Set for test runs (`ROALT_DATA_DIR`): moving is not offered.
+    /// Set for test runs (`RESSEN_DATA_DIR`): moving is not offered.
     pub overridden: bool,
 }
 
@@ -1936,15 +1936,15 @@ pub struct DataDir {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub enum CrashKind {
-    /// Ended without RoALT closing it and without a disconnect in its log.
+    /// Ended without Ressen closing it and without a disconnect in its log.
     Crash,
     /// Roblox disconnected it (kick, shutdown, connection lost).
     Disconnect,
     /// Its window stopped responding.
     Hang,
-    /// RoALT restarted it: its memory stayed over `Settings.mem_restart_mb`.
+    /// Ressen restarted it: its memory stayed over `Settings.mem_restart_mb`.
     Mem,
-    /// RoALT restarted it: it had run for `Settings.restart_every_h`.
+    /// Ressen restarted it: it had run for `Settings.restart_every_h`.
     Timed,
 }
 
@@ -2162,7 +2162,7 @@ pub struct AccountValue {
     pub value: Option<i64>,
     /// The most valuable, highest first (at most 10).
     pub top: Vec<LimitedItem>,
-    /// Not every copy was counted (the inventory is bigger than RoALT reads, or Roblox stopped answering).
+    /// Not every copy was counted (the inventory is bigger than Ressen reads, or Roblox stopped answering).
     pub partial: bool,
     /// Unix ms.
     pub fetched_at: i64,
@@ -2212,7 +2212,7 @@ pub struct Market {
     pub items: Vec<(i64, RolimonsItem)>,
 }
 
-/// One account's time in one place (`Db::playtime`), from the clients RoALT followed.
+/// One account's time in one place (`Db::playtime`), from the clients Ressen followed.
 #[derive(Serialize, TS, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -2336,7 +2336,7 @@ pub struct Crash {
     /// Its client log was found ("Open log"); the path itself stays in the backend.
     pub has_log: bool,
     /// What the autopsy made of it (`autopsy::Verdict::code`); none before it is done, and for an
-    /// end RoALT made itself.
+    /// end Ressen made itself.
     pub verdict: Option<String>,
 }
 
@@ -2355,7 +2355,7 @@ mod remote_settings_tests {
 
     #[test]
     fn the_old_default_relay_loads_as_the_new_one() {
-        let old: RemoteSettings = serde_json::from_str(r#"{"enabled":true,"relayUrl":"wss://roalt.dev/ws/remote"}"#).unwrap();
+        let old: RemoteSettings = serde_json::from_str(r#"{"enabled":true,"relayUrl":"wss://ressen.dev/ws/remote"}"#).unwrap();
         assert_eq!(old.relay_url, RemoteSettings::default().relay_url);
         assert!(old.enabled);
         let custom: RemoteSettings = serde_json::from_str(r#"{"relayUrl":"wss://relay.example/ws"}"#).unwrap();

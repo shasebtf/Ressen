@@ -51,7 +51,7 @@ export function CrashCard({ crash: c, account }: { crash: Crash; account?: Accou
   );
 }
 
-/** Crash history: how the clients RoALT followed ended (the newest 200), with what each end points
+/** Crash history: how the clients Ressen followed ended (the newest 200), with what each end points
  * to. Read from this PC; nothing is asked of Roblox. */
 export function CrashesView() {
   const qc = useQueryClient();
@@ -79,7 +79,7 @@ export function CrashesView() {
             <h1 className="page-title">{t("app.nav.crashes")}</h1>
             <span className="flex flex-wrap gap-2">
               {all.length > 0 && (
-                <Button icon="download" data-tip={t("crashes.rawCsvHint")} onClick={() => void exportCsv("RoALT-crashes", api.crashesExport)}>
+                <Button icon="download" data-tip={t("crashes.rawCsvHint")} onClick={() => void exportCsv("Ressen-crashes", api.crashesExport)}>
                   {t("common.exportCsv")}
                 </Button>
               )}

@@ -21,7 +21,7 @@ import { useJumpTarget } from "../settings/jump";
 
 const zipFilter = () => [{ name: t("mods.zipFilter"), extensions: ["zip"] }];
 
-/** Mods: packs of textures, sounds and fonts laid over RoALT's own copy of Roblox (never Roblox's
+/** Mods: packs of textures, sounds and fonts laid over Ressen's own copy of Roblox (never Roblox's
  * folder), for the clients it starts next. Top of the list wins a file two mods change. */
 export function ModsView() {
   const qc = useQueryClient();

@@ -41,10 +41,10 @@ assert.equal(lookTokens({ base: "dark", colors: { nope: "#ff0000", fg: "red" } }
 
 // Share codes: a round trip, and what isn't one.
 const shared = { v: 1, base: "dark", colors: { ground: "#0b1020", fg: "#e6ecff" }, accent: "#7aa2ff", corners: 150 };
-const code = toCode("RoALT-THEME:", JSON.stringify(shared));
-assert.deepEqual(readShared(fromCode("RoALT-THEME:", code)), shared);
-assert.equal(fromCode("RoALT-THEME:", "RoALT-PERF:abc"), null);
-assert.equal(fromCode("RoALT-THEME:", "RoALT-THEME:!!"), null);
+const code = toCode("Ressen-THEME:", JSON.stringify(shared));
+assert.deepEqual(readShared(fromCode("Ressen-THEME:", code)), shared);
+assert.equal(fromCode("Ressen-THEME:", "Ressen-PERF:abc"), null);
+assert.equal(fromCode("Ressen-THEME:", "Ressen-THEME:!!"), null);
 assert.equal(readShared('{"v":2,"base":"dark","colors":{},"accent":"","corners":100}'), null, "a newer version");
 assert.equal(readShared('{"v":1,"base":"dark","colors":{},"accent":"red","corners":100}'), null, "a bad accent");
 assert.equal(readShared('{"v":1,"base":"dark","colors":{},"accent":"","corners":42}'), null, "corners off the list");

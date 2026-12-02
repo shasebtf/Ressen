@@ -62,8 +62,8 @@ const KNOWN_EVENTS = new Set(["snapshot", "accountsUpdated", "accountsPage", "pa
 const PC_FULL = "This PC already has 16 dashboards open. This one connects as soon as one of them closes.";
 const LIST_GAP = "Part of a list from this PC got lost on the way. Loading it again.";
 const LIST_TOO_LONG = "This PC has more than 10,000 items in a list. Only the first 10,000 are shown.";
-const BAD_DATA = "This PC sent data this dashboard can't read. Update RoALT on the PC and reload this page.";
-const BAD_HANDSHAKE = "This PC's encryption check failed: it may run an older RoALT, or its key changed. Update RoALT on the PC, or pair it again.";
+const BAD_DATA = "This PC sent data this dashboard can't read. Update Ressen on the PC and reload this page.";
+const BAD_HANDSHAKE = "This PC's encryption check failed: it may run an older Ressen, or its key changed. Update Ressen on the PC, or pair it again.";
 const MISBEHAVING = "This PC kept sending data this dashboard did not ask for, so it was disconnected. Reload the page to try again.";
 const REPLACED = "This PC is open in too many tabs of this browser, so this tab let go of it. Close one of the others and reload this page.";
 
@@ -441,7 +441,7 @@ export class RemoteManager {
       slot.release = () => {};
       return;
     }
-    const names = Array.from({ length: TABS_PER_PC }, (_, i) => `roalt-remote/${pcId}/${i}`);
+    const names = Array.from({ length: TABS_PER_PC }, (_, i) => `ressen-remote/${pcId}/${i}`);
     let misses = 0;
     const take = (lock: Lock | null) => {
       if (slot.abort.signal.aborted) return;
@@ -1145,7 +1145,7 @@ const PAIR_ID_RE = /^[0-9a-f]{16,64}$/;
 const ROOM_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const B64URL_RE = /^[A-Za-z0-9_-]+$/;
 const EMPTY = new Uint8Array();
-const CHECK_FAILED = "Pairing check failed. Start a fresh pairing in RoALT.";
+const CHECK_FAILED = "Pairing check failed. Start a fresh pairing in Ressen.";
 const MAX_PC_NAME = 64;
 
 type PairOuter = { mode?: unknown; pairId?: unknown; pcEphemPubB64?: unknown; blob?: unknown };
@@ -1163,15 +1163,15 @@ export type PairTask = { promise: Promise<PairOffer>; cancel: () => void };
 
 type PairTexts = { notFound: string; rateLimited: string };
 
-const PAIR_CLOSED = "RoALT closed this pairing before it finished. Start a fresh pairing in RoALT.";
-const PAIR_EXPIRED = "Pairing code expired. Start a fresh pairing in RoALT.";
+const PAIR_CLOSED = "Ressen closed this pairing before it finished. Start a fresh pairing in Ressen.";
+const PAIR_EXPIRED = "Pairing code expired. Start a fresh pairing in Ressen.";
 const QR_SECRET_RE = /^[A-Za-z0-9_-]{43}$/;
 
 function pairErrText(code: string | undefined, texts: PairTexts): string {
   if (code === "rate_limited") return texts.rateLimited;
   if (code === "expired") return PAIR_EXPIRED;
   if (code === "closed") return PAIR_CLOSED;
-  if (code === "busy") return "Another device is already using this pairing code. Start a fresh pairing in RoALT.";
+  if (code === "busy") return "Another device is already using this pairing code. Start a fresh pairing in Ressen.";
   return texts.notFound;
 }
 
@@ -1279,7 +1279,7 @@ function pairOverRelay(relayUrl: string, texts: PairTexts, prepare: () => Promis
           else if (enrolled) enrolled.reject(err ?? new Error(CHECK_FAILED));
         };
         finish = end;
-        const timedOut = () => end(new Error("Pairing timed out. Start a fresh pairing in RoALT."));
+        const timedOut = () => end(new Error("Pairing timed out. Start a fresh pairing in Ressen."));
         let deadline = Date.now() + PAIR_TIMEOUT_MS;
         let timeout = window.setTimeout(timedOut, PAIR_TIMEOUT_MS);
         const keepalive = window.setInterval(() => {
@@ -1309,7 +1309,7 @@ function pairOverRelay(relayUrl: string, texts: PairTexts, prepare: () => Promis
           if (outer.mode === "expired") return end(new Error(PAIR_EXPIRED));
           if (outer.mode === "aborted") {
             return end(
-              new Error("RoALT stopped this pairing: another device used the code, or the request was changed on the way. Start a fresh pairing in RoALT."),
+              new Error("Ressen stopped this pairing: another device used the code, or the request was changed on the way. Start a fresh pairing in Ressen."),
             );
           }
           if (outer.mode === "enrolled") {
@@ -1352,7 +1352,7 @@ function pairOverRelay(relayUrl: string, texts: PairTexts, prepare: () => Promis
 /** The QR flow's messages: it answers only an ack sealed under the QR key and signed over its own
  * transcript, never a manual-code challenge. The pairId must be a real one (never a manual code). */
 export async function qrPairFlow(relayUrl: string, pairId: string, secretB64: string, label: string): Promise<PairFlow> {
-  if (!PAIR_ID_RE.test(pairId) || !QR_SECRET_RE.test(secretB64)) throw new Error("This QR link is not valid. Open a fresh QR code in RoALT.");
+  if (!PAIR_ID_RE.test(pairId) || !QR_SECRET_RE.test(secretB64)) throw new Error("This QR link is not valid. Open a fresh QR code in Ressen.");
   const pairKey = await deriveQrPairKey(fromB64Url(secretB64), pairId);
   const device = await newDeviceIdentity();
   const nonce = crypto.getRandomValues(new Uint8Array(32));
@@ -1372,7 +1372,7 @@ export async function qrPairFlow(relayUrl: string, pairId: string, secretB64: st
 export function pairWithQr(relayUrl: string, pairId: string, secretB64: string, label: string): PairTask {
   return pairOverRelay(
     relayUrl,
-    { notFound: "Pairing session not found. Open a fresh QR code in RoALT.", rateLimited: "Too many attempts. Wait a minute and try again." },
+    { notFound: "Pairing session not found. Open a fresh QR code in Ressen.", rateLimited: "Too many attempts. Wait a minute and try again." },
     () => qrPairFlow(relayUrl, pairId, secretB64, label),
     () => null,
   );
@@ -1388,7 +1388,7 @@ export function pairWithManualCode(relayUrl: string, manualCode: string, label: 
   return pairOverRelay(
     relayUrl,
     {
-      notFound: "Invalid pairing code — check RoALT Settings → Remote.",
+      notFound: "Invalid pairing code — check Ressen Settings → Remote.",
       rateLimited: "Too many pairing attempts on the relay right now. Try again in a minute, or scan the QR code.",
     },
     async () => {

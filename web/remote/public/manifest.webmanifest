@@ -1,7 +1,7 @@
 {
-  "name": "RoALT Remote",
-  "short_name": "RoALT",
-  "description": "End-to-end encrypted remote dashboard for RoALT on Windows.",
+  "name": "Ressen Remote",
+  "short_name": "Ressen",
+  "description": "End-to-end encrypted remote dashboard for Ressen on Windows.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,4 +1,4 @@
-//! Versioned wire protocol between RoALT Desktop and `https://remote.roalt.dev/`.
+//! Versioned wire protocol between Ressen Desktop and `https://remote.ressen.dev/`.
 //!
 //! Plaintext inside every AES-256-GCM session frame starts with a 1-byte kind:
 //! - `0x01`: UTF-8 JSON (`RemoteCommand` viewer->PC, `RemoteEvent` PC->viewer).

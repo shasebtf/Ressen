@@ -604,7 +604,7 @@ pub struct TransactionCurrency {
     pub amount: Option<f64>,
 }
 
-/// `.../transaction-totals?transactionType=summary`: the three totals RoALT shows.
+/// `.../transaction-totals?transactionType=summary`: the three totals Ressen shows.
 #[derive(Deserialize, Debug, Default)]
 #[serde(rename_all = "camelCase", default)]
 pub struct TransactionTotals {

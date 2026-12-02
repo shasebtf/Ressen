@@ -43,7 +43,7 @@ pub struct Db {
     file: Option<PathBuf>,
 }
 
-/// The key file beside a database: `roalt.db` → `roalt.db.key`.
+/// The key file beside a database: `ressen.db` → `ressen.db.key`.
 pub fn key_path(db: &Path) -> PathBuf {
     cipher::beside(db, ".key")
 }
@@ -145,9 +145,9 @@ impl Db {
         migrations().to_latest(&mut conn).map_err(|e| {
             log::error!("database migration failed: {e}");
             match e {
-                // An older RoALT installed over a newer one's data: say so, the data is fine.
+                // An older Ressen installed over a newer one's data: say so, the data is fine.
                 rusqlite_migration::Error::MigrationDefinition(rusqlite_migration::MigrationDefinitionError::DatabaseTooFarAhead) => {
-                    AppError::Invalid(tr!("This data was saved by a newer RoALT. Install the newest RoALT to open it. Nothing was changed."))
+                    AppError::Invalid(tr!("This data was saved by a newer Ressen. Install the newest Ressen to open it. Nothing was changed."))
                 }
                 e => AppError::Storage(e.to_string()),
             }
@@ -196,7 +196,7 @@ impl Db {
     /// meanwhile. Fails when `path` exists.
     pub fn copy_to<T>(&self, path: &Path, then: impl FnOnce() -> Result<T>) -> Result<T> {
         if path.exists() {
-            return Err(AppError::Invalid(tr!("That folder already has a RoALT database.")));
+            return Err(AppError::Invalid(tr!("That folder already has a Ressen database.")));
         }
         let conn = self.conn();
         match &self.file {
@@ -1265,7 +1265,7 @@ fn account_row(r: &Row) -> rusqlite::Result<AccountSummary> {
 }
 
 fn group_row(r: &Row) -> rusqlite::Result<Group> {
-    // Unreadable defaults (a newer RoALT's?) count as none.
+    // Unreadable defaults (a newer Ressen's?) count as none.
     let defaults = r.get::<_, Option<String>>(4)?.and_then(|j| serde_json::from_str(&j).ok()).unwrap_or_default();
     Ok(Group { id: r.get(0)?, name: r.get(1)?, color: r.get(2)?, sort_order: r.get(3)?, defaults })
 }
@@ -1541,15 +1541,15 @@ mod tests {
         let conn = Connection::open_in_memory().unwrap();
         conn.pragma_update(None, "user_version", 99).unwrap();
         match Db::init(conn, None) {
-            Err(AppError::Invalid(m)) => assert!(m.contains("newer RoALT"), "{m}"),
+            Err(AppError::Invalid(m)) => assert!(m.contains("newer Ressen"), "{m}"),
             other => panic!("expected the newer-data message, got {:?}", other.map(drop)),
         }
     }
 
     #[test]
     fn opens_file_in_wal_and_reopens() {
-        let dir = std::env::temp_dir().join(format!("roalt-test-{}", uuid::Uuid::new_v4()));
-        let path = dir.join("nested").join("roalt.db");
+        let dir = std::env::temp_dir().join(format!("ressen-test-{}", uuid::Uuid::new_v4()));
+        let path = dir.join("nested").join("ressen.db");
         {
             let db = Db::open(&path).unwrap();
             add(&db, 1);
@@ -1562,11 +1562,11 @@ mod tests {
 
     #[test]
     fn copies_itself_while_open() {
-        let dir = std::env::temp_dir().join(format!("roalt-test-{}", uuid::Uuid::new_v4()));
-        let db = Db::open(&dir.join("roalt.db")).unwrap();
+        let dir = std::env::temp_dir().join(format!("ressen-test-{}", uuid::Uuid::new_v4()));
+        let db = Db::open(&dir.join("ressen.db")).unwrap();
         add(&db, 1);
         add(&db, 2);
-        let copy = dir.join("moved").join("roalt.db");
+        let copy = dir.join("moved").join("ressen.db");
         std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
         db.copy_to(&copy, || Ok(())).unwrap();
         // The original keeps working; the copy has what it had then.
@@ -1582,8 +1582,8 @@ mod tests {
 
     #[test]
     fn replaced_key_wrap_leaves_no_trace_on_disk() {
-        let dir = std::env::temp_dir().join(format!("roalt-test-{}", uuid::Uuid::new_v4()));
-        let path = dir.join("roalt.db");
+        let dir = std::env::temp_dir().join(format!("ressen-test-{}", uuid::Uuid::new_v4()));
+        let path = dir.join("ressen.db");
         let old = b"OLD-DPAPI-WRAP-MARKER-0123456789".to_vec();
         let db = Db::open(&path).unwrap();
         db.save_vault_record(&VaultRecord { mode: VaultMode::Dpapi, wrapped_key: old.clone(), kdf: None }).unwrap();
@@ -1595,7 +1595,7 @@ mod tests {
         };
         db.save_vault_record(&master).unwrap();
         // The process may exit without closing the connection: check the files as they are.
-        for f in ["roalt.db", "roalt.db-wal"] {
+        for f in ["ressen.db", "ressen.db-wal"] {
             let bytes = std::fs::read(dir.join(f)).unwrap_or_default();
             assert!(!bytes.windows(old.len()).any(|w| w == old.as_slice()), "old wrap left in {f}");
         }
@@ -1664,15 +1664,15 @@ mod tests {
 
     #[test]
     fn replaced_recovery_wrap_leaves_no_trace_on_disk() {
-        let dir = std::env::temp_dir().join(format!("roalt-test-{}", uuid::Uuid::new_v4()));
-        let path = dir.join("roalt.db");
+        let dir = std::env::temp_dir().join(format!("ressen-test-{}", uuid::Uuid::new_v4()));
+        let path = dir.join("ressen.db");
         let db = Db::open(&path).unwrap();
         db.save_vault_record(&master_record(1)).unwrap();
         let old = b"OLD-RECOVERY-WRAP-MARKER-0123456".to_vec();
         db.save_recovery_record(&RecoveryRecord { wrapped_key: old.clone(), ..recovery_record(2) }).unwrap();
         add(&db, 1);
         db.save_recovery_record(&recovery_record(3)).unwrap();
-        for f in ["roalt.db", "roalt.db-wal"] {
+        for f in ["ressen.db", "ressen.db-wal"] {
             let bytes = std::fs::read(dir.join(f)).unwrap_or_default();
             assert!(!bytes.windows(old.len()).any(|w| w == old.as_slice()), "old wrap left in {f}");
         }

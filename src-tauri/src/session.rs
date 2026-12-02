@@ -46,11 +46,11 @@ pub fn spawn(app: AppHandle) {
 fn run() -> windows::core::Result<()> {
     // SAFETY: a hidden window of this thread, kept for the app's lifetime; the loop is its pump.
     unsafe {
-        let class = WNDCLASSW { lpfnWndProc: Some(on_message), lpszClassName: w!("roalt-session"), ..Default::default() };
+        let class = WNDCLASSW { lpfnWndProc: Some(on_message), lpszClassName: w!("ressen-session"), ..Default::default() };
         RegisterClassW(&class);
-        let hwnd = CreateWindowExW(WINDOW_EX_STYLE(0), w!("roalt-session"), w!(""), WINDOW_STYLE(0), 0, 0, 0, 0, None, None, None, None)?;
+        let hwnd = CreateWindowExW(WINDOW_EX_STYLE(0), w!("ressen-session"), w!(""), WINDOW_STYLE(0), 0, 0, 0, 0, None, None, None, None)?;
         WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION)?;
-        // RoALT can start on a locked PC (the watchdog restarts it in the tray).
+        // Ressen can start on a locked PC (the watchdog restarts it in the tray).
         LOCKED.store(locked_now(), Ordering::Relaxed);
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {

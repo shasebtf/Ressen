@@ -48,17 +48,17 @@ export function targetText(t: LaunchTarget): string {
   }
 }
 
-/** A link that opens RoALT on Play with this game or server (roalt.dev hands it to `roalt://`).
+/** A link that opens Ressen on Play with this game or server (ressen.dev hands it to `ressen://`).
  * Public games and servers only: private servers' codes never go into a link. */
-export function roaltLink(t: LaunchTarget): string | null {
-  if (t.kind === "place") return `https://roalt.dev/play/?place=${t.placeId}`;
-  if (t.kind === "server") return `https://roalt.dev/play/?place=${t.placeId}&job=${t.jobId}`;
+export function ressenLink(t: LaunchTarget): string | null {
+  if (t.kind === "place") return `https://ressen.dev/play/?place=${t.placeId}`;
+  if (t.kind === "server") return `https://ressen.dev/play/?place=${t.placeId}&job=${t.jobId}`;
   return null;
 }
 
-/** Copies `roaltLink(target)` and says so. */
-export function copyRoaltLink(target: LaunchTarget) {
-  const link = roaltLink(target);
+/** Copies `ressenLink(target)` and says so. */
+export function copyRessenLink(target: LaunchTarget) {
+  const link = ressenLink(target);
   if (link) void writeText(link).then(() => toast(t("share.copied")), toastError);
 }
 

@@ -9,13 +9,13 @@ import { accentTokens, GROUNDS, lookCss, lookTokens, type Grounds } from "./look
 export { accentTokens, contrast, GROUNDS } from "./look";
 
 /** Last applied theme, read before first paint so a light-theme start does not flash dark. */
-export const THEME_KEY = "roalt.theme";
+export const THEME_KEY = "ressen.theme";
 /** The user's accent, read before first paint (and by the splash). */
-export const ACCENT_KEY = "roalt.accent";
+export const ACCENT_KEY = "ressen.accent";
 /** A custom look's rule (lookCss), read before first paint. */
-export const LOOK_KEY = "roalt.look";
+export const LOOK_KEY = "ressen.look";
 /** Corner roundness as a factor ("1.5"), read before first paint. */
-export const ROUND_KEY = "roalt.round";
+export const ROUND_KEY = "ressen.round";
 
 /** Surfaces that turn see-through over a background image, and how much of them stays. Panels and
  * what floats keep most, so their text stays readable over any picture. */
@@ -54,7 +54,7 @@ export function applyLook(css: string | null) {
   root.dataset.look = "";
 }
 
-/** Whether RoALT's window has the focus, kept current. The window's, not the page's: the focus moving
+/** Whether Ressen's window has the focus, kept current. The window's, not the page's: the focus moving
  * into Browse's roblox.com pane (a webview of its own) leaves the window in front. */
 export function useFocused() {
   const [focused, setFocused] = useState(() => document.hasFocus());

@@ -1,4 +1,4 @@
-//! The imported mods: each in `<mods>\library\<uuid>\` with RoALT's own `mod.json`; their order
+//! The imported mods: each in `<mods>\library\<uuid>\` with Ressen's own `mod.json`; their order
 //! (top first, the top one wins a file two mods change) and on/off beside the settings, under the
 //! `mods` key. A mod never changes once imported: a new version is a new import.
 
@@ -22,7 +22,7 @@ struct Ref {
     on: bool,
 }
 
-/// RoALT's `mod.json` in a mod's folder: what the pack said, and what was kept.
+/// Ressen's `mod.json` in a mod's folder: what the pack said, and what was kept.
 #[derive(Serialize, Deserialize, Default)]
 #[serde(default, rename_all = "camelCase")]
 struct Stored {
@@ -55,7 +55,7 @@ pub struct ModItem {
 #[ts(export)]
 pub struct ModsList {
     pub mods: Vec<ModItem>,
-    /// The last launch with mods on (since RoALT started).
+    /// The last launch with mods on (since Ressen started).
     pub last: Option<super::runtime::ModsLast>,
 }
 

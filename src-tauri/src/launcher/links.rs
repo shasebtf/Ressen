@@ -1,11 +1,11 @@
 //! The default Roblox launcher: the program Windows opens Roblox's links with (`roblox-player:`
 //! from the website's Play button, `roblox:` from the app and share links). Roblox, a
-//! bootstrapper (RoALT then launches through it, `client::find`) or RoALT itself, which starts
+//! bootstrapper (Ressen then launches through it, `client::find`) or Ressen itself, which starts
 //! the client at once for a `roblox-player:` link (`open`) and fills in Play for a `roblox:` one.
 //!
-//! The registry (HKCU, no admin) is the truth. `HOLD` only says RoALT should keep the links:
-//! Roblox's installer takes them back on every update (`reclaim`). The command RoALT replaced
-//! stays on each link's key as `RoALTBefore`, which the uninstaller puts back.
+//! The registry (HKCU, no admin) is the truth. `HOLD` only says Ressen should keep the links:
+//! Roblox's installer takes them back on every update (`reclaim`). The command Ressen replaced
+//! stays on each link's key as `RessenBefore`, which the uninstaller puts back.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -22,13 +22,13 @@ use crate::model::{LaunchInfo, LaunchTarget, LauncherKind, RobloxLauncher};
 use crate::vault::Secret;
 
 const SCHEMES: [&str; 2] = ["roblox-player", "roblox"];
-const BEFORE: &str = "RoALTBefore";
-/// Kept beside the settings (`setting_value`): "1" while RoALT should hold the links.
+const BEFORE: &str = "RessenBefore";
+/// Kept beside the settings (`setting_value`): "1" while Ressen should hold the links.
 const HOLD: &str = "roblox_links";
 
 fn kind_of(exe: &Path) -> LauncherKind {
-    if client::is_roalt(exe) {
-        LauncherKind::Roalt
+    if client::is_ressen(exe) {
+        LauncherKind::Ressen
     } else if client::is_roblox(exe) {
         LauncherKind::Roblox
     } else {
@@ -37,7 +37,7 @@ fn kind_of(exe: &Path) -> LauncherKind {
 }
 
 /// Roblox's own client (if installed), each bootstrapper installed, the program holding the
-/// links if it is none of those, then RoALT.
+/// links if it is none of those, then Ressen.
 pub fn list() -> Vec<RobloxLauncher> {
     let handler = client::handler();
     let mut found: Vec<(LauncherKind, std::path::PathBuf)> = Vec::new();
@@ -46,17 +46,17 @@ pub fn list() -> Vec<RobloxLauncher> {
     if let Some(h) = handler.as_ref().filter(|h| kind_of(h) == LauncherKind::Bootstrapper && !found.iter().any(|(_, p)| client::same_path(p, h))) {
         found.push((LauncherKind::Bootstrapper, h.clone()));
     }
-    found.extend(std::env::current_exe().ok().map(|p| (LauncherKind::Roalt, p)));
+    found.extend(std::env::current_exe().ok().map(|p| (LauncherKind::Ressen, p)));
     found
         .into_iter()
         .map(|(kind, path)| RobloxLauncher {
             kind,
             name: match kind {
                 LauncherKind::Roblox => "Roblox".into(),
-                LauncherKind::Roalt => "RoALT".into(),
+                LauncherKind::Ressen => "Ressen".into(),
                 LauncherKind::Bootstrapper => path.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
             },
-            // Roblox's own may be registered from another version folder; another RoALT install isn't this one.
+            // Roblox's own may be registered from another version folder; another Ressen install isn't this one.
             current: handler.as_ref().is_some_and(|h| kind_of(h) == kind && (kind == LauncherKind::Roblox || client::same_path(h, &path))),
             path: path.display().to_string(),
         })
@@ -64,7 +64,7 @@ pub fn list() -> Vec<RobloxLauncher> {
 }
 
 /// Makes the launcher at `path`, one `list` offers (nothing else is ever registered), open
-/// Roblox's links; RoALT then holds them or lets go. Returns its kind.
+/// Roblox's links; Ressen then holds them or lets go. Returns its kind.
 pub fn set(s: &App, path: &str) -> Result<LauncherKind> {
     let pick = list()
         .into_iter()
@@ -74,7 +74,7 @@ pub fn set(s: &App, path: &str) -> Result<LauncherKind> {
     if !pick.current {
         write(pick.kind, Path::new(&pick.path))?;
     }
-    s.db.set_setting_value(HOLD, (pick.kind == LauncherKind::Roalt).then_some("1"))?;
+    s.db.set_setting_value(HOLD, (pick.kind == LauncherKind::Ressen).then_some("1"))?;
     log::info!("default Roblox launcher: {} ({})", pick.name, pick.path);
     Ok(pick.kind)
 }
@@ -85,20 +85,20 @@ fn command(kind: LauncherKind, exe: &Path) -> String {
     match kind {
         LauncherKind::Roblox => format!("\"{exe}\" %1"),
         LauncherKind::Bootstrapper => format!("\"{exe}\" -player \"%1\""),
-        LauncherKind::Roalt => format!("\"{exe}\" \"%1\""),
+        LauncherKind::Ressen => format!("\"{exe}\" \"%1\""),
     }
 }
 
-/// Registers `exe` for both link schemes in HKCU. Taking them for RoALT keeps the command it
-/// replaces, unless that was RoALT's.
+/// Registers `exe` for both link schemes in HKCU. Taking them for Ressen keeps the command it
+/// replaces, unless that was Ressen's.
 fn write(kind: LauncherKind, exe: &Path) -> Result<()> {
     let command = command(kind, exe);
     for scheme in SCHEMES {
         let key = format!(r"Software\Classes\{scheme}");
         let open = format!(r"{key}\shell\open\command");
-        if kind == LauncherKind::Roalt
+        if kind == LauncherKind::Ressen
             && let Some(before) = client::reg_string(HKEY_CURRENT_USER, &open, None)
-            && !client::split_command(&before).is_some_and(|(e, _)| client::is_roalt(&e))
+            && !client::split_command(&before).is_some_and(|(e, _)| client::is_ressen(&e))
         {
             reg_set(&key, Some(BEFORE), &before)?;
         }
@@ -128,12 +128,12 @@ enum Reclaim {
     LetGo,
 }
 
-/// What RoALT does about the links (pure): while it should hold them and doesn't, it takes them
+/// What Ressen does about the links (pure): while it should hold them and doesn't, it takes them
 /// back from Roblox (its installer rewrites them) or nobody; a bootstrapper taking them means
 /// the user moved on.
 fn reclaim_choice(hold: bool, holder: Option<LauncherKind>) -> Reclaim {
     match (hold, holder) {
-        (false, _) | (true, Some(LauncherKind::Roalt)) => Reclaim::Nothing,
+        (false, _) | (true, Some(LauncherKind::Ressen)) => Reclaim::Nothing,
         (true, Some(LauncherKind::Bootstrapper)) => Reclaim::LetGo,
         (true, Some(LauncherKind::Roblox) | None) => Reclaim::Take,
     }
@@ -145,14 +145,14 @@ pub fn reclaim(s: &App) {
     let holder = client::handler();
     match reclaim_choice(hold, holder.as_deref().map(kind_of)) {
         Reclaim::Nothing => {}
-        Reclaim::Take => match std::env::current_exe().map_err(AppError::from).and_then(|me| write(LauncherKind::Roalt, &me)) {
+        Reclaim::Take => match std::env::current_exe().map_err(AppError::from).and_then(|me| write(LauncherKind::Ressen, &me)) {
             Ok(()) => log::info!("Roblox links taken back from {holder:?}"),
             Err(e) => log::warn!("could not take Roblox links back: {e}"),
         },
         Reclaim::LetGo => {
-            log::info!("Roblox links: {holder:?} holds them now; RoALT no longer takes them back");
+            log::info!("Roblox links: {holder:?} holds them now; Ressen no longer takes them back");
             if let Err(e) = s.db.set_setting_value(HOLD, None) {
-                log::warn!("could not save that RoALT lets go of Roblox links: {e}");
+                log::warn!("could not save that Ressen lets go of Roblox links: {e}");
             }
         }
     }
@@ -173,7 +173,7 @@ fn launch_link(arg: &str) -> Option<&str> {
 /// Set from a launch link's arrival until its client has started up (`start` is done).
 static STARTING: AtomicBool = AtomicBool::new(false);
 
-/// A `roblox-player:` link (the website's Play button, while RoALT opens Roblox's links): starts
+/// A `roblox-player:` link (the website's Play button, while Ressen opens Roblox's links): starts
 /// the client at once, as Roblox would, as the browser's account, which shows in Overview once
 /// its client names it (`follow`). Modpacks apply. The link is never logged.
 pub fn open(app: &AppHandle, arg: &str) {
@@ -191,7 +191,7 @@ pub fn open(app: &AppHandle, arg: &str) {
     });
 }
 
-/// Waits until no link's client is starting up (at most 30 s). RoALT started by a link opens its
+/// Waits until no link's client is starting up (at most 30 s). Ressen started by a link opens its
 /// window after this: WebView2 starting alongside nearly doubled the client's own start-up.
 pub async fn started() {
     let until = Instant::now() + Duration::from_secs(30);
@@ -205,8 +205,8 @@ async fn start(app: &AppHandle, link: &Secret) -> Result<()> {
     if s.update.installing() {
         return Err(AppError::Invalid(tr!("Roblox is being installed. Launch again once it is done.")));
     }
-    // Not while a RoALT launch has its own values in Roblox's settings file, and none until this
-    // client has read the file: a RoALT launch right after would hand it that account's FPS cap.
+    // Not while a Ressen launch has its own values in Roblox's settings file, and none until this
+    // client has read the file: a Ressen launch right after would hand it that account's FPS cap.
     let _held = client_settings::LOCK.lock().await;
     let (exe, _, self_updates) = update::launch_client(&s).await?;
     let (exe, skipped) = tokio::task::block_in_place(|| crate::mods::runtime::prepare(&s, exe, self_updates));
@@ -241,7 +241,7 @@ async fn start(app: &AppHandle, link: &Secret) -> Result<()> {
 const FOLLOW_FOR: Duration = Duration::from_secs(5 * 60);
 
 /// Shows a client started from the browser in Overview. The link doesn't say which account the
-/// browser is signed in as; the client's log does once it joins a game. When RoALT has that
+/// browser is signed in as; the client's log does once it joins a game. When Ressen has that
 /// account, the client is followed as its, window left alone (the user plays it). Not when it's
 /// another user, or the client ends or hasn't joined within `FOLLOW_FOR`. Blocking.
 // shortcut: two browser clients started within 5 s share the browser's tracker id, so the first
@@ -273,7 +273,7 @@ fn follow(app: &AppHandle, mut info: LaunchInfo, target: Option<LaunchTarget>, s
     };
     let s = app.state::<App>();
     let Some(account) = s.db.accounts().ok().and_then(|all| all.into_iter().find(|a| a.user_id == user)) else {
-        return log::info!("the client started from the browser (pid {}) plays a Roblox user RoALT doesn't have: not shown in Overview", info.pid);
+        return log::info!("the client started from the browser (pid {}) plays a Roblox user Ressen doesn't have: not shown in Overview", info.pid);
     };
     let Some(target) = target.or_else(|| facts.place_id.map(|place_id| LaunchTarget::Place { place_id, launch_data: None })) else { return };
     (info.account_id, info.place_id) = (account.id, facts.place_id);
@@ -296,8 +296,8 @@ mod tests {
         let exe = Path::new(r"C:\X\a.exe");
         assert_eq!(command(LauncherKind::Roblox, exe), r#""C:\X\a.exe" %1"#);
         assert_eq!(command(LauncherKind::Bootstrapper, exe), r#""C:\X\a.exe" -player "%1""#);
-        assert_eq!(command(LauncherKind::Roalt, exe), r#""C:\X\a.exe" "%1""#);
-        assert_eq!(kind_of(Path::new(r"C:\P\RoALT\RoALT.exe")), LauncherKind::Roalt);
+        assert_eq!(command(LauncherKind::Ressen, exe), r#""C:\X\a.exe" "%1""#);
+        assert_eq!(kind_of(Path::new(r"C:\P\Ressen\Ressen.exe")), LauncherKind::Ressen);
         assert_eq!(kind_of(Path::new(r"C:\R\Versions\v\RobloxPlayerBeta.exe")), LauncherKind::Roblox);
         assert_eq!(kind_of(Path::new(r"C:\B\Bloxstrap.exe")), LauncherKind::Bootstrapper);
     }
@@ -306,7 +306,7 @@ mod tests {
     fn takes_the_links_back_only_from_roblox() {
         use LauncherKind::*;
         assert_eq!(reclaim_choice(false, Some(Roblox)), Reclaim::Nothing);
-        assert_eq!(reclaim_choice(true, Some(Roalt)), Reclaim::Nothing);
+        assert_eq!(reclaim_choice(true, Some(Ressen)), Reclaim::Nothing);
         assert_eq!(reclaim_choice(true, Some(Roblox)), Reclaim::Take);
         assert_eq!(reclaim_choice(true, None), Reclaim::Take);
         assert_eq!(reclaim_choice(true, Some(Bootstrapper)), Reclaim::LetGo);
@@ -337,7 +337,7 @@ mod tests {
     #[test]
     fn writes_a_value_in_a_new_key() {
         use windows::Win32::System::Registry::{RegDeleteKeyW, RegDeleteTreeW};
-        let root = format!(r"Software\RoALT-test-{}", uuid::Uuid::new_v4());
+        let root = format!(r"Software\Ressen-test-{}", uuid::Uuid::new_v4());
         let key = format!(r"{root}\shell\open\command");
         reg_set(&key, None, r#""C:\X\a.exe" "%1""#).unwrap();
         reg_set(&key, Some(BEFORE), "old").unwrap();

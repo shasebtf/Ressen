@@ -37,7 +37,7 @@ function DonateMenu({ onDonate }: { onDonate: () => void }) {
 
 /** The logo and name, as the app's own menu: the vault's state, the community, Donate, and the keys
  * that used to sit in the sidebar's foot. While locked, only what needs no vault. Beside it, how
- * many use RoALT now while that's on, then Discord and Donate (Robux or coffee), each one click away. */
+ * many use Ressen now while that's on, then Discord and Donate (Robux or coffee), each one click away. */
 export function AppMenu({ unlocked, vaultMode, onRefresh, onDonate, onHallOfFame }: {
   unlocked: boolean;
   vaultMode?: VaultMode;
@@ -58,12 +58,12 @@ export function AppMenu({ unlocked, vaultMode, onRefresh, onDonate, onHallOfFame
   const id = "app-menu";
   return (
     <>
-      <button type="button" className="app-menu-btn" popoverTarget={id} style={anchor.style} aria-label="RoALT" aria-haspopup="menu" aria-expanded={open}>
+      <button type="button" className="app-menu-btn" popoverTarget={id} style={anchor.style} aria-label="Ressen" aria-haspopup="menu" aria-expanded={open}>
         <Logo snowflake={seasonal} />
-        <span className="wordmark">RoALT</span>
+        <span className="wordmark">Ressen</span>
         <Icon name="chevron" size={12} className="app-menu-chevron" />
       </button>
-      {/* RoALT's own counts, beside its logo and apart from Discord, so they don't read as Discord's. */}
+      {/* Ressen's own counts, beside its logo and apart from Discord, so they don't read as Discord's. */}
       {n !== null && (
         <>
           <span className="online-count" role="img" aria-label={counts} data-tip={counts}>
@@ -83,7 +83,7 @@ export function AppMenu({ unlocked, vaultMode, onRefresh, onDonate, onHallOfFame
         <Icon name="discord" size={16} />
       </button>
       <DonateMenu onDonate={onDonate} />
-      <Popover id={id} anchor={anchor.name} placement="below-start" role="menu" label="RoALT" onToggle={setOpen} className="w-[260px]">
+      <Popover id={id} anchor={anchor.name} placement="below-start" role="menu" label="Ressen" onToggle={setOpen} className="w-[260px]">
         <div className="flex items-center gap-2 px-2.5 pt-1.5 pb-2 text-[13px] text-fg-3" title={!unlocked ? t("vault.title") : vaultMode === "master" ? t("app.vaultUnlockedMaster") : t("app.vaultUnlockedDpapi")}>
           <Icon name="lock" size={14} />
           {t("app.encrypted")}

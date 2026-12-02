@@ -62,7 +62,7 @@ function focusIn(selector: string) {
   return true;
 }
 
-const SAME_SERVER_KEY = "roalt.sameServer";
+const SAME_SERVER_KEY = "ressen.sameServer";
 const SAME_SERVERS: readonly SameServer[] = ["off", "pickFirst", "followFirst", "ownPrivate", "randomPublic", "closest", "mostFull", "mostEmpty"];
 function readSameServer(): SameServer {
   const raw = readStored(SAME_SERVER_KEY);
@@ -122,7 +122,7 @@ export function Shell({ vault, settings, islandSlot }: { vault: VaultStatus; set
   const viewName = t(VIEW_NAME[view]);
 
   useEffect(() => {
-    document.title = `${viewName} · RoALT`;
+    document.title = `${viewName} · Ressen`;
   }, [viewName]);
 
   // So a first visit doesn't wait on its chunk (a switch is a transition: the old view stays meanwhile).
@@ -212,7 +212,7 @@ export function Shell({ vault, settings, islandSlot }: { vault: VaultStatus; set
     }, []),
   );
 
-  // A `roalt://` link fills in Play: one RoALT was started with (taken once the vault is open) or
+  // A `ressen://` link fills in Play: one Ressen was started with (taken once the vault is open) or
   // one that arrived while it runs.
   useEffect(() => {
     const take = () =>

@@ -194,10 +194,10 @@ export function App() {
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0b0d10]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <img src="/icon.svg" alt="RoALT" className="h-8 w-8 rounded-lg" />
+            <img src="/icon.svg" alt="Ressen" className="h-8 w-8 rounded-lg" />
             <div>
               <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-white">
-                <span>RoALT Remote</span>
+                <span>Ressen Remote</span>
                 <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-normal text-zinc-300">
                   E2EE · {totalRunning} active
                 </span>
@@ -282,7 +282,7 @@ export function App() {
                 </span>
               )}
               <span>
-                RoALT v{activeRt.snapshot.appVersion} ·{" "}
+                Ressen v{activeRt.snapshot.appVersion} ·{" "}
                 {activeRt.snapshot.role === "readonly" ? "View only" : "Full control"}
               </span>
               <button
@@ -337,7 +337,7 @@ export function App() {
             <div className="text-base font-semibold text-white">
               <bdi>{activeRt.pc.pcName}</bdi> paused Remote
             </div>
-            <p className="mt-1.5 text-sm text-zinc-400">This page connects again once Remote is resumed in RoALT on that PC.</p>
+            <p className="mt-1.5 text-sm text-zinc-400">This page connects again once Remote is resumed in Ressen on that PC.</p>
             <button
               type="button"
               onClick={() => void handleForgetPc(activeRt.pc.pcId)}
@@ -367,8 +367,8 @@ export function App() {
             </div>
             {activeRt.problem && <p className="mt-1.5 text-sm text-amber-300">{activeRt.problem}</p>}
             <p className="mt-1.5 text-sm text-zinc-400">
-              Make sure RoALT is running on your Windows PC and Remote Dashboard is enabled in Settings → Remote. If you revoked this
-              browser in RoALT, forget this PC here and pair it again.
+              Make sure Ressen is running on your Windows PC and Remote Dashboard is enabled in Settings → Remote. If you revoked this
+              browser in Ressen, forget this PC here and pair it again.
             </p>
             <button
               type="button"
@@ -399,12 +399,12 @@ export function App() {
                   <strong>
                     Vault is locked on <bdi>{activeRt.pc.pcName}</bdi>
                   </strong>{" "}
-                  — monitoring and closing clients still work, but launching or rejoining requires unlocking RoALT on the PC.
+                  — monitoring and closing clients still work, but launching or rejoining requires unlocking Ressen on the PC.
                 </div>
               )}
               {activeRt.snapshot.role === "readonly" && (
                 <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-zinc-300">
-                  This device is paired as <strong>View only</strong>. Change permissions in RoALT Settings → Remote to enable remote actions.
+                  This device is paired as <strong>View only</strong>. Change permissions in Ressen Settings → Remote to enable remote actions.
                 </div>
               )}
 

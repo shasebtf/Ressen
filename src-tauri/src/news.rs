@@ -1,4 +1,4 @@
-//! Home's News tab: RoALT's releases (GitHub), the DevForum's announcements and release notes, and
+//! Home's News tab: Ressen's releases (GitHub), the DevForum's announcements and release notes, and
 //! Roblox's newsroom. Fetched when the UI asks (at start and every 30 min); the sources load side by
 //! side and one that fails is named in `failed` while the others still show. Every link is rebuilt
 //! from an id or slug on the source's own host, so a page can't hand the UI some other address.
@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 use crate::model::{Extras, News, NewsItem, NewsSource, Sponsor};
 
-const RELEASES: &str = "https://api.github.com/repos/inspectsoftware/RoALT/releases?per_page=5";
+const RELEASES: &str = "https://api.github.com/repos/shasebtf/Ressen/releases?per_page=5";
 const ANNOUNCEMENTS: &str = "https://devforum.roblox.com/c/updates/announcements/36.json";
 const RELEASE_NOTES: &str = "https://devforum.roblox.com/c/updates/release-notes/62.json";
 /// No feed: the page's article cards are read (`newsroom`).
@@ -22,7 +22,7 @@ const MAX_NOTES: usize = 20_000;
 /// Fetches every source at once; never fails as a whole.
 pub async fn fetch() -> News {
     let Some(http) = crate::http::client("news") else {
-        return News { items: vec![], failed: vec![NewsSource::Roalt, NewsSource::Devforum, NewsSource::Newsroom] };
+        return News { items: vec![], failed: vec![NewsSource::Ressen, NewsSource::Devforum, NewsSource::Newsroom] };
     };
     let (releases, announcements, notes, newsroom) = tokio::join!(get(&http, RELEASES), get(&http, ANNOUNCEMENTS), get(&http, RELEASE_NOTES), get(&http, NEWSROOM));
     let mut items = Vec::new();
@@ -35,7 +35,7 @@ pub async fn fetch() -> News {
             }
         }
     };
-    take(NewsSource::Roalt, releases.as_deref().and_then(parse_releases));
+    take(NewsSource::Ressen, releases.as_deref().and_then(parse_releases));
     // One of the two DevForum categories is enough to show the DevForum.
     let forum: Vec<_> = [announcements, notes].iter().flatten().filter_map(|b| parse_devforum(b)).flatten().collect();
     take(NewsSource::Devforum, (!forum.is_empty()).then_some(forum));
@@ -45,15 +45,15 @@ pub async fn fetch() -> News {
     News { items, failed }
 }
 
-/// The sponsor and the supporters' names, kept on RoALT's site so they change without a release.
-const EXTRAS: &str = "https://roalt.dev/app.json";
+/// The sponsor and the supporters' names, kept on Ressen's site so they change without a release.
+const EXTRAS: &str = "https://ressen.dev/app.json";
 const MAX_EXTRAS: usize = 10_000;
 const MAX_SPONSOR_NAME: usize = 40;
 const MAX_SPONSOR_TEXT: usize = 140;
 const MAX_SUPPORTERS: usize = 200;
 const MAX_SUPPORTER_NAME: usize = 32;
 
-/// The sponsor and supporters as roalt.dev lists them; empty when it can't be read. Only the
+/// The sponsor and supporters as ressen.dev lists them; empty when it can't be read. Only the
 /// request itself is sent (no id, nothing about this PC).
 pub async fn extras() -> Extras {
     let Some(http) = crate::http::client("extras") else { return Extras::default() };
@@ -115,12 +115,12 @@ fn parse_releases(body: &str) -> Option<Vec<NewsItem>> {
             .filter_map(|r| {
                 let version = r.tag_name.strip_prefix('v').filter(|v| plain_version(v))?.to_owned();
                 Some(NewsItem {
-                    id: format!("roalt:{version}"),
-                    source: NewsSource::Roalt,
-                    // By the tag, as the update offer names it (a release's name can differ: v0.9.2 is "RoALT 0.9.1a").
-                    title: format!("RoALT {version}"),
+                    id: format!("ressen:{version}"),
+                    source: NewsSource::Ressen,
+                    // By the tag, as the update offer names it (a release's name can differ: v0.9.2 is "Ressen 0.9.1a").
+                    title: format!("Ressen {version}"),
                     summary: r.body.unwrap_or_default().chars().take(MAX_NOTES).collect(),
-                    url: format!("https://github.com/inspectsoftware/RoALT/releases/tag/v{version}"),
+                    url: format!("https://github.com/shasebtf/Ressen/releases/tag/v{version}"),
                     published: r.published_at?,
                     version: Some(version),
                 })
@@ -288,7 +288,7 @@ mod tests {
     #[test]
     fn releases() {
         let body = r###"[
-            {"tag_name":"v0.10.0","name":"RoALT 0.9.9a","body":"## New\n- Macros","published_at":"2026-11-05T10:00:00Z"},
+            {"tag_name":"v0.10.0","name":"Ressen 0.9.9a","body":"## New\n- Macros","published_at":"2026-11-05T10:00:00Z"},
             {"tag_name":"v0.9.9","name":"","body":null,"published_at":"2026-11-04T10:00:00Z","draft":true},
             {"tag_name":"v0.9.8-rc.1","published_at":"2026-11-03T10:00:00Z"},
             {"tag_name":"v0.9.7","name":"  ","published_at":"2026-11-02T10:00:00Z","prerelease":true},
@@ -298,11 +298,11 @@ mod tests {
         ]"###;
         let items = parse_releases(body).unwrap();
         assert_eq!(items.len(), 2, "drafts, prereleases, odd tags and undated ones are left out");
-        assert_eq!(items[0].title, "RoALT 0.10.0", "by the tag, not the release's name");
+        assert_eq!(items[0].title, "Ressen 0.10.0", "by the tag, not the release's name");
         assert_eq!(items[0].summary, "## New\n- Macros");
-        assert_eq!(items[0].url, "https://github.com/inspectsoftware/RoALT/releases/tag/v0.10.0");
+        assert_eq!(items[0].url, "https://github.com/shasebtf/Ressen/releases/tag/v0.10.0");
         assert_eq!(items[0].version.as_deref(), Some("0.10.0"));
-        assert_eq!(items[1].id, "roalt:0.9.4");
+        assert_eq!(items[1].id, "ressen:0.9.4");
         assert!(parse_releases("<html>").is_none());
     }
 

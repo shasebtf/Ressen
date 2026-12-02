@@ -1,4 +1,4 @@
-//! RoALT's own copy of the Roblox version folder with the mods laid over, which a launch starts
+//! Ressen's own copy of the Roblox version folder with the mods laid over, which a launch starts
 //! the client from: `<mods>\runtime\<uuid>\Versions\version-…\` (the `Versions\version-…` ending
 //! is what `update::installed_version` reads). Roblox's folder is never written:
 //! - the files no mod changes are hard links (a plain copy where linking fails), and every file
@@ -22,7 +22,7 @@ use crate::App;
 use crate::error::{AppError, Result};
 use crate::launcher::client::ClientExe;
 
-const MARKER: &str = "roalt-mods.json";
+const MARKER: &str = "ressen-mods.json";
 const PLAYER: &str = "RobloxPlayerBeta.exe";
 /// More than Roblox will ever ship in one folder, fewer than a runaway walk.
 const MAX_SOURCE_FILES: usize = 100_000;
@@ -72,7 +72,7 @@ pub fn prepare(s: &App, exe: ClientExe, self_updates: bool) -> (ClientExe, Optio
         return (exe, skip(tr!("Roblox is updating itself this launch. Modpacks apply from the next one.")));
     }
     let Some(version) = crate::launcher::update::installed_version(&exe.path) else {
-        return (exe, skip(tr!("RoALT can't tell which Roblox version this is.")));
+        return (exe, skip(tr!("Ressen can't tell which Roblox version this is.")));
     };
     match copy_for(&runtime, &exe.path, &version, &mods, &running()) {
         Ok((path, stats)) => {
@@ -94,7 +94,7 @@ pub fn prepare(s: &App, exe: ClientExe, self_updates: bool) -> (ClientExe, Optio
         }
         Err(e) => {
             log::warn!("mods: couldn't prepare the copy: {e}");
-            (exe, skip(tr!("RoALT couldn't prepare them ({why}).", why = e)))
+            (exe, skip(tr!("Ressen couldn't prepare them ({why}).", why = e)))
         }
     }
 }
@@ -308,7 +308,7 @@ mod tests {
     }
 
     fn fixture() -> Fixture {
-        let base = std::env::temp_dir().join(format!("roalt-runtime-{}", uuid::Uuid::new_v4()));
+        let base = std::env::temp_dir().join(format!("ressen-runtime-{}", uuid::Uuid::new_v4()));
         let src = base.join("Roblox").join("Versions").join(V);
         write(&src.join(PLAYER), b"MZ roblox");
         write(&src.join("content/sky/sky512_bk.tex"), b"DDS roblox sky");

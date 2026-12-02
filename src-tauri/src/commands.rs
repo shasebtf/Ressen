@@ -96,7 +96,7 @@ pub async fn vault_recovery_create(app: AppHandle, s: State<'_, App>, current_pa
 fn recovery_file_text(code: &str) -> Result<String> {
     let code = crate::vault::master::normalize_code(code).ok_or_else(not_a_code)?;
     Ok(tr!(
-        "RoALT recovery code: {code}\n\nIf you forget your master password, press Forgot password? on the unlock screen and enter this code. \
+        "Ressen recovery code: {code}\n\nIf you forget your master password, press Forgot password? on the unlock screen and enter this code. \
          It works once, for this Windows user on this PC.\n\nAnyone who finds this file on this PC can open your vault. Keep it on a USB stick, \
          a phone or paper.\n",
         code = code.expose()
@@ -403,14 +403,14 @@ pub async fn accounts_import_ram(app: AppHandle, s: State<'_, App>, path: String
     unlocked(&s)?;
     let meta = std::fs::metadata(&path).map_err(|e| {
         log::warn!("could not read RAM file metadata: {e}");
-        AppError::Invalid(tr!("RoALT couldn't read that file."))
+        AppError::Invalid(tr!("Ressen couldn't read that file."))
     })?;
     if meta.len() > 32 * 1024 * 1024 {
         return Err(AppError::Invalid(tr!("That file is too big to be an AccountData.json.")));
     }
     let data = zeroize::Zeroizing::new(std::fs::read(&path).map_err(|e| {
         log::warn!("could not read RAM file: {e}");
-        AppError::Invalid(tr!("RoALT couldn't read that file."))
+        AppError::Invalid(tr!("Ressen couldn't read that file."))
     })?);
     if data.starts_with(RAM_HEADER) {
         return Err(AppError::Invalid(tr!(
@@ -422,7 +422,7 @@ pub async fn accounts_import_ram(app: AppHandle, s: State<'_, App>, path: String
         Err(_) if data.trim_ascii_start().starts_with(b"[") || data.starts_with(b"\xEF\xBB\xBF") => ram_accounts(&data)?,
         Err(_) => {
             return Err(AppError::Invalid(tr!(
-                "RoALT couldn't decrypt this file. It must come from Roblox Account Manager on this PC, signed in as the same Windows user."
+                "Ressen couldn't decrypt this file. It must come from Roblox Account Manager on this PC, signed in as the same Windows user."
             )));
         }
     };
@@ -1101,11 +1101,11 @@ pub fn target_parse(input: String) -> ParsedInput {
     crate::launcher::target::parse(&input)
 }
 
-/// The game or server of the last `roalt://` link RoALT was opened with, until Play takes it.
+/// The game or server of the last `ressen://` link Ressen was opened with, until Play takes it.
 static PENDING_LINK: std::sync::Mutex<Option<LaunchTarget>> = std::sync::Mutex::new(None);
 
-/// Acts on the first link in a command line. A `roalt:` link naming a public game or server, or
-/// a `roblox:` link to anything Play can join (while RoALT opens Roblox's links), is kept and
+/// Acts on the first link in a command line. A `ressen:` link naming a public game or server, or
+/// a `roblox:` link to anything Play can join (while Ressen opens Roblox's links), is kept and
 /// the UI told: any web page can open these, so they only ever fill in Play, never launch. A
 /// `roblox-player:` link (the website's Play button) starts the client at once
 /// (`links::open`), or with `Settings.ask_browser_links` fills in Play too, so the account is
@@ -1125,7 +1125,7 @@ pub fn open_link(app: &AppHandle, args: impl IntoIterator<Item = String>) -> boo
                 crate::launcher::links::open(app, &arg);
                 return false;
             }
-            Some(scheme @ ("roalt" | "roblox")) if arg.len() <= 2048 => {
+            Some(scheme @ ("ressen" | "roblox")) if arg.len() <= 2048 => {
                 match crate::launcher::target::parse(&arg) {
                     ParsedInput::Target { target: t } if scheme == "roblox" || matches!(t, LaunchTarget::Place { .. } | LaunchTarget::Server { .. }) => {
                         *PENDING_LINK.lock().unwrap_or_else(|e| e.into_inner()) = Some(t);
@@ -1141,7 +1141,7 @@ pub fn open_link(app: &AppHandle, args: impl IntoIterator<Item = String>) -> boo
     true
 }
 
-/// Play's target from a `roalt://` link, once.
+/// Play's target from a `ressen://` link, once.
 #[tauri::command]
 pub fn take_pending_link() -> Option<LaunchTarget> {
     PENDING_LINK.lock().unwrap_or_else(|e| e.into_inner()).take()
@@ -1291,7 +1291,7 @@ pub fn notice(app: &AppHandle, error: bool, message: impl Into<String>) {
     let _ = app.emit("app://notice", Notice { error, message });
 }
 
-/// The Roblox client RoALT would start (`launcher::client::find`; not installed → path None),
+/// The Roblox client Ressen would start (`launcher::client::find`; not installed → path None),
 /// its version and Roblox's latest (`launcher::update`).
 #[tauri::command]
 pub fn roblox_client(app: AppHandle) -> RobloxClient {
@@ -1304,7 +1304,7 @@ pub fn roblox_launchers() -> Vec<RobloxLauncher> {
     crate::launcher::links::list()
 }
 
-/// Makes the launcher at `path` (one `roblox_launchers` lists) open Roblox's links; RoALT then
+/// Makes the launcher at `path` (one `roblox_launchers` lists) open Roblox's links; Ressen then
 /// launches through it. Returns the list again.
 #[tauri::command(async)]
 pub fn roblox_launcher_set(app: AppHandle, s: State<'_, App>, path: String) -> Result<Vec<RobloxLauncher>> {
@@ -1320,13 +1320,13 @@ pub async fn roblox_install(app: AppHandle) -> Result<RobloxClient> {
     crate::launcher::update::install(&app).await
 }
 
-/// RoALT's version and the newer release the last check found (no network).
+/// Ressen's version and the newer release the last check found (no network).
 #[tauri::command]
 pub fn self_update_status(s: State<'_, App>) -> AppUpdate {
     crate::self_update::status(&s)
 }
 
-/// Home's News tab: RoALT's releases, the DevForum and Roblox's newsroom (`news`). Nothing is asked
+/// Home's News tab: Ressen's releases, the DevForum and Roblox's newsroom (`news`). Nothing is asked
 /// while `settings.news` is off or the settings can't be read.
 #[tauri::command]
 pub async fn news(s: State<'_, App>) -> Result<crate::model::News> {
@@ -1336,14 +1336,14 @@ pub async fn news(s: State<'_, App>) -> Result<crate::model::News> {
     Ok(crate::news::fetch().await)
 }
 
-/// RoALT's sponsor and its supporters' names, from roalt.dev; empty when it can't be read. The UI
+/// Ressen's sponsor and its supporters' names, from ressen.dev; empty when it can't be read. The UI
 /// asks only for News with `settings.show_sponsor` on, or with Settings › About open.
 #[tauri::command]
 pub async fn extras() -> crate::model::Extras {
     crate::news::extras().await
 }
 
-/// Pings RoALT's online counter and returns how many people use RoALT now and how many accounts
+/// Pings Ressen's online counter and returns how many people use Ressen now and how many accounts
 /// they're playing (`online`). None, and nothing sent, while `settings.online_count` is off or the
 /// settings can't be read.
 #[tauri::command]
@@ -1354,14 +1354,14 @@ pub async fn online_ping(s: State<'_, App>) -> Result<Option<crate::online::Onli
     Ok(crate::online::ping(s.tracker.clients().len()).await)
 }
 
-/// Asks GitHub for a newer RoALT now (Check now), whatever `settings.self_update` says.
+/// Asks GitHub for a newer Ressen now (Check now), whatever `settings.self_update` says.
 #[tauri::command]
 pub async fn self_update_check(app: AppHandle) -> Result<AppUpdate> {
     crate::self_update::check(&app).await
 }
 
-/// Downloads the newer RoALT's installer, checks its signature, runs it and quits
-/// (`self_update::install`; the installer starts RoALT again).
+/// Downloads the newer Ressen's installer, checks its signature, runs it and quits
+/// (`self_update::install`; the installer starts Ressen again).
 #[tauri::command]
 pub async fn self_update_install(app: AppHandle) -> Result<()> {
     crate::self_update::install(&app).await
@@ -1383,7 +1383,7 @@ pub fn data_dir_open(app: AppHandle, s: State<'_, App>) -> Result<()> {
     app.opener().open_path(s.data_dir.display().to_string(), None::<&str>).map_err(|e| AppError::Internal(e.to_string()))
 }
 
-/// Opens RoALT's own log folder (data folder\logs) in Explorer.
+/// Opens Ressen's own log folder (data folder\logs) in Explorer.
 #[tauri::command]
 pub fn logs_open(app: AppHandle, s: State<'_, App>) -> Result<()> {
     use tauri_plugin_opener::OpenerExt;
@@ -1392,10 +1392,10 @@ pub fn logs_open(app: AppHandle, s: State<'_, App>) -> Result<()> {
     app.opener().open_path(dir.display().to_string(), None::<&str>).map_err(|e| AppError::Internal(e.to_string()))
 }
 
-/// The last `lines` lines of `logs/roalt.log` (at most 10 000): the Debug tab's history.
+/// The last `lines` lines of `logs/ressen.log` (at most 10 000): the Debug tab's history.
 #[tauri::command]
 pub async fn debug_tail(s: State<'_, App>, lines: u32) -> Result<Vec<String>> {
-    let path = s.data_dir.join("logs").join("roalt.log");
+    let path = s.data_dir.join("logs").join("ressen.log");
     blocking(move || tail(&path, lines.min(10_000) as usize)).await?
 }
 
@@ -1538,19 +1538,19 @@ fn shutdown_exe(args: &[&str]) -> Result<(i32, String)> {
     Ok((code, text))
 }
 
-/// The settings-table row with the scheduled shutdown's deadline (Unix ms), so RoALT still knows
+/// The settings-table row with the scheduled shutdown's deadline (Unix ms), so Ressen still knows
 /// it (and can cancel it) after a restart; Windows keeps the timer either way.
 const SHUTDOWN_KEY: &str = "shutdown_at";
 
-/// The deadline of a shutdown scheduled before RoALT restarted, if it is still ahead (at start).
+/// The deadline of a shutdown scheduled before Ressen restarted, if it is still ahead (at start).
 pub fn pending_shutdown(db: &crate::storage::Db) -> Option<i64> {
     let v = db.setting_value(SHUTDOWN_KEY).inspect_err(|e| log::warn!("could not read the scheduled shutdown: {e}")).ok().flatten()?;
     v.parse::<i64>().inspect_err(|e| log::warn!("scheduled shutdown deadline {v:?} unreadable: {e}")).ok().filter(|&at| at > now_ms())
 }
 
 /// Tells Windows to shut down in `in_secs` or at `at_ms` (`shutdown /s /t`, no admin rights;
-/// Windows then force-closes every app). Replaces one RoALT scheduled. `close_clients`: RoALT's
-/// clients are asked to close 30 s before (while RoALT keeps running). Returns the deadline
+/// Windows then force-closes every app). Replaces one Ressen scheduled. `close_clients`: Ressen's
+/// clients are asked to close 30 s before (while Ressen keeps running). Returns the deadline
 /// (Unix ms), stored (`SHUTDOWN_KEY`) until it is called off or passes.
 #[tauri::command]
 pub fn shutdown_schedule(app: AppHandle, s: State<'_, App>, at_ms: Option<i64>, in_secs: Option<u32>, close_clients: bool) -> Result<Option<i64>> {
@@ -1584,12 +1584,12 @@ pub fn shutdown_schedule(app: AppHandle, s: State<'_, App>, at_ms: Option<i64>, 
     Ok(Some(deadline))
 }
 
-/// Calls off the shutdown RoALT scheduled (`shutdown /a`).
+/// Calls off the shutdown Ressen scheduled (`shutdown /a`).
 #[tauri::command]
 pub fn shutdown_cancel(s: State<'_, App>) -> Result<Option<i64>> {
     let mut at = s.shutdown.lock().unwrap_or_else(|e| e.into_inner());
     if at.is_some() {
-        // 1116: none is scheduled any more (called off outside RoALT).
+        // 1116: none is scheduled any more (called off outside Ressen).
         let (code, text) = shutdown_exe(&["/a"])?;
         if code != 0 && code != 1116 {
             return Err(AppError::Invalid(tr!("Windows wouldn't call off the shutdown: {text}", text = text)));
@@ -1601,25 +1601,25 @@ pub fn shutdown_cancel(s: State<'_, App>) -> Result<Option<i64>> {
     Ok(None)
 }
 
-/// When the shutdown RoALT scheduled is due (Unix ms); None when there is none.
+/// When the shutdown Ressen scheduled is due (Unix ms); None when there is none.
 #[tauri::command]
 pub fn shutdown_status(s: State<'_, App>) -> Option<i64> {
     *s.shutdown.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Copies the database into `path` (a new folder or one without a roalt.db; not the current
+/// Copies the database into `path` (a new folder or one without a ressen.db; not the current
 /// folder or inside it) with SQLite's `VACUUM INTO` (consistent while open), records it in
-/// `%LOCALAPPDATA%\RoALT\location.json` as `{"dataDir": path, "movedFrom": current}` and
-/// restarts RoALT, all with the database locked so no write lands in the old copy after the
-/// copy. The next start deletes the old folder's roalt.db, roalt.db-wal and roalt.db-shm once
+/// `%LOCALAPPDATA%\Ressen\location.json` as `{"dataDir": path, "movedFrom": current}` and
+/// restarts Ressen, all with the database locked so no write lands in the old copy after the
+/// copy. The next start deletes the old folder's ressen.db, ressen.db-wal and ressen.db-shm once
 /// the new database opened, and drops `movedFrom`. Returns only on failure, after deleting the
-/// database files it may have left in `path`. Refused for test runs (`ROALT_DATA_DIR`), when
-/// `path` already has a roalt.db, and while a launch, batch or auto-rejoin runs (the restart
+/// database files it may have left in `path`. Refused for test runs (`RESSEN_DATA_DIR`), when
+/// `path` already has a ressen.db, and while a launch, batch or auto-rejoin runs (the restart
 /// would cut it off). Async: the copy can take a moment.
 #[tauri::command]
 pub async fn data_dir_move(app: AppHandle, s: State<'_, App>, path: String) -> Result<()> {
     if crate::data_dir_overridden() {
-        return Err(AppError::Invalid(tr!("A test run's data folder (ROALT_DATA_DIR) can't be moved.")));
+        return Err(AppError::Invalid(tr!("A test run's data folder (RESSEN_DATA_DIR) can't be moved.")));
     }
     if s.bulk.any_busy() {
         return Err(AppError::Invalid(tr!("Wait for the running launch, batch or auto-rejoin to finish, then move the data folder.")));
@@ -1649,7 +1649,7 @@ pub async fn data_dir_move(app: AppHandle, s: State<'_, App>, path: String) -> R
         let db_dst = target.join(crate::DB_FILE);
         let failed = s.db.copy_to(&db_dst, || crate::write_location(&location).map_err(AppError::from));
         if failed.is_ok() {
-            // When moving into a non-empty folder, still restrict RoALT's own database file.
+            // When moving into a non-empty folder, still restrict Ressen's own database file.
             if !empty {
                 crate::restrict_file_to_user(&db_dst);
             }
@@ -2372,8 +2372,8 @@ async fn close_all(targets: Vec<(u32, Option<u64>)>, force: bool, grace: Duratio
     }).await
 }
 
-/// Roblox hands a launch to its idle tray copy and the client RoALT started exits at once, so the
-/// card would stay "Starting" while the game runs in a window RoALT doesn't know.
+/// Roblox hands a launch to its idle tray copy and the client Ressen started exits at once, so the
+/// card would stay "Starting" while the game runs in a window Ressen doesn't know.
 async fn close_idle_tray_copies(s: &App) {
     let copies: Vec<_> = crate::instances::process::idle_tray_copies()
         .into_iter()
@@ -2562,7 +2562,7 @@ pub fn instance_set_anti_afk(app: AppHandle, s: State<'_, App>, id: String, enab
     Ok(())
 }
 
-/// Takes control of one running client ("Take control") or gives it back: RoALT leaves a held
+/// Takes control of one running client ("Take control") or gives it back: Ressen leaves a held
 /// client alone (`Instance::held`). Taking it also puts its window back to its size, unmutes it and
 /// brings it to the front.
 #[tauri::command]
@@ -2799,9 +2799,9 @@ pub async fn layout_preview(app: AppHandle, s: State<'_, App>, account_ids: Vec<
         builder = builder.additional_browser_args(&args);
     }
     let w = builder
-        .initialization_script(format!("window.__ROALT_LAYOUT_PREVIEW__ = {data};"))
-        .title("RoALT")
-        // The main window's WebView2 profile: none of its own outside RoALT's data folder.
+        .initialization_script(format!("window.__RESSEN_LAYOUT_PREVIEW__ = {data};"))
+        .title("Ressen")
+        // The main window's WebView2 profile: none of its own outside Ressen's data folder.
         .data_directory(s.data_dir.join("webview"))
         .decorations(false)
         .transparent(true)
@@ -2809,7 +2809,7 @@ pub async fn layout_preview(app: AppHandle, s: State<'_, App>, account_ids: Vec<
         .always_on_top(true)
         .skip_taskbar(true)
         .focused(false)
-        // Never the foreground window: RoALT keeps the keyboard.
+        // Never the foreground window: Ressen keeps the keyboard.
         .focusable(false)
         .resizable(false)
         .visible(false)
@@ -2849,7 +2849,7 @@ pub fn layout_preview_stop(app: AppHandle) {
     close_layout_previews(&app);
 }
 
-/// Ends every layout preview on screen (a new one replaces it; RoALT's window closing ends it too).
+/// Ends every layout preview on screen (a new one replaces it; Ressen's window closing ends it too).
 pub fn close_layout_previews(app: &AppHandle) {
     for (label, w) in app.webview_windows() {
         if label.starts_with(PREVIEW) {
@@ -2947,7 +2947,7 @@ pub(crate) fn retake_multi(s: &App, v: &Settings) {
 }
 
 /// Locks the shared login files at once when protection is on and clients already run
-/// (RoALT's, or ones from before a restart).
+/// (Ressen's, or ones from before a restart).
 fn protect_running(s: &App, v: &Settings) {
     if v.protect_shared_login && (s.multi.in_flight() || s.tracker.any_running() || s.multi.has_survivors()) {
         s.multi.lock_shared();
@@ -2997,9 +2997,9 @@ pub async fn multi_instance_take_over(app: AppHandle) -> Result<MultiInstanceSta
     }).await?
 }
 
-/// Follows each running client RoALT doesn't follow yet as the account its log names, window left
+/// Follows each running client Ressen doesn't follow yet as the account its log names, window left
 /// alone (the user plays it), so a taken-over client shows in Overview. One not in a game yet (its
-/// log names the user on joining) or playing a user RoALT doesn't have stays out, and is told.
+/// log names the user on joining) or playing a user Ressen doesn't have stays out, and is told.
 fn follow_outside(app: &AppHandle, s: &App) {
     use crate::instances::{LOG_SKEW_SECS, logwatch, process};
     let (Some(dir), Ok(accounts)) = (logwatch::logs_dir(), s.db.accounts()) else { return };
@@ -3012,7 +3012,7 @@ fn follow_outside(app: &AppHandle, s: &App) {
         let found = read.is_some();
         let (Some((log, offset)), Some(account), Some(place_id)) = (read, account, facts.place_id) else {
             let (joined, known) = (facts.user_id.is_some(), account.is_some());
-            log::info!("take-over: client {} not followed (log found: {found}, in a game: {joined}, RoALT's account: {known})", p.pid);
+            log::info!("take-over: client {} not followed (log found: {found}, in a game: {joined}, Ressen's account: {known})", p.pid);
             left += 1;
             continue;
         };
@@ -3037,7 +3037,7 @@ fn follow_outside(app: &AppHandle, s: &App) {
         instances_changed(app);
     }
     if left > 0 {
-        notice(app, false, tr!("A Roblox client that isn't in a game yet, or plays a Roblox user RoALT doesn't have, isn't shown in Overview."));
+        notice(app, false, tr!("A Roblox client that isn't in a game yet, or plays a Roblox user Ressen doesn't have, isn't shown in Overview."));
     }
 }
 
@@ -3109,7 +3109,7 @@ fn swap_hotkey(app: &AppHandle, old: &str, key: &str, what: &str) -> Result<()> 
             log::warn!("could not re-register the old {what} hotkey; none is bound: {e}");
         }
         log::warn!("could not register the {what} hotkey {key}: {e}");
-        return Err(AppError::Invalid(tr!("Windows wouldn't give RoALT {key}: another app probably uses it. Pick another.", key = key)));
+        return Err(AppError::Invalid(tr!("Windows wouldn't give Ressen {key}: another app probably uses it. Pick another.", key = key)));
     }
     Ok(())
 }
@@ -3177,7 +3177,7 @@ fn diagnostics_sources(s: &App) -> Result<crate::diagnostics::Sources> {
     // Whether the lock is held and, when it isn't, why: what multi-instance reports turn on.
     let multi = s.multi.status(v.multi_instance, v.protect_shared_login);
     let head = format!(
-        "RoALT {} on {} {} (build {})\nMulti-instance: {}, lock held: {}{}\nPerformance: {}\n",
+        "Ressen {} on {} {} (build {})\nMulti-instance: {}, lock held: {}{}\nPerformance: {}\n",
         env!("CARGO_PKG_VERSION"),
         reg("ProductName"),
         reg("DisplayVersion"),
@@ -3204,7 +3204,7 @@ fn diagnostics_sources(s: &App) -> Result<crate::diagnostics::Sources> {
         }
     }
     roblox_logs.truncate(5);
-    Ok(crate::diagnostics::Sources { head, roalt_log: s.data_dir.join("logs").join("roalt.log"), roblox_logs, names })
+    Ok(crate::diagnostics::Sources { head, ressen_log: s.data_dir.join("logs").join("ressen.log"), roblox_logs, names })
 }
 
 #[tauri::command]
@@ -3261,7 +3261,7 @@ pub(crate) fn favourite_accounts(s: &App, f: &Favourite) -> Result<Vec<i64>> {
     }
     Ok(ids)
 }
-const FAVOURITE_AAD: &[u8] = b"roalt.favourite";
+const FAVOURITE_AAD: &[u8] = b"ressen.favourite";
 
 pub(crate) fn favourite_of(s: &App, row: crate::storage::FavouriteRow) -> Result<Favourite> {
     let json = s.vault.decrypt(FAVOURITE_AAD, &row.target)?;
@@ -3642,7 +3642,7 @@ fn check_backup(p: &backup::BackupPayload) -> Result<()> {
         || p.groups.iter().any(|g| bad(&g.name))
         || p.favourites.iter().any(|f| f.name.is_empty() || bad(&f.name) || f.groups.len() > 200 || f.groups.iter().any(|g| bad(g)));
     if wrong {
-        return Err(AppError::Invalid(tr!("This isn't a RoALT backup.")));
+        return Err(AppError::Invalid(tr!("This isn't a Ressen backup.")));
     }
     for a in &p.accounts {
         if let Some(args) = &a.launch_args {
@@ -3820,7 +3820,7 @@ pub async fn performance_export(s: State<'_, App>, path: String, preview_fps: Op
 /// through `settings_set`).
 #[tauri::command]
 pub async fn performance_read(s: State<'_, App>, path: String) -> Result<crate::performance::Profile> {
-    let refused = || AppError::Invalid(tr!("This isn't a RoALT performance profile."));
+    let refused = || AppError::Invalid(tr!("This isn't a Ressen performance profile."));
     if std::fs::metadata(&path)?.len() > crate::performance::MAX_BYTES as u64 {
         return Err(refused());
     }
@@ -3999,7 +3999,7 @@ fn is_colour(c: &str) -> bool {
 fn checked_look(mut l: crate::model::Look) -> Result<crate::model::Look> {
     let id_ok = |k: &str| (1..=24).contains(&k.len()) && k.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
     if l.colors.len() > LOOK_MAX || !l.colors.iter().all(|(k, c)| id_ok(k) && is_colour(c)) {
-        return Err(AppError::Invalid(tr!("That theme has a colour RoALT can't use.")));
+        return Err(AppError::Invalid(tr!("That theme has a colour Ressen can't use.")));
     }
     for c in l.colors.values_mut() {
         c.make_ascii_lowercase();
@@ -4174,7 +4174,7 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
     let protect = patch.protect_shared_login.filter(|&p| p != v.protect_shared_login);
     if let Some(p) = protect { v.protect_shared_login = p }
     let had = v.panic_hotkey.clone();
-    // Not a key one of RoALT's other things has (`hotkeys`): each key does one thing.
+    // Not a key one of Ressen's other things has (`hotkeys`): each key does one thing.
     if let Some(k) = patch.panic_hotkey.as_deref()
         && parse_hotkey(k.trim()).is_ok_and(|p| crate::hotkeys::id_of(&p).is_some())
     {
@@ -4305,7 +4305,7 @@ pub fn network_status(s: State<'_, App>) -> NetworkStatus {
 mod tests {
     #[test]
     fn tail_keeps_the_last_lines() {
-        let path = std::env::temp_dir().join(format!("roalt-tail-{}.log", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("ressen-tail-{}.log", uuid::Uuid::new_v4()));
         assert!(crate::commands::tail(&path, 5).unwrap().is_empty());
         std::fs::write(&path, "a\nb\nc\nd\n").unwrap();
         assert_eq!(crate::commands::tail(&path, 2).unwrap(), ["c", "d"]);

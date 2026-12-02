@@ -352,7 +352,7 @@ async fn share_place(api: &Client, t: &ShareTarget) -> Result<i64> {
 static START_INSTEAD: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<i64, Option<i64>>>> =
     std::sync::LazyLock::new(Default::default);
 
-/// A game or server join into a place Roblox won't let anyone straight into (RoALT learns
+/// A game or server join into a place Roblox won't let anyone straight into (Ressen learns
 /// sub-places from the client's log after the game teleports there) goes to the game's start
 /// place instead, which sends the player on. Any failed lookup launches as asked.
 pub(crate) async fn through_start_place(

@@ -135,7 +135,7 @@ export function CaptionGlyph({ name }: { name: "minimize" | "maximize" | "restor
   );
 }
 
-/** The RoALT mark: an accent square under the tilted tile (src-tauri/icons/app-icon.svg); with
+/** The Ressen mark: an accent square under the tilted tile (src-tauri/icons/app-icon.svg); with
  * `snowflake`, the seasonal mark's icy flake in place of the square. */
 export function Logo({ size = 18, snowflake = false }: { size?: number; snowflake?: boolean }) {
   const id = useId();

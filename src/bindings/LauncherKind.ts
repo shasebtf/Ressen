@@ -3,4 +3,4 @@
 /**
  * What a default Roblox launcher is (`launcher::links`).
  */
-export type LauncherKind = "roblox" | "bootstrapper" | "roalt";
+export type LauncherKind = "roblox" | "bootstrapper" | "ressen";

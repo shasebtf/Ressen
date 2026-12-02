@@ -67,7 +67,7 @@ launchDelayMs: number,
  */
 autoRejoin: boolean, 
 /**
- * Relaunch a client that ended without RoALT closing it or stopped responding (a window
+ * Relaunch a client that ended without Ressen closing it or stopped responding (a window
  * closed by hand looks the same, so it is opt-in), within the breaker.
  */
 autoRestartOnCrash: boolean, 
@@ -76,7 +76,7 @@ autoRestartOnCrash: boolean,
  */
 breakerMax: number, 
 /**
- * ... within this many minutes (1..=240); then RoALT gives up on it.
+ * ... within this many minutes (1..=240); then Ressen gives up on it.
  */
 breakerWindowMin: number, 
 /**
@@ -113,7 +113,7 @@ muteOnLaunch: boolean,
 windowLayout: WindowLayout, 
 /**
  * The window layout's monitor, by its Windows device name (`\\.\DISPLAY2`); "", or one not
- * plugged in: the one RoALT's window is on.
+ * plugged in: the one Ressen's window is on.
  */
 layoutMonitor: string, 
 /**
@@ -158,17 +158,17 @@ discord: DiscordEvents,
  */
 autoUpdate: boolean, 
 /**
- * While RoALT opens Roblox's links: the website's Play button fills in Play, where the
+ * While Ressen opens Roblox's links: the website's Play button fills in Play, where the
  * account is picked, instead of starting the client as the browser's account.
  */
 askBrowserLinks: boolean, 
 /**
- * Ask GitHub for a newer RoALT at start and every 6 hours (`self_update`); it is offered,
+ * Ask GitHub for a newer Ressen at start and every 6 hours (`self_update`); it is offered,
  * never installed without a click.
  */
 selfUpdate: boolean, 
 /**
- * Discord rich presence through the Discord app on this PC (`rpc`): "Playing RoALT" with
+ * Discord rich presence through the Discord app on this PC (`rpc`): "Playing Ressen" with
  * the game and how many alts run.
  */
 discordPresence: boolean, 
@@ -178,8 +178,8 @@ discordPresence: boolean,
  */
 discordRpc: DiscordRpc, 
 /**
- * Ping RoALT's online counter every few minutes (it says how often) with a random id made once per launch, and
- * show how many people use RoALT beside the Discord button (`online`). Off: nothing is sent.
+ * Ping Ressen's online counter every few minutes (it says how often) with a random id made once per launch, and
+ * show how many people use Ressen beside the Discord button (`online`). Off: nothing is sent.
  */
 onlineCount: boolean, 
 /**
@@ -193,12 +193,12 @@ restartEveryH: number,
  */
 closeAfterH: number, 
 /**
- * Home's News tab: RoALT's releases on GitHub, the Roblox DevForum and Roblox's newsroom, every
+ * Home's News tab: Ressen's releases on GitHub, the Roblox DevForum and Roblox's newsroom, every
  * 30 minutes while shown (`news`). Off: none of them is asked.
  */
 news: boolean, 
 /**
- * Show the sponsor's card in Home's News (`extras`, read from roalt.dev). Off: roalt.dev isn't
+ * Show the sponsor's card in Home's News (`extras`, read from ressen.dev). Off: ressen.dev isn't
  * asked for it (Settings › About still reads the supporters' names).
  */
 showSponsor: boolean, 
@@ -224,7 +224,7 @@ minimizeOnLaunch: boolean,
  */
 panicHotkey: string, 
 /**
- * System-wide keys (`hotkeys`), "" for none: show RoALT or hide it to the tray; tile the
+ * System-wide keys (`hotkeys`), "" for none: show Ressen or hide it to the tray; tile the
  * clients' windows; minimize them all.
  */
 toggleHotkey: string, tileHotkey: string, minimizeHotkey: string, 
@@ -291,6 +291,6 @@ modsAck: boolean,
  */
 onboarded: boolean, 
 /**
- * Opt-in E2EE Remote Dashboard (`https://remote.roalt.dev/`). Off by default.
+ * Opt-in E2EE Remote Dashboard (`https://remote.ressen.dev/`). Off by default.
  */
 remote: RemoteSettings, };

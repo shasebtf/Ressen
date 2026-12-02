@@ -5,7 +5,7 @@
  */
 export type Online = { 
 /**
- * RoALTs running now.
+ * Ressens running now.
  */
 online: number, 
 /**

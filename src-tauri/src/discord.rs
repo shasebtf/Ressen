@@ -24,7 +24,7 @@ use crate::instances::{Transition, hung, unexpected};
 use crate::model::{AccountSummary, BulkProgress, BulkStage, CrashKind, DiscordEvents, DiscordStatus, InstanceState, PingLevel};
 use crate::vault::Secret;
 
-const DISCORD_AAD: &[u8] = b"roalt.discord.webhook";
+const DISCORD_AAD: &[u8] = b"ressen.discord.webhook";
 /// The settings-table row holding the encrypted webhook (hex).
 const KEY: &str = "discord_webhook";
 /// At most one message this often.
@@ -107,7 +107,7 @@ fn masked(id: &str) -> String {
 /// Something worth telling the user about.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
-    /// `game`: the game's name when RoALT has it (escaped); else the place is named by its id.
+    /// `game`: the game's name when Ressen has it (escaped); else the place is named by its id.
     Crash { name: String, place_id: Option<i64>, game: Option<String> },
     Hang { name: String },
     /// `reason`: why, in words (`reason_words`).
@@ -118,7 +118,7 @@ pub enum Event {
     SignIn { name: String, note: String },
     /// A client is held to the memory throttle's CPU cap.
     Throttled { name: String },
-    /// A newer RoALT is out.
+    /// A newer Ressen is out.
     Update { version: String },
     /// The PC's memory stayed nearly full with `clients` running.
     PcMemory { pct: u32, clients: usize },
@@ -185,7 +185,7 @@ impl Event {
             Self::Launch { name, .. } => format!("🎮 {}", tr!("**{name}**: in game.", name = name)),
             Self::SignIn { name, note } => format!("🔐 **{name}**: {note}."),
             Self::Throttled { name } => format!("🐢 {}", tr!("**{name}**: slowed down, it uses too much memory.", name = name)),
-            Self::Update { version } => format!("⬆️ {}", tr!("RoALT {version} is out.", version = version)),
+            Self::Update { version } => format!("⬆️ {}", tr!("Ressen {version} is out.", version = version)),
             Self::PcMemory { pct, clients } => format!("🧠 {}", tr!("This PC's memory is {pct}% full (clients running: {n}).", pct = pct, n = clients)),
             Self::PcGpu { pct, clients } => format!("🖥️ {}", tr!("The clients keep the GPU at {pct}% (clients running: {n}).", pct = pct, n = clients)),
             Self::Restart { name, cause: CrashKind::Disconnect } => format!("🔁 {}", tr!("**{name}**: rejoined.", name = name)),
@@ -203,8 +203,8 @@ impl Event {
                 "⛔ {}",
                 trn!(
                     *count,
-                    "**{name}**: RoALT gave up after {n} relaunch in {minutes} min.",
-                    "**{name}**: RoALT gave up after {n} relaunches in {minutes} min.",
+                    "**{name}**: Ressen gave up after {n} relaunch in {minutes} min.",
+                    "**{name}**: Ressen gave up after {n} relaunches in {minutes} min.",
                     name = name,
                     minutes = window_min
                 )
@@ -317,9 +317,9 @@ pub fn message(events: &[Event], ping: &str, ping_level: PingLevel) -> Value {
         _ => 0xB4_F0_00,
     };
     let mut body = json!({
-        "username": "RoALT",
+        "username": "Ressen",
         "allowed_mentions": { "parse": [] },
-        "embeds": [{ "title": "RoALT", "description": lines.join("\n"), "color": color }],
+        "embeds": [{ "title": "Ressen", "description": lines.join("\n"), "color": color }],
     });
     let min_sev = match ping_level {
         PingLevel::Urgent => 2,
@@ -517,9 +517,9 @@ pub fn set(s: &App, url: Option<&str>) -> Result<DiscordStatus> {
 pub async fn test(s: &App) -> Result<()> {
     let hook = webhook(s)?.ok_or_else(|| AppError::Invalid(tr!("Set a webhook first.")))?;
     let mut body = json!({
-        "username": "RoALT",
+        "username": "Ressen",
         "allowed_mentions": { "parse": [] },
-        "embeds": [{ "title": "RoALT", "description": format!("✅ {}", tr!("Test message: RoALT's alerts reach this channel.")), "color": 0xB4_F0_00 }],
+        "embeds": [{ "title": "Ressen", "description": format!("✅ {}", tr!("Test message: Ressen's alerts reach this channel.")), "color": 0xB4_F0_00 }],
     });
     // The test pings too, so it shows the mention works.
     add_ping(&mut body, &ping_settings(s).0);
@@ -938,7 +938,7 @@ mod tests {
         assert_eq!(t(inst(InGame, Some(HUNG)), inst(InGame, Some(HUNG))), None, "still hung");
         assert_eq!(t(inst(InGame, None), inst(Exited, Some(UNEXPECTED))), Some(CrashKind::Crash));
         assert_eq!(t(inst(Starting, None), inst(Exited, Some(UNEXPECTED))), Some(CrashKind::Crash));
-        // Ended after a disconnect (already told), closed by the user or RoALT, replaced.
+        // Ended after a disconnect (already told), closed by the user or Ressen, replaced.
         assert_eq!(t(inst(Disconnected, None), inst(Exited, Some(UNEXPECTED))), None);
         assert_eq!(t(inst(InGame, None), inst(Exited, Some("Closed"))), None);
         assert_eq!(t(inst(InGame, Some(HUNG)), inst(Exited, Some("Closed"))), None);
@@ -964,7 +964,7 @@ mod tests {
     fn builds_one_embed_per_message() {
         let crash = Event::Crash { name: "Nova (@nova\\_builds)".into(), place_id: Some(1818), game: None };
         let one = message(std::slice::from_ref(&crash), "", PingLevel::Urgent);
-        assert_eq!(one["username"], "RoALT");
+        assert_eq!(one["username"], "Ressen");
         assert_eq!(one["allowed_mentions"]["parse"], json!([]));
         let embeds = one["embeds"].as_array().unwrap();
         assert_eq!(embeds.len(), 1);
@@ -1014,7 +1014,7 @@ mod tests {
         assert_eq!(sign_in.line(), "🔐 **A**: Roblox wants a human check.");
         assert_eq!(sign_in.severity(), 1, "a sign-in problem pings");
         assert_eq!(Event::Throttled { name: "A".into() }.line(), "🐢 **A**: slowed down, it uses too much memory.");
-        assert_eq!(Event::Update { version: "1.2.0".into() }.line(), "⬆️ RoALT 1.2.0 is out.");
+        assert_eq!(Event::Update { version: "1.2.0".into() }.line(), "⬆️ Ressen 1.2.0 is out.");
 
         // On by default: sign-in trouble and updates. The throttle is news most don't want.
         let v = DiscordEvents::default();
@@ -1064,7 +1064,7 @@ mod tests {
         assert_eq!(message(&news, "<@123>", PingLevel::Warnings).get("content"), None);
         assert_eq!(
             message(&crash, "", PingLevel::Urgent),
-            json!({ "username": "RoALT", "allowed_mentions": { "parse": [] }, "embeds": message(&crash, "<@1>", PingLevel::Urgent)["embeds"] })
+            json!({ "username": "Ressen", "allowed_mentions": { "parse": [] }, "embeds": message(&crash, "<@1>", PingLevel::Urgent)["embeds"] })
         );
         // A disconnect (severity 1) doesn't ping on Urgent (default), but does on Warnings.
         let mixed = [news[0].clone(), Event::Disconnect { name: "B".into(), reason: None }];

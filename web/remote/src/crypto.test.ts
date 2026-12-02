@@ -120,7 +120,7 @@ describe("web/remote E2EE crypto", () => {
           await crypto.subtle.sign(
             { name: "ECDSA", hash: "SHA-256" },
             pc.keyPair.privateKey,
-            new Uint8Array([...enc.encode("roalt-remote-v2-pc"), ...transcript, ...uuidToBytes(pcId), ...pc.publicKeyRaw, ...uuidToBytes(deviceId)]),
+            new Uint8Array([...enc.encode("ressen-remote-v2-pc"), ...transcript, ...uuidToBytes(pcId), ...pc.publicKeyRaw, ...uuidToBytes(deviceId)]),
           ),
         ),
       );
@@ -162,7 +162,7 @@ describe("web/remote E2EE crypto", () => {
           await crypto.subtle.sign(
             { name: "ECDSA", hash: "SHA-256" },
             pc.keyPair.privateKey,
-            new Uint8Array([...enc.encode("roalt-remote-v2-pc"), ...th, ...uuidToBytes(pcId), ...pc.publicKeyRaw, ...uuidToBytes(deviceId)]),
+            new Uint8Array([...enc.encode("ressen-remote-v2-pc"), ...th, ...uuidToBytes(pcId), ...pc.publicKeyRaw, ...uuidToBytes(deviceId)]),
           ),
         ),
       );
@@ -245,12 +245,12 @@ describe("web/remote E2EE crypto", () => {
     expect(await verifyPcBinding(pcStaticPub, qrTh, pcId, devId, rustPcBindSig)).toBe(false);
     expect(dec.decode(await openPairBlob(pairKey, DIR_VIEWER_TO_PC, pairId, webManualBlob))).toBe("web-ok");
     const deviceKey = await crypto.subtle.importKey("raw", webDevicePub, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-    const deviceBinding = (th: Uint8Array) => new Uint8Array([...enc.encode("roalt-remote-v2-device"), ...th, ...uuidToBytes(devId), ...webDevicePub]);
+    const deviceBinding = (th: Uint8Array) => new Uint8Array([...enc.encode("ressen-remote-v2-device"), ...th, ...uuidToBytes(devId), ...webDevicePub]);
     expect(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, deviceKey, webDeviceSig, deviceBinding(manualTh))).toBe(true);
     expect(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, deviceKey, webDeviceSig, deviceBinding(qrTh))).toBe(false);
     const signer = await generateIdentityKeyPair();
     const signed = await signDeviceBinding(signer.keyPair.privateKey, manualTh, devId, signer.publicKeyRaw);
-    const signerBinding = new Uint8Array([...enc.encode("roalt-remote-v2-device"), ...manualTh, ...uuidToBytes(devId), ...signer.publicKeyRaw]);
+    const signerBinding = new Uint8Array([...enc.encode("ressen-remote-v2-device"), ...manualTh, ...uuidToBytes(devId), ...signer.publicKeyRaw]);
     expect(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, signer.keyPair.publicKey, new Uint8Array(signed), signerBinding)).toBe(true);
 
     // 4. Decrypt Rust's QR pairing blob.

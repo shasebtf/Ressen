@@ -1,8 +1,8 @@
 [package]
-name = "roalt"
+name = "ressen"
 version = "1.5.1+f"
 description = "Local-only Roblox account manager"
-authors = ["inspectsoftware"]
+authors = ["shasebtf"]
 license = "MIT"
 edition = "2024"
 rust-version = "1.95"
@@ -11,7 +11,7 @@ rust-version = "1.95"
 tauri-build = { version = "2.7", features = [] }
 
 [dependencies]
-# unstable: child webviews (`Window::add_child`), for Roblox inside the RoALT window (`browse`).
+# unstable: child webviews (`Window::add_child`), for Roblox inside the Ressen window (`browse`).
 tauri = { version = "2.12", features = ["tray-icon", "unstable"] }
 tauri-plugin-single-instance = "2"
 tauri-plugin-opener = "2"
@@ -36,7 +36,7 @@ uuid = { version = "1", features = ["v4", "serde"] }
 url = "2"
 regex = "1"
 ts-rs = "12"
-# Mod packs (`mods::pack`): deflate only, read and written. 2.3+ fixed a symlink traversal in `extract`, which RoALT never calls.
+# Mod packs (`mods::pack`): deflate only, read and written. 2.3+ fixed a symlink traversal in `extract`, which Ressen never calls.
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 # Remote Dashboard (`remote`): E2EE WebSocket client (P-256 ECDH/ECDSA + HKDF-SHA256 + AES-256-GCM) and fast JPEG thumbnails.
 tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }

@@ -25,7 +25,7 @@ const ROWS: readonly (readonly (readonly [number, number])[])[] = [
 const COLS = 6;
 
 /** Picks an amount and opens that gamepass in the browser, where whoever is signed in there buys
- * it. RoALT doesn't buy anything and uses no account of its own for this. */
+ * it. Ressen doesn't buy anything and uses no account of its own for this. */
 export function DonateDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const opened = useOpenCount(open);
   const textId = useId();

@@ -22,7 +22,7 @@ export const AREAS: readonly AreaDef[] = [
       { label: "performance.bench.title", ids: ["bench"], panel: "bench" },
       { label: "performance.fineTune", ids: ["fpsCap", "lowGraphics", "lighterRendering", "customFlags", "minimize", "tinyOnLaunch", "mute"] },
       { label: "performance.section.cpuMemory", ids: ["adaptive", "fairCap", "spread", "trim", "memThrottle", "memRestart"] },
-      { label: "performance.section.roalt", ids: ["previewFps"] },
+      { label: "performance.section.ressen", ids: ["previewFps"] },
       { label: "performance.section.network", ids: ["bandwidth"] },
       { label: "performance.shareTitle", ids: ["share"], panel: "share" },
     ],

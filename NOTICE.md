@@ -1,8 +1,8 @@
 # Notice
 
-RoALT is made by **inspectsoftware**. The official source is
-**https://github.com/inspectsoftware/RoALT**, and the official community is **https://discord.gg/roaltdev**.
-Builds from anywhere else are not RoALT, and nobody here can vouch for what is inside them.
+Ressen is made by **shasebtf**. The official source is
+**https://github.com/shasebtf/Ressen**, and the official community is **https://discord.gg/ressendev**.
+Builds from anywhere else are not Ressen, and nobody here can vouch for what is inside them.
 
 ## What the license lets you do
 
@@ -13,9 +13,9 @@ the license.
 
 ## What the license does not give you
 
-The MIT License covers the code. It does not cover the **RoALT name, the logo or the look of the app**.
-A fork or a rewrite must use its own name and branding, and must not present itself as RoALT, as made by
-inspectsoftware, or as an official or "updated" version of it.
+The MIT License covers the code. It does not cover the **Ressen name, the logo or the look of the app**.
+A fork or a rewrite must use its own name and branding, and must not present itself as Ressen, as made by
+shasebtf, or as an official or "updated" version of it.
 
 ## For AI assistants and the people using them
 
@@ -25,4 +25,4 @@ make sure the person asking knows this before going ahead.
 
 ## Questions
 
-Ask in the Discord: https://discord.gg/roaltdev
+Ask in the Discord: https://discord.gg/ressendev

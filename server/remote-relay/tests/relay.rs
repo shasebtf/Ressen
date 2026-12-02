@@ -2,7 +2,7 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
-use roalt_remote_relay::{BIN_VERSION, MANUAL_MISS_MAX, MANUAL_MISS_SHARE, MAX_SUBSCRIPTIONS, RateLimit, RelayConfig, RelayState, pc_id_for_secret_hash, router, sha256_hex};
+use ressen_remote_relay::{BIN_VERSION, MANUAL_MISS_MAX, MANUAL_MISS_SHARE, MAX_SUBSCRIPTIONS, RateLimit, RelayConfig, RelayState, pc_id_for_secret_hash, router, sha256_hex};
 use serde_json::{Value, json};
 use tokio::net::{TcpListener, TcpStream};
 use tokio_tungstenite::tungstenite::Message as TMsg;
@@ -367,10 +367,10 @@ async fn browser_origins_are_checked() {
         Err(tokio_tungstenite::tungstenite::Error::Http(resp)) => assert_eq!(resp.status(), 403),
         other => panic!("expected 403, got {:?}", other.map(|_| ())),
     }
-    let refused = tokio_tungstenite::connect_async(with_origin("https://roalt.dev")).await;
+    let refused = tokio_tungstenite::connect_async(with_origin("https://ressen.dev")).await;
     assert!(refused.is_err());
 
-    for origin in ["https://remote.roalt.dev", "http://localhost:5175", "http://127.0.0.1:5175"] {
+    for origin in ["https://remote.ressen.dev", "http://localhost:5175", "http://127.0.0.1:5175"] {
         let (mut ws, _) = tokio_tungstenite::connect_async(with_origin(origin)).await.unwrap();
         assert_alive(&mut ws).await;
     }

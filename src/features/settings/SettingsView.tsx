@@ -67,14 +67,14 @@ const VIEW_ICON = Object.fromEntries((Object.keys(SECTION_VIEW) as Section[]).ma
 type Find = { q: string; found: HitGroup[] | null };
 const NO_FIND: Find = { q: "", found: null };
 
-/** How the page is grouped: by RoALT's own areas, or by what a person wants to do. */
+/** How the page is grouped: by Ressen's own areas, or by what a person wants to do. */
 type By = "areas" | "goals";
 
 // A block is a titled stretch of the page that the list at the side can go to: an area's group
 // ("launching/1"; group 0 is the area's own title) or a goal ("goal/online").
 const FIRST: Record<By, string> = { areas: `${AREAS[0].id}/0`, goals: `goal/${GOALS[0].id}` };
 
-/** RoALT's own keys: a table, not rows. */
+/** Ressen's own keys: a table, not rows. */
 function KeysPanel({ block }: { block?: string }) {
   return (
     <SettingSection sub label="settings.group.ownKeys" block={block}>
@@ -105,7 +105,7 @@ let lastBlock: string | null = null;
 export function SettingsView({ area }: { area?: SettingsArea | null }) {
   const ctx = useCtx();
   const main = useRef<HTMLElement>(null);
-  const [by, setBy] = useStored<By>("roalt.settingsBy", (s) => (s === "goals" ? "goals" : "areas"), (v) => v);
+  const [by, setBy] = useStored<By>("ressen.settingsBy", (s) => (s === "goals" ? "goals" : "areas"), (v) => v);
   const [find, setFind] = useState(NO_FIND);
   const q = find.q;
   // The field answers each key at once; the results follow when React has time. Ending a search

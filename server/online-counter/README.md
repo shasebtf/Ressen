@@ -1,14 +1,14 @@
-# RoALT online counter
+# Ressen online counter
 
-The Cloudflare Worker behind the "N using RoALT now" count beside the Discord button.
+The Cloudflare Worker behind the "N using Ressen now" count beside the Discord button.
 
-Each running RoALT with **Settings > About > Show how many people use RoALT** on sends
+Each running Ressen with **Settings > About > Show how many people use Ressen** on sends
 `POST /ping` with `{"id":"<random UUID made once per launch>","playing":<running Roblox clients>}`.
 The Worker answers `{"online": N, "playing": M, "every": S}`: how many different ids pinged in the
-last 12 minutes, their clients added up (each id counts for at most 100), and how many seconds RoALT
-waits before the next ping (`EVERY_S` in `worker.js`, 300 now; RoALT keeps it within 1 to 60
-minutes). RoALT 1.1.0 and older ignore `every` and ping every 2 minutes. Nothing else is sent, and
-the Worker keeps the ids in memory only. With the setting off, RoALT sends nothing.
+last 12 minutes, their clients added up (each id counts for at most 100), and how many seconds Ressen
+waits before the next ping (`EVERY_S` in `worker.js`, 300 now; Ressen keeps it within 1 to 60
+minutes). Ressen 1.1.0 and older ignore `every` and ping every 2 minutes. Nothing else is sent, and
+the Worker keeps the ids in memory only. With the setting off, Ressen sends nothing.
 
 To cut requests further, raise `EVERY_S` and deploy; `TTL_MS` follows it. When `Counter`'s code
 changes, bump the name in `idFromName` too (a running instance keeps its old code). Workers Logs are
@@ -22,7 +22,7 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-`deploy` prints the Worker's `https://roalt-online.<account>.workers.dev` address. Put it in
+`deploy` prints the Worker's `https://ressen-online.<account>.workers.dev` address. Put it in
 `ONLINE_URL` in `src-tauri/src/online.rs`.
 
 ## Try it locally

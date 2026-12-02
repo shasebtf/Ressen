@@ -1,5 +1,5 @@
 //! Mods: packs of content files (textures, sounds, fonts, meshes) that change how Roblox looks and
-//! sounds. Roblox's own folder is never changed: `runtime` builds RoALT's own copy of the version
+//! sounds. Roblox's own folder is never changed: `runtime` builds Ressen's own copy of the version
 //! folder (hard links, the mods' files laid over) and a launch starts the client from there.
 //! `pack` says what a mod may hold and reads and writes its zip; `library` keeps the imported ones.
 
@@ -9,10 +9,10 @@ pub mod runtime;
 
 use std::path::{Path, PathBuf};
 
-/// `%LOCALAPPDATA%\RoALT\mods` (the data folder in a test run), whatever folder the data moved
+/// `%LOCALAPPDATA%\Ressen\mods` (the data folder in a test run), whatever folder the data moved
 /// to: on Roblox's drive, so the copy can be hard links.
 pub fn root() -> PathBuf {
-    std::env::var_os("ROALT_DATA_DIR").map(PathBuf::from).unwrap_or_else(crate::default_dir).join("mods")
+    std::env::var_os("RESSEN_DATA_DIR").map(PathBuf::from).unwrap_or_else(crate::default_dir).join("mods")
 }
 
 /// `root()`, made (for this Windows user only) when missing.
@@ -25,7 +25,7 @@ fn ensure_root() -> std::io::Result<PathBuf> {
     Ok(root)
 }
 
-/// A path inside `root()`: RoALT's own copy, never a Roblox install to build from.
+/// A path inside `root()`: Ressen's own copy, never a Roblox install to build from.
 pub fn is_ours(path: &Path) -> bool {
     inside(path, &root())
 }
@@ -42,9 +42,9 @@ mod tests {
     #[test]
     fn inside() {
         use std::path::Path;
-        let d = Path::new(r"C:\Users\a\AppData\Local\RoALT\mods");
-        assert!(super::inside(Path::new(r"c:\users\A\appdata\local\roalt\MODS\runtime\x\RobloxPlayerBeta.exe"), d));
-        assert!(!super::inside(Path::new(r"C:\Users\a\AppData\Local\RoALT\mods-old\x.exe"), d));
+        let d = Path::new(r"C:\Users\a\AppData\Local\Ressen\mods");
+        assert!(super::inside(Path::new(r"c:\users\A\appdata\local\ressen\MODS\runtime\x\RobloxPlayerBeta.exe"), d));
+        assert!(!super::inside(Path::new(r"C:\Users\a\AppData\Local\Ressen\mods-old\x.exe"), d));
         assert!(!super::inside(Path::new(r"C:\Users\a\AppData\Local\Roblox\Versions\v\RobloxPlayerBeta.exe"), d));
     }
 }

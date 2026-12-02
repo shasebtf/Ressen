@@ -74,7 +74,7 @@
   .app-menu-btn[aria-expanded="true"] .app-menu-chevron {
     rotate: 180deg;
   }
-  /* How many use RoALT now and their accounts playing (AppMenu): plain text beside the logo. */
+  /* How many use Ressen now and their accounts playing (AppMenu): plain text beside the logo. */
   .online-count {
     display: inline-flex;
     align-items: center;
@@ -144,7 +144,7 @@
     color: #ffffff;
   }
 
-  /* The window's edge (WindowEdge in ui/TitleBar): decorations are off, so RoALT draws its own. */
+  /* The window's edge (WindowEdge in ui/TitleBar): decorations are off, so Ressen draws its own. */
   .window-edge {
     position: fixed;
     inset: 0;

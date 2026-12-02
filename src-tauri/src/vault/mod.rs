@@ -49,7 +49,7 @@ impl fmt::Debug for Secret {
 
 /// AAD for a stored cookie, so a blob cannot be moved to another account's row.
 pub fn cookie_aad(user_id: i64) -> Vec<u8> {
-    format!("roalt.cookie:{user_id}").into_bytes()
+    format!("ressen.cookie:{user_id}").into_bytes()
 }
 
 /// Argon2id parameters stored next to a master-password vault.
@@ -91,9 +91,9 @@ pub struct Vault {
 pub const MIN_MASTER_PASSWORD: usize = 8;
 
 /// AAD for the sealed data key in master mode.
-const KEY_AAD: &[u8] = b"roalt.vault.key";
+const KEY_AAD: &[u8] = b"ressen.vault.key";
 /// AAD for the sealed data key in a recovery record.
-const RECOVERY_AAD: &[u8] = b"roalt.vault.recovery";
+const RECOVERY_AAD: &[u8] = b"ressen.vault.recovery";
 
 type Key = Zeroizing<[u8; 32]>;
 
@@ -324,7 +324,7 @@ fn to_key(bytes: &[u8]) -> Result<Key> {
 mod tests {
     use super::*;
 
-    const AAD: &[u8] = b"roalt.cookie:1";
+    const AAD: &[u8] = b"ressen.cookie:1";
 
     #[test]
     fn create_encrypt_decrypt_and_reopen() {
@@ -332,7 +332,7 @@ mod tests {
         assert_eq!((v.mode(), v.is_locked(), rec.kdf.is_none()), (VaultMode::Dpapi, false, true));
         let blob = v.encrypt(AAD, b"cookie").unwrap();
         assert_eq!(v.decrypt(AAD, &blob).unwrap().as_slice(), b"cookie");
-        assert!(matches!(v.decrypt(b"roalt.cookie:2", &blob), Err(AppError::Crypto)));
+        assert!(matches!(v.decrypt(b"ressen.cookie:2", &blob), Err(AppError::Crypto)));
         v.lock();
         let reopened = Vault::open(&rec).unwrap();
         assert_eq!(reopened.decrypt_secret(AAD, &blob).unwrap().expose(), "cookie");

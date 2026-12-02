@@ -10,7 +10,7 @@ import { toast, toastError } from "../../ui/Toast";
 import { fmtList, fmtNum, isRtl, t } from "../../i18n";
 import { accountName } from "../accounts/shared";
 import { isRunning } from "../launch/Running";
-import { copyRoaltLink } from "../launch/target";
+import { copyRessenLink } from "../launch/target";
 import { NONE } from "../monitor/format";
 
 export type Pick = { kind: "public"; id: string } | { kind: "private"; id: number } | null;
@@ -84,7 +84,7 @@ function useMine() {
  * for the asking account, so row 1 is fastest. A server one of the user's clients is in says so. */
 export function PublicTable({ servers, placeId, pick, fastest, radio, onPick }: {
   servers: GameServer[] | null;
-  /** The game the servers are of: their RoALT links need it. */
+  /** The game the servers are of: their Ressen links need it. */
   placeId: number | null;
   pick: string | null;
   fastest: boolean;
@@ -141,7 +141,7 @@ export function PublicTable({ servers, placeId, pick, fastest, radio, onPick }: 
                       label={t("share.copyLinkFor", { id })}
                       onClick={(e) => {
                         e.stopPropagation();
-                        copyRoaltLink({ kind: "server", placeId, jobId: s.id });
+                        copyRessenLink({ kind: "server", placeId, jobId: s.id });
                       }}
                     />
                   )}

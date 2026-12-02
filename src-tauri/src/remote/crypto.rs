@@ -1,4 +1,4 @@
-//! End-to-end cryptography for RoALT Remote Dashboard (`remote`).
+//! End-to-end cryptography for Ressen Remote Dashboard (`remote`).
 //!
 //! Uses NIST P-256 (ECDH + ECDSA SHA-256), HKDF-SHA256, and AES-256-GCM so every operation
 //! matches browser native `SubtleCrypto` byte-for-byte with non-extractable keys in IndexedDB.
@@ -34,17 +34,17 @@ pub const FRAME_DATA: u8 = 0x02;
 pub const DIR_PC_TO_VIEWER: u8 = 0x01;
 pub const DIR_VIEWER_TO_PC: u8 = 0x02;
 
-const HANDSHAKE_DOMAIN: &[u8] = b"roalt-remote-v1-hs";
-const SESSION_INFO: &[u8] = b"roalt-remote-v1-session";
-const QR_PAIR_INFO: &[u8] = b"roalt-remote-v2-pair-qr";
-const MANUAL_PAIR_INFO: &[u8] = b"roalt-remote-v2-manual";
-const MANUAL_SAS_INFO: &[u8] = b"roalt-remote-v2-sas";
-const PAIR_TRANSCRIPT_DOMAIN: &[u8] = b"roalt-remote-v2-pair";
-const PAIR_COMMIT_DOMAIN: &[u8] = b"roalt-remote-v2-commit";
-const PAIR_BLOB_DOMAIN: &[u8] = b"roalt-remote-v2-blob";
-const DEVICE_BIND_DOMAIN: &[u8] = b"roalt-remote-v2-device";
-const PC_BIND_DOMAIN: &[u8] = b"roalt-remote-v2-pc";
-const RELAY_SECRET_SALT: &[u8] = b"roalt-remote-v2-relay-secret";
+const HANDSHAKE_DOMAIN: &[u8] = b"ressen-remote-v1-hs";
+const SESSION_INFO: &[u8] = b"ressen-remote-v1-session";
+const QR_PAIR_INFO: &[u8] = b"ressen-remote-v2-pair-qr";
+const MANUAL_PAIR_INFO: &[u8] = b"ressen-remote-v2-manual";
+const MANUAL_SAS_INFO: &[u8] = b"ressen-remote-v2-sas";
+const PAIR_TRANSCRIPT_DOMAIN: &[u8] = b"ressen-remote-v2-pair";
+const PAIR_COMMIT_DOMAIN: &[u8] = b"ressen-remote-v2-commit";
+const PAIR_BLOB_DOMAIN: &[u8] = b"ressen-remote-v2-blob";
+const DEVICE_BIND_DOMAIN: &[u8] = b"ressen-remote-v2-device";
+const PC_BIND_DOMAIN: &[u8] = b"ressen-remote-v2-pc";
+const RELAY_SECRET_SALT: &[u8] = b"ressen-remote-v2-relay-secret";
 
 pub const PAIR_MODE_QR: u8 = 0x01;
 pub const PAIR_MODE_MANUAL: u8 = 0x02;
@@ -330,7 +330,7 @@ pub fn derive_qr_pair_key(pair_secret: &[u8], pair_id: &str) -> Result<Zeroizing
     Ok(key)
 }
 
-/// Pairing transcript hash: `SHA-256("roalt-remote-v2-pair" || mode || len(pair_id): u8 || pair_id
+/// Pairing transcript hash: `SHA-256("ressen-remote-v2-pair" || mode || len(pair_id): u8 || pair_id
 /// || pc_ephem || browser_ephem || nonce(32))`. QR pairing has no ephemerals (both empty).
 pub fn pair_transcript(mode: u8, pair_id: &str, pc_ephem: &[u8], br_ephem: &[u8], nonce: &[u8; 32]) -> [u8; 32] {
     let mut h = Sha256::new();
@@ -344,7 +344,7 @@ pub fn pair_transcript(mode: u8, pair_id: &str, pc_ephem: &[u8], br_ephem: &[u8]
 }
 
 /// The browser's manual-pairing commitment, sent before it sees the PC's ephemeral key:
-/// `SHA-256("roalt-remote-v2-commit" || browser_ephem(65) || nonce(32))`.
+/// `SHA-256("ressen-remote-v2-commit" || browser_ephem(65) || nonce(32))`.
 pub fn pair_commit(br_ephem: &[u8; 65], nonce: &[u8; 32]) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(PAIR_COMMIT_DOMAIN);
@@ -376,7 +376,7 @@ fn pair_blob_aad(dir: u8, pair_id: &str) -> Vec<u8> {
 }
 
 /// Encrypts a pairing JSON payload as `base64url(nonce(12) || ciphertext+tag)` with
-/// AAD = `"roalt-remote-v2-blob" || dir || pair_id`, so a blob can't be reflected back to its sender.
+/// AAD = `"ressen-remote-v2-blob" || dir || pair_id`, so a blob can't be reflected back to its sender.
 pub fn seal_pair_blob(key: &[u8; 32], dir: u8, pair_id: &str, plaintext: &[u8]) -> Result<String> {
     let nonce = random_bytes::<12>();
     let aad = pair_blob_aad(dir, pair_id);
@@ -412,7 +412,7 @@ fn pc_bind_message(transcript: &[u8; 32], pc_id: Uuid, pc_pub: &[u8], device_id:
 }
 
 /// Checks the browser's proof that it holds `device_pub`'s private key for this pairing:
-/// ECDSA over `"roalt-remote-v2-device" || transcript || device_id(16) || device_pub(65)`.
+/// ECDSA over `"ressen-remote-v2-device" || transcript || device_id(16) || device_pub(65)`.
 pub fn verify_device_binding(device_pub: &[u8], transcript: &[u8; 32], device_id: Uuid, sig: &[u8]) -> Result<()> {
     let vk = VerifyingKey::from_sec1_bytes(device_pub).map_err(|_| AppError::Crypto)?;
     let sig = Signature::from_slice(sig).map_err(|_| AppError::Crypto)?;
@@ -426,7 +426,7 @@ pub fn sign_device_binding(device: &SigningKey, transcript: &[u8; 32], device_id
 }
 
 /// The PC's 64-byte signature binding its static key to this pairing:
-/// ECDSA over `"roalt-remote-v2-pc" || transcript || pc_id(16) || pc_pub(65) || device_id(16)`.
+/// ECDSA over `"ressen-remote-v2-pc" || transcript || pc_id(16) || pc_pub(65) || device_id(16)`.
 pub fn sign_pc_binding(signing: &SigningKey, transcript: &[u8; 32], pc_id: Uuid, device_id: Uuid) -> Vec<u8> {
     let pc_pub = signing.verifying_key().to_encoded_point(false);
     let sig: Signature = signing.sign(&pc_bind_message(transcript, pc_id, pc_pub.as_bytes(), device_id));
@@ -448,7 +448,7 @@ mod tests {
     #[test]
     fn each_custom_relay_gets_its_own_secret_and_pc_id() {
         let id = PcIdentity::generate();
-        let official = id.for_relay("wss://remote.roalt.dev/ws/remote", true).unwrap();
+        let official = id.for_relay("wss://remote.ressen.dev/ws/remote", true).unwrap();
         assert_eq!((official.pc_id, official.pc_secret_hash_hex()), (id.pc_id, id.pc_secret_hash_hex()));
         let a = id.for_relay("wss://a.example/ws", false).unwrap();
         let b = id.for_relay("wss://b.example/ws", false).unwrap();

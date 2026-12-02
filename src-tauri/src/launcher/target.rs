@@ -105,9 +105,9 @@ fn parse_at(input: &str, depth: u8) -> ParsedInput {
     };
     match scheme.to_ascii_lowercase().as_str() {
         "roblox" if rest.starts_with("//") => deeplink(&rest[2..]),
-        "roalt" if rest.starts_with("//") => {
+        "ressen" if rest.starts_with("//") => {
             let (path, raw) = rest[2..].split_once('?').unwrap_or((&rest[2..], ""));
-            roalt(path, &query(raw))
+            ressen(path, &query(raw))
         }
         "roblox-player" | "roblox-studio" | "roblox-studio-auth" => invalid(launch_uri_why()),
         "http" | "https" => web(s, depth),
@@ -123,8 +123,8 @@ fn web(s: &str, depth: u8) -> ParsedInput {
     if host == "ro.blox.com" {
         return apps_flyer(&q, depth);
     }
-    if host == "roalt.dev" || host == "www.roalt.dev" {
-        return roalt(u.path(), &q);
+    if host == "ressen.dev" || host == "www.ressen.dev" {
+        return ressen(u.path(), &q);
     }
     if !WEB_HOSTS.contains(&host.as_str()) {
         return invalid(not_roblox_why());
@@ -174,9 +174,9 @@ fn deeplink(rest: &str) -> ParsedInput {
     }
 }
 
-/// RoALT's own share links, `roalt://play?place=1&job=<uuid>` and `https://roalt.dev/play?...`:
+/// Ressen's own share links, `ressen://play?place=1&job=<uuid>` and `https://ressen.dev/play?...`:
 /// a public game or server only, never a private server's code.
-fn roalt(path: &str, q: &Query) -> ParsedInput {
+fn ressen(path: &str, q: &Query) -> ParsedInput {
     if !path.trim_matches('/').eq_ignore_ascii_case("play") {
         return unsupported(not_game_why());
     }
@@ -453,26 +453,26 @@ mod tests {
     }
 
     #[test]
-    fn roalt_links() {
+    fn ressen_links() {
         let job = "8D5F1B3E-6A0C-4F7E-9B2D-1C3E5A7F9B0D";
         let server = target(LaunchTarget::Server { place_id: 920587237, job_id: job.to_ascii_lowercase() });
         let cases = [
-            ("roalt://play?place=920587237", place(920587237, None)),
-            ("roalt://play/?place=920587237", place(920587237, None)),
-            ("ROALT://Play?place=920587237&job=8D5F1B3E-6A0C-4F7E-9B2D-1C3E5A7F9B0D", server.clone()),
-            ("https://roalt.dev/play?place=920587237&job=8D5F1B3E-6A0C-4F7E-9B2D-1C3E5A7F9B0D", server.clone()),
-            ("roalt.dev/play/?place=920587237&utm=x", place(920587237, None)),
-            ("https://www.roalt.dev/play?place=1", place(1, None)),
-            ("roalt://play?place=0", invalid(place_why())),
-            ("roalt://play?place=x", invalid(place_why())),
-            ("roalt://play", invalid(place_why())),
-            ("roalt://play?place=1&job=nope", invalid(job_why())),
-            ("roalt://home?place=1", unsupported(not_game_why())),
-            ("https://roalt.dev/?place=1", unsupported(not_game_why())),
-            ("roalt:play?place=1", invalid(not_roblox_why())),
-            ("https://roalt.dev.evil.com/play?place=1", invalid(not_roblox_why())),
-            // Private servers never travel in a RoALT link.
-            ("roalt://play?place=1&linkCode=123", place(1, None)),
+            ("ressen://play?place=920587237", place(920587237, None)),
+            ("ressen://play/?place=920587237", place(920587237, None)),
+            ("RESSEN://Play?place=920587237&job=8D5F1B3E-6A0C-4F7E-9B2D-1C3E5A7F9B0D", server.clone()),
+            ("https://ressen.dev/play?place=920587237&job=8D5F1B3E-6A0C-4F7E-9B2D-1C3E5A7F9B0D", server.clone()),
+            ("ressen.dev/play/?place=920587237&utm=x", place(920587237, None)),
+            ("https://www.ressen.dev/play?place=1", place(1, None)),
+            ("ressen://play?place=0", invalid(place_why())),
+            ("ressen://play?place=x", invalid(place_why())),
+            ("ressen://play", invalid(place_why())),
+            ("ressen://play?place=1&job=nope", invalid(job_why())),
+            ("ressen://home?place=1", unsupported(not_game_why())),
+            ("https://ressen.dev/?place=1", unsupported(not_game_why())),
+            ("ressen:play?place=1", invalid(not_roblox_why())),
+            ("https://ressen.dev.evil.com/play?place=1", invalid(not_roblox_why())),
+            // Private servers never travel in a Ressen link.
+            ("ressen://play?place=1&linkCode=123", place(1, None)),
         ];
         for (input, want) in cases {
             assert_eq!(parse(input), want, "{input}");

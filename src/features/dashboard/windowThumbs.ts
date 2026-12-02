@@ -3,7 +3,7 @@ import type { ThumbPlace } from "../../bindings/ThumbPlace";
 import { overlayOpen } from "../../ui/a11y";
 
 /** Frame-free previews, where live ones would get Windows' yellow frame (`instances::thumbs`):
- * Windows draws each client over its card's picture box, on top of everything in RoALT's window.
+ * Windows draws each client over its card's picture box, on top of everything in Ressen's window.
  * One loop places them all, each frame while something may be moving (`BURST_MS` after a scroll, a
  * pointer, a key, a transition or a dialog) and twice a second anyway (the client's window may have
  * changed): an idle Overview costs no work each frame. None while a dialog or menu is open, for a box the view's edge cuts or

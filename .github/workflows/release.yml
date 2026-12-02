@@ -1,8 +1,8 @@
 name: Release
 
-# Builds the installer, signs it for RoALT's self-updater (RoALT-Setup-<version>.exe.sig, ECDSA
-# P-256 with the ROALT_UPDATE_KEY secret), then puts both with their SHA-256 on release v<version>.
-# - A push to main PUBLISHES it at once: every installed RoALT is offered it. Its version is the
+# Builds the installer, signs it for Ressen's self-updater (Ressen-Setup-<version>.exe.sig, ECDSA
+# P-256 with the RESSEN_UPDATE_KEY secret), then puts both with their SHA-256 on release v<version>.
+# - A push to main PUBLISHES it at once: every installed Ressen is offered it. Its version is the
 #   next patch after the latest published release, unless tauri.conf.json already names a newer
 #   one (a release bumped by hand). The bump is written into this build only, not committed.
 #   Its notes are its section of CHANGELOG.md, or else the commits since the last release. Published with the job's own token, so
@@ -67,7 +67,7 @@ jobs:
               foreach ($f in @(
                 @('src-tauri\tauri.conf.json', '^(\s*"version":\s*")[^"]+'),
                 @('src-tauri\Cargo.toml', '^(version\s*=\s*")[^"]+'),
-                @('src-tauri\Cargo.lock', '^(name = "roalt"\r?\nversion = ")[^"]+')
+                @('src-tauri\Cargo.lock', '^(name = "ressen"\r?\nversion = ")[^"]+')
               )) {
                 $path = "$PWD\$($f[0])"
                 $text = [IO.File]::ReadAllText($path)
@@ -107,14 +107,14 @@ jobs:
         if: env.HAS_SIGNPATH == 'true'
         with:
           name: unsigned
-          path: dist-installer/RoALT-Setup-${{ steps.v.outputs.version }}.exe
+          path: dist-installer/Ressen-Setup-${{ steps.v.outputs.version }}.exe
           if-no-files-found: error
       - uses: signpath/github-action-submit-signing-request@v2
         if: env.HAS_SIGNPATH == 'true'
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: RoALT
+          project-slug: Ressen
           signing-policy-slug: release-signing
           artifact-configuration-slug: github-ci
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
@@ -122,28 +122,28 @@ jobs:
           output-artifact-directory: dist-signed
       - name: Use the signed installer
         if: env.HAS_SIGNPATH == 'true'
-        run: Copy-Item "dist-signed\RoALT-Setup-${{ steps.v.outputs.version }}.exe" dist-installer\ -Force
+        run: Copy-Item "dist-signed\Ressen-Setup-${{ steps.v.outputs.version }}.exe" dist-installer\ -Force
       - name: Sign the installer for the self-updater
         # The key (a PKCS#8 PEM P-256 private key) reaches Node only through the environment and is
-        # never printed. Signed: "RoALT-Setup-<version>.exe\n" then the installer's bytes, so the
+        # never printed. Signed: "Ressen-Setup-<version>.exe\n" then the installer's bytes, so the
         # version can't be swapped. The signature is IEEE P1363 (r||s, 64 bytes) in base64: what
-        # RoALT checks, and it is checked here against the PUBLIC_KEY in self_update.rs first.
+        # Ressen checks, and it is checked here against the PUBLIC_KEY in self_update.rs first.
         env:
-          ROALT_UPDATE_KEY: ${{ secrets.ROALT_UPDATE_KEY }}
+          RESSEN_UPDATE_KEY: ${{ secrets.RESSEN_UPDATE_KEY }}
           VERSION: ${{ steps.v.outputs.version }}
         run: |
           node -e '
             const crypto = require("crypto"), fs = require("fs");
-            const key = process.env.ROALT_UPDATE_KEY;
-            if (!key) { console.log("::error::the ROALT_UPDATE_KEY secret is not set: the installer cannot be signed"); process.exit(1); }
-            const name = `RoALT-Setup-${process.env.VERSION}.exe`, exe = `dist-installer/${name}`;
+            const key = process.env.RESSEN_UPDATE_KEY;
+            if (!key) { console.log("::error::the RESSEN_UPDATE_KEY secret is not set: the installer cannot be signed"); process.exit(1); }
+            const name = `Ressen-Setup-${process.env.VERSION}.exe`, exe = `dist-installer/${name}`;
             const data = Buffer.concat([Buffer.from(name + "\n"), fs.readFileSync(exe)]);
             const sig = crypto.sign("sha256", data, { key, dsaEncoding: "ieee-p1363" });
             const hex = fs.readFileSync("src-tauri/src/self_update.rs", "utf8").match(/const PUBLIC_KEY: &str = "([0-9a-f]{128})"/)[1];
             const xy = Buffer.from(hex, "hex"), b64 = (b) => b.toString("base64url");
             const pub = crypto.createPublicKey({ key: { kty: "EC", crv: "P-256", x: b64(xy.subarray(0, 32)), y: b64(xy.subarray(32)) }, format: "jwk" });
             if (!crypto.verify("sha256", data, { key: pub, dsaEncoding: "ieee-p1363" }, sig)) {
-              console.log("::error::ROALT_UPDATE_KEY is not the key whose public half is PUBLIC_KEY in self_update.rs: RoALT would refuse this installer");
+              console.log("::error::RESSEN_UPDATE_KEY is not the key whose public half is PUBLIC_KEY in self_update.rs: Ressen would refuse this installer");
               process.exit(1);
             }
             fs.writeFileSync(exe + ".sig", sig.toString("base64"));
@@ -154,8 +154,8 @@ jobs:
         with:
           name: windows
           path: |
-            dist-installer/RoALT-Setup-${{ steps.v.outputs.version }}.exe
-            dist-installer/RoALT-Setup-${{ steps.v.outputs.version }}.exe.sig
+            dist-installer/Ressen-Setup-${{ steps.v.outputs.version }}.exe
+            dist-installer/Ressen-Setup-${{ steps.v.outputs.version }}.exe.sig
           if-no-files-found: error
 
   release:
@@ -180,7 +180,7 @@ jobs:
         run: |
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          test -s "RoALT-Setup-$VERSION.exe.sig" || { echo "::error::RoALT-Setup-$VERSION.exe.sig is missing"; exit 1; }
+          test -s "Ressen-Setup-$VERSION.exe.sig" || { echo "::error::Ressen-Setup-$VERSION.exe.sig is missing"; exit 1; }
           signing="No Authenticode signature yet: SmartScreen warns."
           if [ "$SIGNED" = true ]; then signing="Code signed."; fi
           # A push publishes; a run by hand stays a draft.
@@ -195,9 +195,9 @@ jobs:
           { if [ -n "$section" ]; then printf '%s\n\n' "$section"; elif [ -n "$changes" ]; then printf '## Changes\n\n%s\n\n' "$changes"; fi; cat <<EOF
           $signing
 
-          - **Windows** 10 1809 or later, or Windows 11, x64: download and run `RoALT-Setup-$VERSION.exe`. If Windows SmartScreen warns on first run, click **More info → Run anyway**.
+          - **Windows** 10 1809 or later, or Windows 11, x64: download and run `Ressen-Setup-$VERSION.exe`. If Windows SmartScreen warns on first run, click **More info → Run anyway**.
           - Needs the Microsoft Edge WebView2 Runtime (built into Windows 11). Setup checks and offers Microsoft's download when missing.
-          - *(Optional)* SHA-256 checksums are below and in `SHA256SUMS.txt`. `RoALT-Setup-$VERSION.exe.sig` is the signature RoALT's built-in updater checks before running an update.
+          - *(Optional)* SHA-256 checksums are below and in `SHA256SUMS.txt`. `Ressen-Setup-$VERSION.exe.sig` is the signature Ressen's built-in updater checks before running an update.
 
           ~~~
           $(cat SHA256SUMS.txt)
@@ -217,5 +217,5 @@ jobs:
             gh release upload "$TAG" ./* --clobber
             gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file ../notes.md --draft="$draft"
           else
-            gh release create "$TAG" ./* --draft="$draft" --target "$GITHUB_SHA" --title "RoALT $VERSION" --notes-file ../notes.md
+            gh release create "$TAG" ./* --draft="$draft" --target "$GITHUB_SHA" --title "Ressen $VERSION" --notes-file ../notes.md
           fi

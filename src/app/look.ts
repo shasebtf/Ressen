@@ -148,7 +148,7 @@ export function lookTokens(look: Look) {
 export const lookCss = (tokens: Record<string, string>) =>
   `@layer tokens{:root[data-look]{${Object.entries(tokens).map(([id, v]) => `--${id}:${v};`).join("")}}}`;
 
-// ---- Themes that come with RoALT ----
+// ---- Themes that come with Ressen ----
 
 export type Builtin = { id: string; label: Key; look: Look; accent: string; corners: number };
 export const BUILTINS: readonly Builtin[] = [

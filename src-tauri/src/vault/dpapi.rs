@@ -9,7 +9,7 @@ use zeroize::{Zeroize, Zeroizing};
 
 use crate::error::{AppError, Result};
 
-pub const ENTROPY: &[u8] = b"RoALT/vault/v1";
+pub const ENTROPY: &[u8] = b"Ressen/vault/v1";
 
 pub fn protect(data: &[u8]) -> Result<Vec<u8>> {
     protect_with(data, ENTROPY)

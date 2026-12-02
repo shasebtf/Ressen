@@ -1,4 +1,4 @@
-// Every setting RoALT has, as data: where its row lives, its words, its control and when it shows.
+// Every setting Ressen has, as data: where its row lives, its words, its control and when it shows.
 // Settings renders from it (Performance's rows are one of its areas), and one search covers
 // Settings and Discord, plus links to per-account, per-launch and per-client settings in other views.
 import { LANGUAGES, t, type Key } from "../../i18n";
@@ -211,7 +211,7 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   { id: "lockPurchases", place: security, label: "settings.lockPurchases", hint: "settings.lockPurchasesShort", more: "settings.lockPurchasesHint", field: "lockPurchases", control: SWITCH, aliases: ["robux", "buy", "spend", "purchase", "premium", "money"] },
   { id: "publicNetworks", place: security, label: "settings.public", hint: "settings.publicShort", more: "settings.publicHint", field: "allowPublicNetworks", control: CUSTOM, aliases: ["wifi", "network", "cafe", "hotel"] },
 
-  { id: "remoteDashboard", place: { view: "settings", area: "remote" }, label: "settings.section.remote", control: ACTION, aliases: ["remote", "phone", "mobile", "web", "dashboard", "roalt.dev", "qr", "pair"] },
+  { id: "remoteDashboard", place: { view: "settings", area: "remote" }, label: "settings.section.remote", control: ACTION, aliases: ["remote", "phone", "mobile", "web", "dashboard", "ressen.dev", "qr", "pair"] },
 
   { id: "dataFolder", place: data, label: "settings.dataFolder", control: ACTION, aliases: ["folder", "path", "appdata", "logs", "move"] },
   { id: "backup", place: data, label: "settings.backup", hint: "settings.backupHint", control: ACTION, aliases: ["export", "import", "restore"] },

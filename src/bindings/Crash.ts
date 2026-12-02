@@ -27,6 +27,6 @@ reason: string | null, placeId: number | null,
 hasLog: boolean, 
 /**
  * What the autopsy made of it (`autopsy::Verdict::code`); none before it is done, and for an
- * end RoALT made itself.
+ * end Ressen made itself.
  */
 verdict: string | null, };

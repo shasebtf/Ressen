@@ -57,7 +57,7 @@ const FRIENDLY: Record<string, Key> = {
   internal: "ui.error.internal",
 };
 
-/** User-facing text for an IPC error. Raw Roblox / OS errors stay in roalt.log; the UI speaks plain language. */
+/** User-facing text for an IPC error. Raw Roblox / OS errors stay in ressen.log; the UI speaks plain language. */
 export function friendly(e: ErrorPayload): string {
   if (e.kind === "roblox" && e.code === "forbidden") return t("ui.error.forbidden");
   const k = FRIENDLY[e.kind];

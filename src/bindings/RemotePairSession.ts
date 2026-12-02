@@ -6,7 +6,7 @@ import type { RemotePairPending } from "./RemotePairPending";
  */
 export type RemotePairSession = { pairId: string, 
 /**
- * Full URL (`https://remote.roalt.dev/#pair=...`) encoded into the QR code; fragment stays local.
+ * Full URL (`https://remote.ressen.dev/#pair=...`) encoded into the QR code; fragment stays local.
  */
 qrUrl: string, 
 /**

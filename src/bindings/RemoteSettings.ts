@@ -17,7 +17,7 @@ pcName: string,
  */
 blockOnPublicNetwork: boolean, 
 /**
- * Blind E2EE relay WebSocket URL (default `wss://remote.roalt.dev/ws/remote`).
+ * Blind E2EE relay WebSocket URL (default `wss://remote.ressen.dev/ws/remote`).
  */
 relayUrl: string, 
 /**

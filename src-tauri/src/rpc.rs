@@ -1,11 +1,11 @@
-//! Discord rich presence (`Settings.discord_presence` + `Settings.discord_rpc`): "Playing RoALT",
-//! idling or with the game and how many alts run, plus optional Get RoALT / Join Discord buttons.
+//! Discord rich presence (`Settings.discord_presence` + `Settings.discord_rpc`): "Playing Ressen",
+//! idling or with the game and how many alts run, plus optional Get Ressen / Join Discord buttons.
 //! Everything it shows can be changed: the verb, the lines (idle ones too), the picture, the buttons.
 //!
 //! Spoken to the Discord app on this PC over its local IPC pipe `\\.\pipe\discord-ipc-N`: each
 //! frame is an opcode and a length (u32 LE each), then JSON. Every read and write uses overlapped
 //! I/O with a 3 s timeout so a stalled Discord client can never hang this thread. Nothing goes
-//! over the network from RoALT, and nothing happens while Discord isn't running.
+//! over the network from Ressen, and nothing happens while Discord isn't running.
 
 use std::fs::{File, OpenOptions};
 use std::io;
@@ -24,11 +24,11 @@ use crate::App;
 use crate::commands::{cached_game, now_ms};
 use crate::model::{DiscordRpc, Instance, InstanceState, RpcActivity, RpcImage, RpcPreview, RpcStatusText};
 
-/// The "RoALT" application on Discord's Developer Portal; its art asset `roalt` is the logo.
+/// The "Ressen" application on Discord's Developer Portal; its art asset `ressen` is the logo.
 const CLIENT_ID: &str = "1565066775752741165";
-const DOWNLOAD: &str = "https://github.com/inspectsoftware/RoALT/releases/latest";
+const DOWNLOAD: &str = "https://github.com/shasebtf/Ressen/releases/latest";
 /// The same invite as the app's (`src/features/donate/links.ts`).
-const INVITE: &str = "https://discord.gg/roaltdev";
+const INVITE: &str = "https://discord.gg/ressendev";
 /// Discord allows about 5 activity updates per 20 s; one is sent only when it changed.
 const TICK: Duration = Duration::from_secs(5);
 /// Per-operation timeout on the local Discord IPC pipe (ms).
@@ -192,7 +192,7 @@ struct Presence {
     status_text: RpcStatusText,
     details: String,
     state: Option<String>,
-    /// The asset key `roalt` or a link; None: no picture.
+    /// The asset key `ressen` or a link; None: no picture.
     image: Option<String>,
     image_text: String,
     show_elapsed: bool,
@@ -256,7 +256,7 @@ fn status(instances: &[Instance], cfg: &DiscordRpc, game: impl Fn(i64) -> Option
     let details = line(&cfg.idle_details, &cfg.custom_details).unwrap_or(auto_details);
     let state = line(&cfg.idle_state, &cfg.custom_state).or(auto_state);
 
-    let logo = || "roalt".to_owned();
+    let logo = || "ressen".to_owned();
     let image = match cfg.image {
         RpcImage::Logo => Some(logo()),
         RpcImage::Game => Some(icon.unwrap_or_else(logo)),
@@ -264,7 +264,7 @@ fn status(instances: &[Instance], cfg: &DiscordRpc, game: impl Fn(i64) -> Option
         RpcImage::None => None,
     };
     let image_text = if cfg.image_text.trim().is_empty() {
-        format!("RoALT · {}", tr!("Managing Roblox alts"))
+        format!("Ressen · {}", tr!("Managing Roblox alts"))
     } else {
         render(&cfg.image_text, &vars)
     };
@@ -276,7 +276,7 @@ fn status(instances: &[Instance], cfg: &DiscordRpc, game: impl Fn(i64) -> Option
     let buttons = match (cfg.show_buttons, own.is_empty()) {
         (false, _) => Vec::new(),
         (true, false) => own,
-        (true, true) => vec![(tr!("Get RoALT"), DOWNLOAD.to_owned()), (tr!("Join Discord"), INVITE.to_owned())],
+        (true, true) => vec![(tr!("Get Ressen"), DOWNLOAD.to_owned()), (tr!("Join Discord"), INVITE.to_owned())],
     };
     Some(Presence { activity: cfg.activity, status_text: cfg.status_text, details, state, image, image_text, show_elapsed: cfg.show_elapsed, buttons })
 }
@@ -503,7 +503,7 @@ mod tests {
         let p = status(&[], &DiscordRpc::default(), name).unwrap();
         let a = activity(&p, 5_000);
         assert_eq!(a["timestamps"]["start"], 5);
-        assert_eq!(a["buttons"][0]["label"], "Get RoALT");
+        assert_eq!(a["buttons"][0]["label"], "Get Ressen");
         assert_eq!(a["buttons"][1]["url"], INVITE);
     }
 
@@ -548,7 +548,7 @@ mod tests {
         assert_eq!(a["buttons"][0]["url"], "https://discord.gg/mine");
 
         let idle = DiscordRpc { image: RpcImage::Game, ..Default::default() };
-        assert_eq!(activity(&status(&[], &idle, name).unwrap(), 0)["assets"]["large_image"], "roalt", "no game: the logo");
+        assert_eq!(activity(&status(&[], &idle, name).unwrap(), 0)["assets"]["large_image"], "ressen", "no game: the logo");
         let none = DiscordRpc { image: RpcImage::None, ..Default::default() };
         let a = activity(&status(&[], &none, name).unwrap(), 0);
         assert!(a.get("assets").is_none() && a.get("type").is_none() && a.get("status_display_type").is_none());

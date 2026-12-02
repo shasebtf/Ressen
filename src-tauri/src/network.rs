@@ -118,7 +118,7 @@ pub fn blocked(s: &App) -> Option<String> {
         return None;
     }
     Some(tr!(
-        "You're on a public network. RoALT doesn't launch there; join a private network, or allow public \
+        "You're on a public network. Ressen doesn't launch there; join a private network, or allow public \
          networks in Settings, Security."
     ))
 }
@@ -186,7 +186,7 @@ pub fn vpn_on() -> bool {
 
 /// The VPN hint, in the current language.
 pub fn vpn_hint() -> String {
-    tr!("A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and RoALT out of it (split tunneling).")
+    tr!("A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).")
 }
 
 /// `why`, with the VPN hint when a VPN is on.

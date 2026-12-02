@@ -18,7 +18,7 @@ const STEPS: [Key, Key][] = [
   ["home.step3", "home.step3Text"],
 ];
 
-/** A favourite's icon, name and what it opens: the game by name once RoALT knows it. */
+/** A favourite's icon, name and what it opens: the game by name once Ressen knows it. */
 function FavHead({ f }: { f: Favourite }) {
   const look = describeTarget(f.target);
   const game = useGame(targetPlace(f.target)).data;

@@ -9,7 +9,7 @@ import "./launch.css";
 /** How many games it offers. */
 const SHOWN = 6;
 
-/** One recent game: its icon and name once RoALT knows them, its place id until then. */
+/** One recent game: its icon and name once Ressen knows them, its place id until then. */
 function Game({ placeId, onPick }: { placeId: number; onPick: (placeId: number) => void }) {
   const g = useGame(placeId).data;
   return (
@@ -22,7 +22,7 @@ function Game({ placeId, onPick }: { placeId: number; onPick: (placeId: number) 
   );
 }
 
-/** The games the accounts played last (from the playtime RoALT counts on this PC), newest first: a
+/** The games the accounts played last (from the playtime Ressen counts on this PC), newest first: a
  * click picks one. Nothing shows until a game was played. `skip`: a place already on show. `onMore`:
  * a way to the servers they were in ("Last played…"), there even when `skip` leaves no game. */
 export function RecentGames({ onPick, skip = null, onMore }: { onPick: (placeId: number) => void; skip?: number | null; onMore?: () => void }) {

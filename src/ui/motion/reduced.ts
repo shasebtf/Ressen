@@ -8,14 +8,14 @@ import { readStored, writeStored } from "../stored";
 // nothing animates. ?rm=1 forces reduced in a dev preview. CSS reads the attributes
 // (styles/motion.css); motion reads them through MotionRoot; WAAPI calls read prefersReducedMotion().
 export type MotionPreference = "on" | "reduced" | "off";
-const KEY = "roalt.motion";
+const KEY = "ressen.motion";
 
 const { subscribe, notify } = signal();
 let installed = false;
 let pref: MotionPreference = "on";
 let apply = () => {};
 
-/** What an older RoALT stored: "full" and "system" (no key) are On now; "reduced" stays. */
+/** What an older Ressen stored: "full" and "system" (no key) are On now; "reduced" stays. */
 function read(stored: string | null): MotionPreference {
   return stored === "reduced" || stored === "off" ? stored : "on";
 }

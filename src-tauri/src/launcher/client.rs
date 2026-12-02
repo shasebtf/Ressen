@@ -39,7 +39,7 @@ const ENVIRONMENTS: [(HKEY, &str); 3] = [
 ///    Program Files (x86), Program Files): the registry can still name a version folder Roblox
 ///    deleted when it updated itself.
 ///
-/// RoALT holding the links is never one of them. `bootstrapper` = its file name isn't
+/// Ressen holding the links is never one of them. `bootstrapper` = its file name isn't
 /// RobloxPlayerBeta.exe. Nothing found → `AppError::Invalid`.
 pub fn find() -> Result<ClientExe> {
     let own = ENVIRONMENTS.into_iter().filter_map(|(root, key)| reg_string(root, key, Some("clientExe")).map(unquote));
@@ -54,7 +54,7 @@ pub fn find() -> Result<ClientExe> {
         .chain(own)
         .chain(handlers())
         .chain(named)
-        // RoALT's own modded copy is never the install: Roblox may record the path a client ran from.
+        // Ressen's own modded copy is never the install: Roblox may record the path a client ran from.
         .find(|p| p.is_file() && !in_store(p) && !crate::mods::is_ours(p))
         .or_else(|| newest(versions_dirs().iter().flat_map(|d| players_in(d)).filter(|(p, _)| !in_store(p))));
     let path = path.ok_or_else(|| {
@@ -76,7 +76,7 @@ fn handler_commands() -> impl Iterator<Item = String> {
     .filter_map(|(root, key)| reg_string(root, key, None))
 }
 
-/// The `roblox-player` protocol handlers' programs (HKCU, then HKCR), RoALT's own included.
+/// The `roblox-player` protocol handlers' programs (HKCU, then HKCR), Ressen's own included.
 /// Roblox's own launcher or installer there (older installs) stands for the RobloxPlayerBeta.exe
 /// beside it, so it is never taken for a bootstrapper.
 fn all_handlers() -> impl Iterator<Item = PathBuf> {
@@ -86,18 +86,18 @@ fn all_handlers() -> impl Iterator<Item = PathBuf> {
     })
 }
 
-/// The handlers RoALT could start a client with: never itself (a launch loop).
+/// The handlers Ressen could start a client with: never itself (a launch loop).
 fn handlers() -> impl Iterator<Item = PathBuf> {
-    all_handlers().filter(|p| !is_roalt(p))
+    all_handlers().filter(|p| !is_ressen(p))
 }
 
-/// The program opening `roblox-player:` links now, RoALT included.
+/// The program opening `roblox-player:` links now, Ressen included.
 pub fn handler() -> Option<PathBuf> {
     all_handlers().find(|p| p.is_file())
 }
 
 /// The arguments a bootstrapper's registered command puts before the link (`-player` for
-/// Bloxstrap and its forks), so RoALT starts it the way Windows would.
+/// Bloxstrap and its forks), so Ressen starts it the way Windows would.
 fn handler_args(exe: &Path) -> Vec<String> {
     handler_commands()
         .filter_map(|c| split_command(&c).filter(|(e, _)| same_path(e, exe)).map(|(_, rest)| args_before_link(&rest)))
@@ -125,9 +125,9 @@ pub fn is_roblox(path: &Path) -> bool {
     is_player(path) || is_roblox_launcher(path)
 }
 
-/// RoALT itself, any install of it (pure): `RoALT.exe`, or `roalt.exe` as Cargo builds it.
-pub fn is_roalt(path: &Path) -> bool {
-    path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("roalt.exe"))
+/// Ressen itself, any install of it (pure): `Ressen.exe`, or `ressen.exe` as Cargo builds it.
+pub fn is_ressen(path: &Path) -> bool {
+    path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("ressen.exe"))
 }
 
 pub fn same_path(a: &Path, b: &Path) -> bool {
@@ -366,10 +366,10 @@ mod tests {
         assert!(args(r#""C:\R\RobloxPlayerBeta.exe" %1"#).is_empty());
         assert!(args(r#""C:\X\x.exe" -a -b"#).is_empty(), "no %1: nothing");
 
-        let roalt = Path::new(r"C:\Users\you\AppData\Local\Programs\RoALT\RoALT.exe");
-        assert!(is_roalt(roalt) && is_roalt(Path::new(r"D:\target\release\roalt.exe")));
-        assert!(!is_roblox(roalt) && is_roblox(Path::new(r"C:\R\RobloxPlayerBeta.exe")) && is_roblox(Path::new(r"C:\R\RobloxPlayerLauncher.exe")));
-        assert!(!is_roalt(Path::new(r"C:\B\Bloxstrap.exe")) && !is_roblox(Path::new(r"C:\B\Bloxstrap.exe")));
+        let ressen = Path::new(r"C:\Users\you\AppData\Local\Programs\Ressen\Ressen.exe");
+        assert!(is_ressen(ressen) && is_ressen(Path::new(r"D:\target\release\ressen.exe")));
+        assert!(!is_roblox(ressen) && is_roblox(Path::new(r"C:\R\RobloxPlayerBeta.exe")) && is_roblox(Path::new(r"C:\R\RobloxPlayerLauncher.exe")));
+        assert!(!is_ressen(Path::new(r"C:\B\Bloxstrap.exe")) && !is_roblox(Path::new(r"C:\B\Bloxstrap.exe")));
         assert!(same_path(Path::new(r"C:\B\BLOXSTRAP.exe"), Path::new(r"c:\b\Bloxstrap.EXE")));
     }
 
@@ -392,7 +392,7 @@ mod tests {
 
     #[test]
     fn finds_clients_in_a_versions_folder() {
-        let dir = std::env::temp_dir().join(format!("roalt-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("ressen-test-{}", uuid::Uuid::new_v4()));
         for v in ["version-a", "version-b", "not-a-client"] {
             std::fs::create_dir_all(dir.join(v)).unwrap();
         }
@@ -412,8 +412,8 @@ mod tests {
 
     #[test]
     fn missing_registry_values_are_none() {
-        assert_eq!(reg_string(HKEY_CURRENT_USER, r"Software\RoALT-test-no-such-key", None), None);
-        assert_eq!(reg_string(HKEY_CURRENT_USER, r"Software\Classes", Some("RoALT-test-no-such-value")), None);
+        assert_eq!(reg_string(HKEY_CURRENT_USER, r"Software\Ressen-test-no-such-key", None), None);
+        assert_eq!(reg_string(HKEY_CURRENT_USER, r"Software\Classes", Some("Ressen-test-no-such-value")), None);
     }
 
     /// `start` on a harmless system program (never the Roblox client): the raw argument
@@ -422,7 +422,7 @@ mod tests {
     fn start_passes_the_raw_argument_in_the_exe_folder() {
         let system = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
         let exe = ClientExe { path: system.join(r"System32\cmd.exe"), bootstrapper: true };
-        let out = std::env::temp_dir().join(format!("roalt-test-{}.txt", uuid::Uuid::new_v4()));
+        let out = std::env::temp_dir().join(format!("ressen-test-{}.txt", uuid::Uuid::new_v4()));
         // Kept alive a second so its start time is read before it exits. The extra arguments
         // follow the first one, space-separated.
         let arg = Secret::new(format!("/c cd > \"{}\" & ping -n", out.display()));
@@ -440,7 +440,7 @@ mod tests {
         let _ = std::fs::remove_file(&out);
         assert!(written.trim().eq_ignore_ascii_case(&system.join("System32").to_string_lossy()), "{written}");
 
-        let missing = ClientExe { path: system.join(r"System32\roalt-no-such.exe"), bootstrapper: false };
+        let missing = ClientExe { path: system.join(r"System32\ressen-no-such.exe"), bootstrapper: false };
         assert!(matches!(start(&missing, &arg, &[]), Err(AppError::Internal(_))));
     }
 }

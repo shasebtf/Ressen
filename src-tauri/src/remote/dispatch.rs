@@ -1,4 +1,4 @@
-//! Strict allowlist command dispatcher for RoALT Remote Dashboard.
+//! Strict allowlist command dispatcher for Ressen Remote Dashboard.
 //!
 //! Security invariants:
 //! - Only commands explicitly listed in `RemoteCommand` can ever execute.
@@ -42,7 +42,7 @@ fn bulk_first_page(progress: &BulkProgress, more: &mut Pages) -> RemoteBulk {
     bulk
 }
 
-/// A full snapshot of RoALT's state for an authenticated remote viewer, then the rest of each of
+/// A full snapshot of Ressen's state for an authenticated remote viewer, then the rest of each of
 /// its lists. Only what the dashboard shows: never cookies, vault secrets, notes or link codes.
 pub fn build_snapshot(app: &AppHandle, pc_name: &str, role: RemoteRole) -> Vec<RemoteEvent> {
     let s = app.state::<App>();

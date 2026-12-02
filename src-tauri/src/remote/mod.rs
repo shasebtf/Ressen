@@ -1,4 +1,4 @@
-//! Opt-in, end-to-end encrypted Remote Dashboard service (`https://remote.roalt.dev/`).
+//! Opt-in, end-to-end encrypted Remote Dashboard service (`https://remote.ressen.dev/`).
 //!
 //! Maintains a single outbound TLS WebSocket to the stateless blind relay only while enabled
 //! and either paired with ≥1 device or actively running a 120-second pairing session.
@@ -52,7 +52,7 @@ const PAIR_DURATION_MS: i64 = 120_000;
 const PAIR_CONFIRM_MS: i64 = 60_000;
 const PENDING_DEVICE_MS: i64 = 10 * 60_000;
 const MAX_PAIR_RENEWALS: u8 = 5;
-const WEB_BASE_URL: &str = "https://remote.roalt.dev/";
+const WEB_BASE_URL: &str = "https://remote.ressen.dev/";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const SEND_TIMEOUT: Duration = Duration::from_secs(10);
 const OUTBOUND_QUEUE: usize = 64;
@@ -231,7 +231,7 @@ impl Drop for InFlight {
 
 /// How a relay connection ended badly.
 enum ConnEnd {
-    /// The relay wants a newer RoALT: retrying won't help.
+    /// The relay wants a newer Ressen: retrying won't help.
     Upgrade,
     Failed(String),
 }
@@ -249,7 +249,7 @@ impl From<&str> for ConnEnd {
 }
 
 fn upgrade_required() -> String {
-    tr!("This RoALT version is too old for Remote. Update RoALT to use Remote again.")
+    tr!("This Ressen version is too old for Remote. Update Ressen to use Remote again.")
 }
 
 enum ControlSignal {
@@ -409,7 +409,7 @@ fn is_official_relay(relay_url: &str) -> bool {
 }
 
 /// Dev and QA builds may use another relay; a release build always uses the official one.
-pub const CUSTOM_RELAY: bool = cfg!(debug_assertions) || option_env!("ROALT_DEV").is_some();
+pub const CUSTOM_RELAY: bool = cfg!(debug_assertions) || option_env!("RESSEN_DEV").is_some();
 
 /// The relay this build connects to: the official one in a release build, otherwise a validated
 /// custom URL (`wss://`, or `ws://localhost|127.0.0.1` for local dev).
@@ -1038,7 +1038,7 @@ async fn supervisor(app: AppHandle, mut ctrl_rx: mpsc::UnboundedReceiver<Control
                 backoff = Duration::from_secs(2);
             }
             Err(ConnEnd::Upgrade) => {
-                log::warn!("remote: the relay wants a newer RoALT");
+                log::warn!("remote: the relay wants a newer Ressen");
                 set_state(&app, RemoteState::Error, Some(upgrade_required()));
                 wait_for_wake(&app, &mut ctrl_rx).await;
             }
@@ -1363,7 +1363,7 @@ impl Link<'_> {
                 log::warn!("remote: unreadable request from {}: {:?} error, op {op}, {} bytes", sess.device_label, e.classify(), pt.len() - 1);
                 let req_id = val.as_ref().and_then(|v| v.get("reqId")?.as_u64()).and_then(|n| u32::try_from(n).ok());
                 if let Some(req_id) = req_id {
-                    let ev = rpc_error(req_id, "bad_request", "RoALT did not understand this request. Reload the dashboard or update RoALT.".into());
+                    let ev = rpc_error(req_id, "bad_request", "Ressen did not understand this request. Reload the dashboard or update Ressen.".into());
                     send_event_to(&self.out, vid, cipher, &ev).await;
                 }
                 return;
