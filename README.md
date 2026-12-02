@@ -1,4 +1,4 @@
-<div align="center">Ressen a fork of RoAlt designed to fix some of RoAlt’s issues. This project has nothing to do with RoAlt and is not RoAlt itself</div>
+<div align="center">Ressen a fork of RoAlt designed to fix some of RoAlt’s issues. This project has nothing to do with RoAlt and is not RoAlt itself.</div>
 
 <br>
 
