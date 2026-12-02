@@ -13,7 +13,7 @@ export function storedFps(): PreviewFps {
   const s = readStored(KEY);
   // Nothing stored isn't Off.
   const n = s ? Number(s) : NaN;
-  return PREVIEW_FPS.find((f) => f === n) ?? 15;
+  return PREVIEW_FPS.find((f) => f === n) ?? 1;
 }
 
 export function setPreviewFps(f: PreviewFps) {
