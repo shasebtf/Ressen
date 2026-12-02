@@ -1,7 +1,7 @@
 {
   "name": "ressen",
   "private": true,
-  "version": "1.5.1+f",
+  "version": "1.0.0-beta",
   "license": "MIT",
   "type": "module",
   "scripts": {

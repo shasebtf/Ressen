@@ -1,6 +1,6 @@
 [package]
 name = "ressen"
-version = "1.5.1+f"
+version = "1.0.0-beta"
 description = "Local-only Roblox account manager"
 authors = ["shasebtf"]
 license = "MIT"
