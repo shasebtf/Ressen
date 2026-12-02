@@ -407,6 +407,18 @@ pub struct Settings {
     /// Close each client once its account's run has lasted this many hours (0: off, else 1..=168);
     /// a rejoin or restart goes on with the same run. Same exceptions.
     pub close_after_h: u32,
+    /// Restart Windows at this repeating interval (hours); off by default.
+    pub auto_restart_system: bool,
+    /// Reboot interval, chosen from 8, 24, 48 or 72 hours.
+    pub auto_restart_hours: u32,
+    /// After a system reboot, launch the configured accounts and target.
+    pub auto_restart_play_after_boot: bool,
+    /// Wait after Ressen opens before the post-reboot launch (seconds).
+    pub auto_restart_play_delay_s: u32,
+    /// Accounts to launch after a reboot.
+    pub auto_restart_account_ids: Vec<i64>,
+    /// Game, server or private-server target to launch after a reboot.
+    pub auto_restart_target: Option<LaunchTarget>,
     /// Home's News tab: Ressen's releases on GitHub, the Roblox DevForum and Roblox's newsroom, every
     /// 30 minutes while shown (`news`). Off: none of them is asked.
     pub news: bool,
@@ -983,6 +995,12 @@ impl Default for Settings {
             online_count: true,
             restart_every_h: 0,
             close_after_h: 0,
+            auto_restart_system: false,
+            auto_restart_hours: 8,
+            auto_restart_play_after_boot: false,
+            auto_restart_play_delay_s: 30,
+            auto_restart_account_ids: Vec::new(),
+            auto_restart_target: None,
             news: true,
             show_sponsor: true,
             sign_in_watch: true,
@@ -1107,6 +1125,18 @@ pub struct SettingsPatch {
     pub restart_every_h: Option<u32>,
     #[ts(optional)]
     pub close_after_h: Option<u32>,
+    #[ts(optional)]
+    pub auto_restart_system: Option<bool>,
+    #[ts(optional)]
+    pub auto_restart_hours: Option<u32>,
+    #[ts(optional)]
+    pub auto_restart_play_after_boot: Option<bool>,
+    #[ts(optional)]
+    pub auto_restart_play_delay_s: Option<u32>,
+    #[ts(optional)]
+    pub auto_restart_account_ids: Option<Vec<i64>>,
+    #[ts(optional)]
+    pub auto_restart_target: Option<LaunchTarget>,
     #[ts(optional)]
     pub news: Option<bool>,
     #[ts(optional)]

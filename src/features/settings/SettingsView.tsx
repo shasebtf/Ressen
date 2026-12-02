@@ -21,7 +21,7 @@ import { keyOf, placeNames, search, type HitGroup } from "./search";
 import { ReplayTourRow, SelfUpdateRow, SupportRow, VersionRow } from "./rows/about";
 import { AccentRow, BackgroundRow, LookRow, LookShareRow, MotionRow, SoundRow, ThemeRow, ThemesRow } from "./rows/appearance";
 import { BackupRow, BrowserDataRow, CleanLogsRow, DataFolderRow } from "./rows/data";
-import { BreakerRow, ClientCard, LauncherRow, MultiRow, ShutdownRow } from "./rows/launching";
+import { AutoRestartSystemRow, BreakerRow, ClientCard, LauncherRow, MultiRow, ShutdownRow } from "./rows/launching";
 import { EncryptionRow, MasterPasswordRow, PublicNetworkRow, RecoveryCodeRow } from "./rows/security";
 import { ShortcutsTable } from "./rows/shortcuts";
 
@@ -31,6 +31,7 @@ const RENDERERS: RowRenderers = {
   multi: MultiRow,
   breaker: BreakerRow,
   shutdown: ShutdownRow,
+  autoRestartSystem: AutoRestartSystemRow,
   defaultLauncher: LauncherRow,
   client: ClientCard,
   theme: ThemeRow,

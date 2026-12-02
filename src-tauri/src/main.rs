@@ -26,6 +26,7 @@ mod rolimons;
 mod self_update;
 mod splash;
 mod storage;
+mod system_restart;
 mod tray;
 mod vault;
 mod watch;
@@ -68,6 +69,8 @@ pub struct App {
     pub network: network::Network,
     /// When the shutdown Ressen scheduled is due (Unix ms; `commands::shutdown_schedule`).
     pub shutdown: Mutex<Option<i64>>,
+    /// Post-reboot launch deadline; present only for the one-time Windows RunOnce start.
+    pub system_restart_play_at: Mutex<Option<tokio::time::Instant>>,
     /// Rotated cookies that arrived while the vault was locked, stored at the next unlock.
     pub rotated_later: Mutex<Vec<(i64, vault::Secret)>>,
     /// Opt-in E2EE Remote Dashboard (`https://remote.ressen.dev/`).
@@ -504,6 +507,7 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
     let settings = db.settings().map_err(|e| e.message())?;
     i18n::set(&settings.language);
     let shutdown = commands::pending_shutdown(&db);
+    let system_restart_boot = std::env::args().any(|arg| arg == system_restart::STARTUP_ARG);
     let multi = instances::multi::Multi::new();
     if settings.multi_instance
         && let Err(e) = multi.enable().inspect(|()| {
@@ -533,8 +537,17 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
         self_update: self_update::SelfUpdater::new(),
         network: network::Network::new(),
         shutdown: Mutex::new(shutdown),
+        system_restart_play_at: Mutex::new(None),
         remote: remote::Remote::new(),
     });
+    if let Err(e) = system_restart::configure(app.handle(), &settings) {
+        log::warn!("automatic Windows restart wasn't scheduled: {e}");
+        let handle = app.handle().clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(5)).await;
+            commands::notice(&handle, true, e.message());
+        });
+    }
     // Before any client starts: what a launch cut short by a quit or crash left behind goes.
     launcher::flags::restore();
     // Opened by a `ressen://` link: Play takes it once the UI is up. A Play click on roblox.com
@@ -587,9 +600,19 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
             if let Err(message) = main_window(&handle, &dir, skip, seasonal, true) {
                 fatal(&message);
             }
+            if system_restart_boot {
+                system_restart::start_from_existing(&handle);
+            } else {
+                system_restart::play_after_boot(&handle);
+            }
         });
     } else {
         main_window(app.handle(), data_dir, settings.skip_splash, settings.seasonal, false)?;
+        if system_restart_boot {
+            system_restart::start_from_existing(app.handle());
+        } else {
+            system_restart::play_after_boot(app.handle());
+        }
     }
     spawn_auto_lock(app.handle().clone());
     instances::Tracker::spawn(app.handle().clone());
@@ -787,8 +810,12 @@ fn main() {
         // Must be first: a second launch shows the running window instead.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
             // A Play click on roblox.com starts its client without bringing Ressen up.
+            let system_restart_boot = args.iter().any(|arg| arg == system_restart::STARTUP_ARG);
             if commands::open_link(app, args) {
                 tray::show_main(app);
+            }
+            if system_restart_boot {
+                system_restart::start_from_existing(app);
             }
         }))
         .plugin(

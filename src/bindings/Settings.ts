@@ -6,6 +6,7 @@ import type { Density } from "./Density";
 import type { DiscordEvents } from "./DiscordEvents";
 import type { DiscordRpc } from "./DiscordRpc";
 import type { FlagScope } from "./FlagScope";
+import type { LaunchTarget } from "./LaunchTarget";
 import type { Look } from "./Look";
 import type { MemThrottle } from "./MemThrottle";
 import type { RemoteSettings } from "./RemoteSettings";
@@ -197,12 +198,36 @@ restartEveryH: number,
  * Close each client once its account's run has lasted this many hours (0: off, else 1..=168);
  * a rejoin or restart goes on with the same run. Same exceptions.
  */
-closeAfterH: number, 
+closeAfterH: number,
+/**
+ * Restart Windows at this repeating interval (hours); off by default.
+ */
+autoRestartSystem: boolean,
+/**
+ * Reboot interval, chosen from 8, 24, 48 or 72 hours.
+ */
+autoRestartHours: number,
+/**
+ * After a system reboot, launch the configured accounts and target.
+ */
+autoRestartPlayAfterBoot: boolean,
+/**
+ * Wait after Ressen opens before the post-reboot launch (seconds).
+ */
+autoRestartPlayDelayS: number,
+/**
+ * Accounts to launch after a reboot.
+ */
+autoRestartAccountIds: number[],
+/**
+ * Game, server or private-server target to launch after a reboot.
+ */
+autoRestartTarget: LaunchTarget | null,
 /**
  * Home's News tab: Ressen's releases on GitHub, the Roblox DevForum and Roblox's newsroom, every
  * 30 minutes while shown (`news`). Off: none of them is asked.
  */
-news: boolean, 
+news: boolean,
 /**
  * Show the sponsor's card in Home's News (`extras`, read from ressen.dev). Off: ressen.dev isn't
  * asked for it (Settings › About still reads the supporters' names).

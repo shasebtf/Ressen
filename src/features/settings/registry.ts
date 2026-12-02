@@ -132,6 +132,11 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
     id: "closeAfter", place: launching, label: "settings.closeAfter", hint: "settings.closeAfterShort", field: "closeAfterH",
     control: { kind: "offOrValue", ...RANGES.timerHours, unit: "settings.unit.hours", short: "settings.unit.h" }, aliases: ["close", "stop", "timer", "hours", "schedule"],
   },
+  {
+    id: "autoRestartSystem", place: launching, label: "settings.autoRestartSystem", hint: "settings.autoRestartSystemHint",
+    field: ["autoRestartSystem", "autoRestartHours", "autoRestartPlayAfterBoot", "autoRestartPlayDelayS", "autoRestartAccountIds", "autoRestartTarget"],
+    control: CUSTOM, aliases: ["windows", "pc", "computer", "reboot", "restart", "after boot"],
+  },
   { id: "antiAfk", place: launching, label: "settings.antiAfk", hint: "settings.antiAfkShort", more: ["settings.antiAfkHint", "settings.antiAfkHowHint"], field: "antiAfk.enabled", control: SWITCH, aliases: ["afk", "idle", "kick"] },
   {
     id: "antiAfkEvery", place: launching, parent: "antiAfk", when: (c) => c.s.antiAfk.enabled, label: "settings.antiAfkEvery", hint: "settings.antiAfkEveryHint", field: "antiAfk.intervalMin",

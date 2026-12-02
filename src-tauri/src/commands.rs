@@ -53,6 +53,7 @@ fn after_unlock(app: &AppHandle, s: &App) {
     later.into_iter().for_each(|(id, cookie)| s.store_rotated(id, cookie));
     crate::tray::refresh(app);
     s.remote.notify_lock_state_changed();
+    crate::system_restart::play_after_boot(app);
 }
 
 /// Forgot the password: `code` sets `new_password` and unlocks. The code is used up; returns the
@@ -1526,7 +1527,7 @@ fn shutdown_secs(at_ms: Option<i64>, in_secs: Option<u32>, now_ms: i64) -> Resul
 }
 
 /// Runs System32\shutdown.exe without a window: its exit code and what it printed.
-fn shutdown_exe(args: &[&str]) -> Result<(i32, String)> {
+pub(crate) fn shutdown_exe(args: &[&str]) -> Result<(i32, String)> {
     use std::os::windows::process::CommandExt;
     let root = std::env::var_os("SystemRoot").map(std::path::PathBuf::from).unwrap_or_else(|| r"C:\Windows".into());
     let out = std::process::Command::new(root.join(r"System32\shutdown.exe")).args(args).creation_flags(0x0800_0000).output()?;
@@ -4020,6 +4021,8 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
     }
     let change = s.db.settings_change();
     let mut v = s.db.settings()?;
+    let old_settings = v.clone();
+    let restart_schedule_changed = patch.auto_restart_system.is_some() || patch.auto_restart_hours.is_some();
     apply_performance(&mut v, &patch)?;
     if let Some(t) = patch.theme { v.theme = t }
     if let Some(l) = &patch.language {
@@ -4168,6 +4171,22 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
             *to = h;
         }
     }
+    if let Some(on) = patch.auto_restart_system { v.auto_restart_system = on }
+    if let Some(h) = patch.auto_restart_hours {
+        if !(1..=7 * 24).contains(&h) {
+            return Err(AppError::Invalid(tr!("The timer must be off (0) or 1 to 168 hours.")));
+        }
+        v.auto_restart_hours = h;
+    }
+    if let Some(on) = patch.auto_restart_play_after_boot { v.auto_restart_play_after_boot = on }
+    if let Some(delay) = patch.auto_restart_play_delay_s {
+        if !(1..=60).contains(&delay) {
+            return Err(AppError::Invalid(tr!("The close grace must be between 1 and 60 seconds.")));
+        }
+        v.auto_restart_play_delay_s = delay;
+    }
+    if let Some(ids) = patch.auto_restart_account_ids { v.auto_restart_account_ids = ids }
+    if let Some(target) = patch.auto_restart_target { v.auto_restart_target = Some(target) }
     if let Some(r) = patch.rolimons_values { v.rolimons_values = r }
     if let Some(c) = patch.clean_logs { v.clean_logs = c }
     if let Some(d) = patch.launch_delay_ms {
@@ -4220,8 +4239,21 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         }
         return Err(e);
     }
+    if restart_schedule_changed
+        && let Err(e) = crate::system_restart::configure(app, &v)
+    {
+        if let Err(restore) = crate::system_restart::configure(app, &old_settings) {
+            log::error!("could not restore the previous automatic restart after a refused settings change: {restore}");
+        }
+        return Err(e);
+    }
     let rest = s.db.save_settings(&v);
     if rest.is_err() {
+        if restart_schedule_changed
+            && let Err(e) = crate::system_restart::configure(app, &old_settings)
+        {
+            log::error!("could not restore the previous automatic restart after settings failed to save: {e}");
+        }
         // As saved before: the keys follow the settings that are still there.
         if rekey {
             crate::hotkeys::sync(app);
@@ -4432,6 +4464,12 @@ nothing here
         let patch: crate::model::SettingsPatch = serde_json::from_value(json).unwrap();
         assert_eq!(patch.fps_cap, Some(crate::model::Settings::default().fps_cap));
         assert_eq!(patch.startup_window_timeout_s, Some(180));
+        assert_eq!(patch.auto_restart_system, Some(false));
+        assert_eq!(patch.auto_restart_hours, Some(8));
+        assert_eq!(patch.auto_restart_play_after_boot, Some(false));
+        assert_eq!(patch.auto_restart_play_delay_s, Some(30));
+        assert_eq!(patch.auto_restart_account_ids, Some(Vec::new()));
+        assert_eq!(patch.auto_restart_target, None);
         assert_eq!(patch.discord.map(|d| d.sign_in), Some(true));
     }
 

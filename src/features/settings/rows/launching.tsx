@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { api, asError, events, type InstallProgress, type RobloxClient } from "../../../api";
-import { qk, useMultiStatus } from "../../../data";
+import { qk, useAccounts, useMultiStatus } from "../../../data";
 import { fmtDate, t } from "../../../i18n";
 import { Skeleton } from "../../../ui/Bits";
 import { Button } from "../../../ui/Button";
@@ -17,6 +17,8 @@ import { MultiNotice, useMultiToggle } from "../../launch/MultiNotice";
 import { useNow } from "../../launch/Running";
 import { useRow } from "../kit/rowError";
 import { SettingRow } from "../kit/SettingRow";
+import { EMPTY_DRAFT, draftFor, resolveTarget, type Draft } from "../../launch/target";
+import { TargetField } from "../../launch/TargetField";
 
 /** Multi-instance goes through its own command; the first time on, Roblox's stance is shown first.
  * While it is on but held up, the notice under the row has the way out. */
@@ -65,6 +67,7 @@ function BreakerFields() {
 }
 
 const SHUTDOWN_PRESETS = [30, 60, 120, 240, 480];
+const SYSTEM_RESTART_HOURS = [8, 24, 48, 72] as const;
 const clock = (ms: number) => fmtDate(ms, { hour: "2-digit", minute: "2-digit" });
 
 /** "1 h 05 min" style, for what is left. */
@@ -375,6 +378,106 @@ export function BreakerRow() {
   return (
     <SettingRow id="breaker">
       <BreakerFields />
+    </SettingRow>
+  );
+}
+
+export function AutoRestartSystemRow() {
+  const { ctx, write, fail, setError } = useRow();
+  const accounts = useAccounts();
+  const [draft, setDraft] = useState<Draft>(() => ctx.s.autoRestartTarget ? draftFor(ctx.s.autoRestartTarget) : EMPTY_DRAFT);
+
+  useEffect(() => {
+    setDraft(ctx.s.autoRestartTarget ? draftFor(ctx.s.autoRestartTarget) : EMPTY_DRAFT);
+  }, [ctx.s.autoRestartTarget]);
+
+  const selected = new Set(ctx.s.autoRestartAccountIds);
+  const saveTarget = async () => {
+    setError(null);
+    try {
+      const target = await resolveTarget(draft, setDraft);
+      if (await write({ autoRestartTarget: target })) setDraft(draftFor(target));
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  return (
+    <SettingRow
+      id="autoRestartSystem"
+      detail={t("settings.autoRestartSystemWarning")}
+      below={ctx.s.autoRestartSystem ? (
+        <div className="set-subs-pad">
+          <div className="set-subs flex flex-col gap-3">
+            <Field label={t("settings.autoRestartHours")}>
+              {({ id }) => (
+                <Select
+                  id={id}
+                  aria-label={t("settings.autoRestartHours")}
+                  value={String(ctx.s.autoRestartHours)}
+                  onChange={(v) => void write({ autoRestartHours: Number(v) })}
+                  options={[
+                    ...(!SYSTEM_RESTART_HOURS.some((hours) => hours === ctx.s.autoRestartHours)
+                      ? [{ value: String(ctx.s.autoRestartHours), label: `${ctx.s.autoRestartHours} h` }]
+                      : []),
+                    ...SYSTEM_RESTART_HOURS.map((hours) => ({ value: String(hours), label: `${hours} h` })),
+                  ]}
+                />
+              )}
+            </Field>
+            <Checkbox
+              checked={ctx.s.autoRestartPlayAfterBoot}
+              onChange={(autoRestartPlayAfterBoot) => void write({ autoRestartPlayAfterBoot })}
+              label={t("settings.autoRestartPlay")}
+            />
+            {ctx.s.autoRestartPlayAfterBoot && (
+              <div className="flex flex-col gap-3">
+                <Field label={t("settings.autoRestartAccounts")}>
+                  {() => (
+                    <div className="flex flex-wrap gap-x-4 gap-y-2">
+                      {accounts.data?.map((account) => (
+                        <Checkbox
+                          key={account.id}
+                          checked={selected.has(account.id)}
+                          onChange={(checked) => {
+                            const ids = ctx.s.autoRestartAccountIds.filter((id) => id !== account.id);
+                            if (checked) ids.push(account.id);
+                            void write({ autoRestartAccountIds: ids });
+                          }}
+                          label={account.alias || account.displayName || account.username}
+                        />
+                      ))}
+                      {accounts.isError && <Button size="sm" onClick={() => void accounts.refetch()}>{t("common.tryAgain")}</Button>}
+                    </div>
+                  )}
+                </Field>
+                <TargetField
+                  id="auto-restart-target"
+                  draft={draft}
+                  setDraft={setDraft}
+                  action={draft.text.trim() ? <Button size="sm" onClick={() => void saveTarget()}>{t("common.save")}</Button> : undefined}
+                />
+                <NumberField
+                  label={t("settings.autoRestartWait")}
+                  unit={t("settings.unit.seconds")}
+                  short={t("settings.unit.s")}
+                  min={1}
+                  max={60}
+                  value={ctx.s.autoRestartPlayDelayS}
+                  onCommit={(autoRestartPlayDelayS) => void write({ autoRestartPlayDelayS })}
+                  onInvalid={setError}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      ) : undefined}
+    >
+      <Switch
+        label={t("settings.autoRestartSystem")}
+        checked={ctx.s.autoRestartSystem}
+        onChange={(autoRestartSystem) => void write({ autoRestartSystem })}
+      />
     </SettingRow>
   );
 }
