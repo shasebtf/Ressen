@@ -13,7 +13,7 @@ use zeroize::Zeroizing;
 use super::{Kdf, master};
 use crate::error::{AppError, Result};
 
-pub const MAGIC: &[u8; 8] = b"RESSENBK1";
+pub const MAGIC: &[u8; 9] = b"RESSENBK1";
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
