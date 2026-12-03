@@ -123,9 +123,9 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   { id: "autoRejoin", place: launching, label: "settings.autoRejoin", hint: "settings.autoRejoinHint", field: "autoRejoin", control: SWITCH, aliases: ["reconnect", "disconnect", "kick"] },
   { id: "autoRestart", place: launching, label: "settings.autoRestart", hint: "settings.autoRestartShort", more: "settings.autoRestartHint", field: "autoRestartOnCrash", control: SWITCH, aliases: ["crash", "hang", "relaunch"] },
   {
-    id: "startupWindowTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,
+    id: "startupJoinTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,
     label: "settings.startupWindowTimeout", hint: "settings.startupWindowTimeoutHint", field: "startupWindowTimeoutS",
-    control: { kind: "number", min: 30, max: 900, step: 15, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["starting", "window", "timeout", "startup", "seconds"],
+    control: { kind: "number", min: 30, max: 900, step: 15, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["starting", "joining", "loading", "window", "timeout", "startup", "seconds"],
   },
   { id: "breaker", place: launching, label: "settings.breaker", more: "settings.breakerHint", field: ["breakerMax", "breakerWindowMin"], control: CUSTOM, aliases: ["breaker", "retries", "tries"] },
   {

@@ -280,7 +280,7 @@ struct Entry {
     hung_polls: u32,
     /// Unix ms a directly followed client began Starting without a window.
     no_window_since: Option<i64>,
-    /// It stayed Starting without a window past the configured startup timeout.
+    /// It stayed Starting without a window or Joining past the configured startup/join timeout.
     startup_stuck: bool,
     /// Ressen gave up restarting it (the crash breaker): its note from then on.
     gave_up: Option<String>,
@@ -1906,22 +1906,26 @@ fn observe(
 }
 
 fn update_startup_window(e: &mut Entry, procs: &dyn Procs, now: i64, timeout_ms: i64) {
-    let starting = e.adopted
+    let loading = e.adopted
         && e.alive
         && !e.facts.in_game
-        && !e.facts.teleporting
         && !e.facts.disconnected
+        && !e.facts.left
         && !e.facts.replaced
         && !e.facts.challenged
         && !e.facts.auth_failed
         && !matches!((e.facts.user_id, e.expected_user), (Some(got), Some(want)) if got != want);
-    if starting && !procs.has_window(e.inst.pid) {
+    let joining = loading && (e.facts.teleporting || e.log.is_some());
+    let no_window_starting = loading && !joining && !procs.has_window(e.inst.pid);
+    let no_window_timed_out = if no_window_starting {
         let since = *e.no_window_since.get_or_insert(now);
-        e.startup_stuck = now.saturating_sub(since) >= timeout_ms;
+        now.saturating_sub(since) >= timeout_ms
     } else {
         e.no_window_since = None;
-        e.startup_stuck = false;
-    }
+        false
+    };
+    let joining_timed_out = joining && e.loading_since.is_some_and(|since| now.saturating_sub(since) >= timeout_ms);
+    e.startup_stuck = no_window_timed_out || joining_timed_out;
 }
 
 fn adopt(e: &mut Entry, p: ProcInfo, taken: &mut Vec<u32>) {
@@ -3167,6 +3171,33 @@ mod tests {
         entries[0].facts.challenged = true;
         update_startup_window(&mut entries[0], &procs, start + 1_000 + timeout_ms + 1, timeout_ms);
         assert!(!entries[0].startup_stuck, "a human check isn't a hung launch");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_joining_client_with_a_window_times_out_when_loading_stalls() {
+        let dir = temp_dir();
+        let start = now_ms();
+        let secs = (start / 1000) as u64;
+        let t = Tracker::new();
+        let timeout_ms = 45_000;
+        t.set_startup_window_timeout_s((timeout_ms / 1_000) as u32);
+        let id = t.register(&info(100, start, false), target()).id;
+        let procs = Fake::new(&[(100, secs)]);
+        procs.set_windows(&[100]);
+        let log = dir.join("0.744.0.7441080_20261024T120000Z_Player_ABCDE_last.log");
+        append(&log, &[btid_line(BTID)]);
+        let poll = |at| t.poll(Some(&dir), &procs, &user_of, at);
+
+        poll(start + 1_000);
+        assert_eq!(state(&t, &id), (Joining, None, 100));
+        poll(start + 1_000 + timeout_ms - 1);
+        assert_eq!(state(&t, &id), (Joining, None, 100));
+        poll(start + 1_000 + timeout_ms);
+        assert_eq!(state(&t, &id), (Joining, note(HUNG), 100));
+        let rejoins = t.take_rejoins();
+        assert_eq!(rejoins.len(), 1);
+        assert_eq!(rejoins[0].cause, CrashKind::Hang);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

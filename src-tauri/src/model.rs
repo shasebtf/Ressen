@@ -333,12 +333,12 @@ pub struct Settings {
     /// Relaunch a client Roblox disconnects (kicked, server shut down, connection lost; not the
     /// player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
     pub auto_rejoin: bool,
-    /// Relaunch a client that ended without Ressen closing it, stopped responding, or stayed
-    /// Starting without a window past `startup_window_timeout_s` (a window closed by hand looks
-    /// the same, so it is opt-in), within the breaker.
+    /// Relaunch a client that ended without Ressen closing it, stopped responding, stayed
+    /// Starting without a window or Joining past `startup_window_timeout_s` (a window closed by hand
+    /// looks the same, so it is opt-in), within the breaker.
     pub auto_restart_on_crash: bool,
-    /// Seconds a directly followed client may stay Starting or Joining without a window before
-    /// Auto-restart treats it as hung (30..=900).
+    /// Seconds a directly followed client may stay Starting without a window or Joining before
+    /// Auto-restart treats it as hung, even if its window is visible (30..=900).
     pub startup_window_timeout_s: u32,
     /// Crash breaker: at most this many rejoins and restarts of one account (1..=20) ...
     pub breaker_max: u32,
