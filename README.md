@@ -24,13 +24,29 @@ uninstaller leaves that folder alone: delete it yourself.
 
 <br>
 
-## ⚖️ License
+## License
 
 [MIT](LICENSE). The license covers the code, not the Ressen name or logo.
 
 <br>
 
-## 📜 Disclaimer
+## For Developers
+
+If you want to build Ressen yourself.
+Fork the repository, in your repository go to the **Actions** tab and choose Build Installer 
+or Build Portable depending on your needs. Then click **Run workflow**. This will build the project 
+and create an artifact called `Ressen-Installer-<version>.exe` or `Ressen-Portable-<version>.zip`.
+You can download the artifact at the bottom of the workflow page.
+You can also build it locally using Visual Studio.
+This is the same as the official release, but you can modify the code and build your own version.
+
+> [!NOTE]
+> Make sure to change the name and branding if you plan to distribute it,
+> as the MIT license does not cover the Ressen name or logo.
+
+<br>
+
+## Disclaimer
 
 Russen is an independent project, not affiliated with or endorsed by Roblox Corporation. Use it only
 with accounts you own. Roblox doesn't officially support running several clients at once and may
