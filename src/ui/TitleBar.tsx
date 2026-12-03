@@ -36,7 +36,7 @@ export function useMaximized(win: Window) {
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
-    // Resize fires every frame of a drag or the start-up grow: ask once it settles.
+    // Resize fires throughout a drag or maximize: ask once it settles.
     let timer = 0;
     const ask = () => void win.isMaximized().then(setMaximized, () => {});
     const sync = () => {
@@ -52,25 +52,4 @@ export function useMaximized(win: Window) {
   }, [win]);
 
   return maximized;
-}
-
-/** The window's 1px edge: the accent while Ressen has the focus, a faint line when it hasn't, none
- * when maximized. Above everything, the splash included. */
-export function WindowEdge() {
-  const maximized = useMaximized(useMemo(() => getCurrentWindow(), []));
-  const [focused, setFocused] = useState(() => document.hasFocus());
-
-  useEffect(() => {
-    const onFocus = () => setFocused(true);
-    const onBlur = () => setFocused(false);
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("blur", onBlur);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("blur", onBlur);
-    };
-  }, []);
-
-  if (maximized) return null;
-  return <div className={`window-edge ${focused ? "focused" : ""}`} aria-hidden="true" />;
 }

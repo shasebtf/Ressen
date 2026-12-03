@@ -57,6 +57,8 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "A limpeza da área de transferência precisa ser entre 5 e 300 segundos.",
   "Cache time must be between 1 minute and 24 hours.": "O tempo de cache precisa ser entre 1 minuto e 24 horas.",
   "The restart limit must be between 1 and 20.": "O limite de reinícios precisa ser entre 1 e 20.",
+  "Restart interval minutes must be between 0 and 59.": "Os minutos do intervalo de reinício precisam estar entre 0 e 59.",
+  "The restart interval must be at least one minute.": "O intervalo de reinício precisa ser de pelo menos um minuto.",
   "The no-window startup timeout must be between 30 and 900 seconds.": "O tempo limite de início sem janela precisa ser entre 30 e 900 segundos.",
   "The restart window must be between 1 minute and 4 hours.": "A janela de reinícios precisa ser entre 1 minuto e 4 horas.",
   "The close grace must be between 1 and 60 seconds.": "O tempo para fechar precisa ser entre 1 e 60 segundos.",

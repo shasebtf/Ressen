@@ -67,7 +67,7 @@ function BreakerFields() {
 }
 
 const SHUTDOWN_PRESETS = [30, 60, 120, 240, 480];
-const SYSTEM_RESTART_HOURS = [8, 24, 48, 72] as const;
+const SYSTEM_RESTART_MAX_DAYS = Math.floor(0xffff_ffff / 24) - 1;
 const clock = (ms: number) => fmtDate(ms, { hour: "2-digit", minute: "2-digit" });
 
 /** "1 h 05 min" style, for what is left. */
@@ -419,20 +419,43 @@ function AutoRestartSystemDetails() {
     <div className="set-subs-pad">
       <div className="set-subs flex flex-col gap-3">
         <Field label={t("settings.autoRestartHours")}>
-          {({ id }) => (
-            <Select
-              id={id}
-              aria-label={t("settings.autoRestartHours")}
-              value={String(ctx.s.autoRestartHours)}
-              onChange={(v) => void write({ autoRestartHours: Number(v) })}
-              options={[
-                ...(!SYSTEM_RESTART_HOURS.some((hours) => hours === ctx.s.autoRestartHours)
-                  ? [{ value: String(ctx.s.autoRestartHours), label: `${ctx.s.autoRestartHours} h` }]
-                  : []),
-                ...SYSTEM_RESTART_HOURS.map((hours) => ({ value: String(hours), label: `${hours} h` })),
-              ]}
-            />
-          )}
+          {() => {
+            const days = Math.floor(ctx.s.autoRestartHours / 24);
+            const hours = ctx.s.autoRestartHours % 24;
+            const saveHours = (nextDays: number, nextHours: number) =>
+              void write({ autoRestartHours: nextDays * 24 + nextHours });
+            return (
+              <span className="flex flex-wrap items-center gap-3">
+                <NumberField
+                  name={`${t("settings.autoRestartHours")}, ${t("settings.unit.days")}`}
+                  unit={t("settings.unit.days")}
+                  short="d"
+                  min={0}
+                  max={SYSTEM_RESTART_MAX_DAYS}
+                  value={days}
+                  onCommit={(nextDays) => saveHours(nextDays, hours)}
+                />
+                <NumberField
+                  name={`${t("settings.autoRestartHours")}, ${t("settings.unit.hours")}`}
+                  unit={t("settings.unit.hours")}
+                  short={t("settings.unit.h")}
+                  min={0}
+                  max={23}
+                  value={hours}
+                  onCommit={(nextHours) => saveHours(days, nextHours)}
+                />
+                <NumberField
+                  name={`${t("settings.autoRestartHours")}, ${t("settings.unit.minutes")}`}
+                  unit={t("settings.unit.minutes")}
+                  short={t("settings.unit.min")}
+                  min={0}
+                  max={59}
+                  value={ctx.s.autoRestartMinutes}
+                  onCommit={(autoRestartMinutes) => void write({ autoRestartMinutes })}
+                />
+              </span>
+            );
+          }}
         </Field>
         <Checkbox
           checked={ctx.s.autoRestartPlayAfterBoot}

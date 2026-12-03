@@ -85,12 +85,13 @@ let settings: Settings = {
   theme: "dark", accent: "", look: { base: "dark", colors: {} }, corners: 100, backgroundDim: 60, backgroundMotion: "focused", density: "detailed", autoLockMinutes: 15, lockOnSessionLock: true, clipboardClearSeconds: 30, cacheMinutes: 10,
   multiInstance: true, protectSharedLogin: true, launchDelayMs: 6000, autoRejoinDelayMs: 15000, autoRejoin: false, autoRestartOnCrash: false, startupWindowTimeoutS: 180,
   breakerMax: 3, breakerWindowMin: 10, closeGraceS: 5, launchArgs: "", closeToTray: false,
-  autoRestartSystem: false, autoRestartHours: 8, autoRestartPlayAfterBoot: false, autoRestartPlayDelayS: 30, autoRestartAccountIds: [], autoRestartTarget: null,
+  autoRestartSystem: false, autoRestartHours: 8, autoRestartMinutes: 0, autoRestartPlayAfterBoot: false, autoRestartPlayDelayS: 30, autoRestartAccountIds: [], autoRestartTarget: null,
   memRestartMb: 0, memThrottle: { mb: 0, cpuCap: 10 }, trimEveryMin: 0, autoSpread: false, fairCap: false,
   adaptive: { enabled: false, background: { cpuCap: 25, eco: true, trimEveryMin: null, affinity: null } }, bandwidthKbps: 0,
   antiAfk: { enabled: false, intervalMin: 15 },
   discord: { crash: true, hang: true, memRestart: true, disconnect: true, restart: true, breaker: true, batchDone: true, launch: false, signIn: true, throttle: false, update: true, pc: false, statusEveryMin: 0, ping: "", pingLevel: "urgent" },
-  autoUpdate: false, selfUpdate: true, tabLayout: "top", discordPresence: true, discordRpc: { showGame: true, showCount: true, showElapsed: true, showButtons: true, customDetails: "", customState: "", activity: "playing", statusText: "app", image: "logo", imageUrl: "", imageText: "", idleDetails: "", idleState: "", onlyInGame: false, button1Label: "", button1Url: "", button2Label: "", button2Url: "" }, onlineCount: true, news: true, restartEveryH: 0, closeAfterH: 0, showSponsor: true, signInWatch: true, toggleHotkey: "", tileHotkey: "", minimizeHotkey: "", minimizeOnLaunch: false, microWidth: 320, microHeight: 240, tinyOnLaunch: false, panicHotkey: "", cleanLogs: false, fpsCap: 0, lowGraphics: true, skipSplash: false, seasonal: true, protectMain: true, muteOnLaunch: false, windowLayout: "off", layoutMonitor: "", keepSpots: false, lighterRendering: true, renderFlags: { msaa: "x1", texture: "lowest", mode: "default", graySky: false, noGrass: true, lowestFrm: true, pauseVoxelizer: false },
+  autoUpdate: false, selfUpdate: true, tabLayout: "top", discordPresence: true, discordRpc: { showGame: true, showCount: true, showElapsed: true, showButtons: true, customDetails: "", customState: "", activity: "playing", statusText: "app", image: "logo", imageUrl: "", imageText: "", idleDetails: "", idleState: "", onlyInGame: false, button1Label: "", button1Url: "", button2Label: "", button2Url: "" }, onlineCount: true, news: true, restartEveryH: 0, closeAfterH: 0, showSponsor: true, signInWatch: true, toggleHotkey: "", tileHotkey: "", minimizeHotkey: "", minimizeOnLaunch: false, microWidth: 320, microHeight: 240, tinyOnLaunch: false, panicHotkey: "", cleanLogs: false, fpsCap: 0, lowGraphics: true, seasonal: true,
+protectMain: true, muteOnLaunch: false, windowLayout: "off", layoutMonitor: "", keepSpots: false, lighterRendering: true, renderFlags: { msaa: "x1", texture: "lowest", mode: "default", graySky: false, noGrass: true, lowestFrm: true, pauseVoxelizer: false },
   askBrowserLinks: false, customFlags: {}, customFlagsScope: "global", lockPurchases: true, rolimonsValues: false,
   allowPublicNetworks: true, language: "", modsOn: true, modsAck: false, onboarded: false,
   remote: { enabled: false, pcName: "", blockOnPublicNetwork: false, relayUrl: "wss://remote.ressen.dev/ws/remote", allowViewPreviews: true },
@@ -852,8 +853,6 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       if (normalCode(args.code).length !== 9) return fail("invalid", "That isn't a recovery code.");
       return null;
     case "app_activity":
-      return null;
-    case "splash_done":
       return null;
 
     case "accounts_list":

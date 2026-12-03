@@ -103,13 +103,9 @@ launchArgs: string,
  */
 closeToTray: boolean, 
 /**
- * Open at full size, without the start-up animation (`splash`); from the next start.
+ * From November 30 to January 6: the snowflake logo and light snow behind the app.
  */
-skipSplash: boolean, 
-/**
- * From November 30 to January 6: the snowflake logo, the snowy start-up and light snow behind the app.
- */
-seasonal: boolean, 
+seasonal: boolean,
 /**
  * Select-all (accounts list, launch picker) leaves the MAIN account out.
  */
@@ -204,13 +200,17 @@ restartEveryH: number,
  */
 closeAfterH: number,
 /**
- * Restart Windows at this repeating interval (hours); off by default.
+ * Restart Windows at this repeating interval (hours and minutes); off by default.
  */
 autoRestartSystem: boolean,
 /**
- * Reboot interval, chosen from 8, 24, 48 or 72 hours.
+ * Reboot interval's hour total; 8 hours by default, preserving settings from older versions.
  */
 autoRestartHours: number,
+/**
+ * Additional reboot interval minutes (0..=59).
+ */
+autoRestartMinutes: number,
 /**
  * After a system reboot, launch the configured accounts and target.
  */

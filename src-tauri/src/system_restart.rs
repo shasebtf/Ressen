@@ -15,6 +15,21 @@ const RUN_ONCE_VALUE: &str = "RessenSystemRestart";
 const AUTO_RESTART_AT_KEY: &str = "auto_restart_at";
 pub const STARTUP_ARG: &str = "--ressen-system-restarted";
 
+fn restart_interval_seconds(hours: u32, minutes: u32) -> Result<u64> {
+    if minutes > 59 {
+        return Err(AppError::Invalid(tr!(
+            "Restart interval minutes must be between 0 and 59."
+        )));
+    }
+    let seconds = u64::from(hours) * 3600 + u64::from(minutes) * 60;
+    if seconds < 60 {
+        return Err(AppError::Invalid(tr!(
+            "The restart interval must be at least one minute."
+        )));
+    }
+    Ok(seconds)
+}
+
 fn run_once(enabled: bool) -> Result<()> {
     let key = HSTRING::from(RUN_ONCE_KEY);
     let name = HSTRING::from(RUN_ONCE_VALUE);
@@ -58,11 +73,8 @@ pub fn configure(app: &AppHandle, settings: &Settings) -> Result<()> {
     let state = app.state::<App>();
     let previous = state.db.setting_value(AUTO_RESTART_AT_KEY)?;
     if settings.auto_restart_system {
-        if !(1..=7 * 24).contains(&settings.auto_restart_hours) {
-            return Err(AppError::Invalid(tr!(
-                "The timer must be off (0) or 1 to 168 hours."
-            )));
-        }
+        let seconds =
+            restart_interval_seconds(settings.auto_restart_hours, settings.auto_restart_minutes)?;
         if !(1..=60).contains(&settings.auto_restart_play_delay_s) {
             return Err(AppError::Invalid(tr!(
                 "The close grace must be between 1 and 60 seconds."
@@ -89,7 +101,6 @@ pub fn configure(app: &AppHandle, settings: &Settings) -> Result<()> {
             }
         }
         run_once(true)?;
-        let seconds = settings.auto_restart_hours.saturating_mul(3600);
         let (code, text) = crate::commands::shutdown_exe(&["/r", "/t", &seconds.to_string()])?;
         if code != 0 {
             if previous.is_none()
@@ -104,7 +115,7 @@ pub fn configure(app: &AppHandle, settings: &Settings) -> Result<()> {
                 text = text
             )));
         }
-        let deadline = crate::commands::now_ms() + i64::from(seconds) * 1000;
+        let deadline = crate::commands::now_ms() + seconds as i64 * 1000;
         if let Err(e) = state
             .db
             .set_setting_value(AUTO_RESTART_AT_KEY, Some(&deadline.to_string()))
@@ -230,4 +241,21 @@ pub fn play_deadline(
 ) -> Option<tokio::time::Instant> {
     (startup && settings.auto_restart_system && settings.auto_restart_play_after_boot)
         .then(|| started_at + Duration::from_secs(u64::from(settings.auto_restart_play_delay_s)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::restart_interval_seconds;
+
+    #[test]
+    fn system_restart_interval_accepts_days_hours_and_minutes() {
+        assert_eq!(restart_interval_seconds(8, 0).unwrap(), 8 * 60 * 60);
+        assert_eq!(
+            restart_interval_seconds(44, 30).unwrap(),
+            24 * 60 * 60 + 20 * 60 * 60 + 30 * 60
+        );
+        assert_eq!(restart_interval_seconds(0, 1).unwrap(), 60);
+        assert!(restart_interval_seconds(0, 0).is_err());
+        assert!(restart_interval_seconds(1, 60).is_err());
+    }
 }

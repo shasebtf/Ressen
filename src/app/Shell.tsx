@@ -17,7 +17,6 @@ import { draftFor, EMPTY_DRAFT, type Draft } from "../features/launch/target";
 import type { SettingsArea } from "../features/settings/areas";
 import { jumpTo } from "../features/settings/jumpTo";
 import { SeasonSnow } from "../features/season/Snow";
-import { useSplashPhase } from "../features/splash/phase";
 import { Onboarding, useOnboardingOpen } from "../features/onboarding/Onboarding";
 import { markSeenThisRun, onReplay, opensOnItsOwn, QA, seenThisRun } from "../features/onboarding/qa";
 import { Tour } from "../features/onboarding/Tour";
@@ -103,9 +102,8 @@ export function Shell({ vault, settings, islandSlot }: { vault: VaultStatus; set
   const [browseAsk, setBrowseAsk] = useState<(BrowseRequest & { n: number }) | null>(null);
   const [adding, setAdding] = useState(false);
   const [addOn, setAddOn] = useState<AddTab>("login");
-  const phase = useSplashPhase();
   const setSettings = useSetSettings({ quiet: true });
-  const [onboarding, setOnboarding] = useOnboardingOpen(phase === "gone" && !!accounts.data, () => opensOnItsOwn(QA, settings.onboarded, accounts.data?.length ?? 0, seenThisRun()));
+  const [onboarding, setOnboarding] = useOnboardingOpen(!!accounts.data, () => opensOnItsOwn(QA, settings.onboarded, accounts.data?.length ?? 0, seenThisRun()));
   const [touring, setTouring] = useState(false);
   useEffect(() => onReplay(() => setOnboarding(true)), [setOnboarding]);
   useEffect(() => {
@@ -329,9 +327,8 @@ export function Shell({ vault, settings, islandSlot }: { vault: VaultStatus; set
   return (
     <div className="shell">
       <span className="sr-only" aria-live="polite">{viewName}</span>
-      {phase !== "play" && <SeasonSnow />}
+      <SeasonSnow />
       {islandSlot &&
-        phase !== "play" &&
         createPortal(<Island model={model} live={<LiveActivities accounts={accounts.data} settings={settings} onPick={launchAs} />} />, islandSlot)}
       {/* Where a launch button's pill flies from into the island; outlives the view that launched. */}
       <LaunchFlight />

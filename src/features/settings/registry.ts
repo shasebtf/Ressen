@@ -138,7 +138,7 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   },
   {
     id: "autoRestartSystem", place: launching, label: "settings.autoRestartSystem", hint: "settings.autoRestartSystemHint",
-    field: ["autoRestartSystem", "autoRestartHours", "autoRestartPlayAfterBoot", "autoRestartPlayDelayS", "autoRestartAccountIds", "autoRestartTarget"],
+    field: ["autoRestartSystem", "autoRestartHours", "autoRestartMinutes", "autoRestartPlayAfterBoot", "autoRestartPlayDelayS", "autoRestartAccountIds", "autoRestartTarget"],
     control: CUSTOM, aliases: ["windows", "pc", "computer", "reboot", "restart", "after boot"],
   },
   { id: "antiAfk", place: launching, label: "settings.antiAfk", hint: "settings.antiAfkShort", more: ["settings.antiAfkHint", "settings.antiAfkHowHint"], field: "antiAfk.enabled", control: SWITCH, aliases: ["afk", "idle", "kick"] },
@@ -202,7 +202,6 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
     hint: () => ({ on: "settings.motionHintOn", reduced: "settings.motionHintReduced", off: "settings.motionHintOff" } as const)[motionPreference()],
   },
   { id: "closeToTray", place: appearance, label: "settings.closeToTray", hint: "settings.closeToTrayHint", field: "closeToTray", control: SWITCH, aliases: ["minimize", "hide"] },
-  { id: "skipSplash", place: appearance, label: "settings.skipSplash", hint: "settings.skipSplashHint", field: "skipSplash", control: SWITCH, aliases: ["intro", "startup", "animation"] },
   { id: "seasonal", place: appearance, label: "settings.seasonal", hint: "settings.seasonalHint", field: "seasonal", control: SWITCH, aliases: ["christmas", "winter", "snow", "holiday", "festive", "december"] },
 
   {

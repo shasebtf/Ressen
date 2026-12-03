@@ -158,8 +158,6 @@ export const api = {
   vaultRecoverySave: (path: string, code: string) => invoke<void>("vault_recovery_save", { path, code }),
   vaultRecoveryCopy: (code: string) => invoke<void>("vault_recovery_copy", { code }),
   appActivity: () => invoke<void>("app_activity"),
-  /** The splash reached its grow: resolves once the window has grown into the app. */
-  splashDone: () => invoke<void>("splash_done"),
 
   accountsList: () => invoke<AccountSummary[]>("accounts_list"),
   /** [account id, Robux] as each info panel last read it; nothing is asked of Roblox. */

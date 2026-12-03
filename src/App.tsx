@@ -10,19 +10,17 @@ import { DonateDialog } from "./features/donate/DonateDialog";
 import { HallOfFameDialog } from "./features/hallOfFame/HallOfFameDialog";
 import { PublicNetworkBanner } from "./features/settings/PublicNetworkBanner";
 import { resetLaunches } from "./features/launch/launchQueue";
-import { Splash } from "./features/splash/Splash";
 import { RecoveryCodeHost } from "./features/vault/recoveryCode";
 import { UnlockScreen, type LockReason } from "./features/vault/UnlockScreen";
 import { t, useLang } from "./i18n";
 import { Announcer } from "./ui/a11y";
 import { MotionRoot } from "./ui/motion";
 import { Dialog } from "./ui/Dialog";
-import { TitleBar, WindowEdge } from "./ui/TitleBar";
+import { TitleBar } from "./ui/TitleBar";
 import { LoadFailed, toast, toastError, Toaster } from "./ui/Toast";
 import { TooltipHost } from "./ui/Tooltip";
 
-// The start shows the splash or the unlock screen first: the shell (every view) loads alongside,
-// asked for now rather than at unlock.
+// The shell (every view) loads alongside startup, asked for now rather than at unlock.
 const shellChunk = import("./app/Shell");
 const Shell = lazy(() => shellChunk.then((m) => ({ default: m.Shell })));
 
@@ -32,8 +30,6 @@ export default function App() {
       <MotionRoot>
         <Root />
         <Toaster />
-        <Splash />
-        <WindowEdge />
         <TooltipHost />
         <Announcer />
       </MotionRoot>

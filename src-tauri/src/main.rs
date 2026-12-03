@@ -240,30 +240,24 @@ fn remove_old_db(data_dir: &Path, old: &Path) -> bool {
 }
 
 /// `hidden`: built in the tray (Ressen started by a Play click on roblox.com).
-fn main_window(app: &AppHandle, data_dir: &Path, skip_splash: bool, seasonal: bool, hidden: bool) -> std::result::Result<(), String> {
+fn main_window(app: &AppHandle, data_dir: &Path, seasonal: bool, hidden: bool) -> std::result::Result<(), String> {
     let failed = |e: tauri::Error| -> ! {
         log::error!("main window failed: {e}");
         // Keep the raw Tauri error in ressen.log and offer a direct WebView2 download prompt.
         fatal_webview2()
     };
-    // The dark theme's --ground (src/styles/tokens.css) in either theme: the splash is dark, and
-    // this is what shows before the UI paints and while the window grows.
+    // Match the dark theme before the UI paints, avoiding a bright flash on startup.
     let bg = Color(10, 10, 10, 255);
 
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Ressen")
         .inner_size(splash::DEFAULT.0, splash::DEFAULT.1)
-        // The minimum size is set once the splash has grown (`splash`); shown by it too.
         .visible(false)
         .decorations(false)
         .background_color(bg)
         // The UI's own WebView2 profile; never used for roblox.com.
         .data_directory(data_dir.join("webview"))
         .on_navigation(in_app);
-    // The splash decides before any setting could reach the UI.
-    if skip_splash || hidden {
-        builder = builder.initialization_script("window.__RESSEN_SKIP_SPLASH = true;");
-    }
     if seasonal {
         builder = builder.initialization_script("window.__RESSEN_SEASONAL = true;");
     }
@@ -275,7 +269,7 @@ fn main_window(app: &AppHandle, data_dir: &Path, skip_splash: bool, seasonal: bo
         Err(e) => failed(e),
     };
     webview::log_process_failures(&w);
-    if let Err(e) = splash::start(app, &w, skip_splash, hidden) {
+    if let Err(e) = splash::start(&w, hidden) {
         failed(e);
     }
     if hidden {
@@ -591,13 +585,12 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
     }
     // Before anything else is started, so a newer Ressen is offered as soon as possible.
     self_update::spawn(app.handle().clone());
-    app.manage(splash::Pending::default());
     if quiet {
         // In the tray, once that client is up: WebView2 starting alongside nearly doubled its start-up.
-        let (handle, dir, skip, seasonal) = (app.handle().clone(), data_dir.to_owned(), settings.skip_splash, settings.seasonal);
+        let (handle, dir, seasonal) = (app.handle().clone(), data_dir.to_owned(), settings.seasonal);
         tauri::async_runtime::spawn(async move {
             launcher::links::started().await;
-            if let Err(message) = main_window(&handle, &dir, skip, seasonal, true) {
+            if let Err(message) = main_window(&handle, &dir, seasonal, true) {
                 fatal(&message);
             }
             if system_restart_boot {
@@ -607,7 +600,7 @@ fn init(app: &TauriApp, data_dir: &Path, moved_from: Option<&Path>) -> std::resu
             }
         });
     } else {
-        main_window(app.handle(), data_dir, settings.skip_splash, settings.seasonal, false)?;
+        main_window(app.handle(), data_dir, settings.seasonal, false)?;
         if system_restart_boot {
             system_restart::start_from_existing(app.handle());
         } else {
@@ -846,7 +839,7 @@ fn main() {
                 })
                 .build(),
         )
-        // "main" is restored by `splash::start`, which shows it small first.
+        // "main" is restored by `splash::start` before the window is shown.
         .plugin(tauri_plugin_window_state::Builder::new().with_filter(|label| label == "main").skip_initial_state("main").build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -869,7 +862,6 @@ fn main() {
             commands::vault_recovery_save,
             commands::vault_recovery_copy,
             commands::app_activity,
-            splash::splash_done,
             commands::accounts_list,
             commands::account_add_cookie,
             commands::accounts_import_cookies,

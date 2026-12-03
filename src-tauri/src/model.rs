@@ -350,9 +350,7 @@ pub struct Settings {
     pub launch_args: String,
     /// Closing the window hides it; the tray icon brings it back or quits.
     pub close_to_tray: bool,
-    /// Open at full size, without the start-up animation (`splash`); from the next start.
-    pub skip_splash: bool,
-    /// From November 30 to January 6: the snowflake logo, the snowy start-up and light snow behind the app.
+    /// From November 30 to January 6: the snowflake logo and light snow behind the app.
     pub seasonal: bool,
     /// Select-all (accounts list, launch picker) leaves the MAIN account out.
     pub protect_main: bool,
@@ -409,10 +407,12 @@ pub struct Settings {
     /// Close each client once its account's run has lasted this many hours (0: off, else 1..=168);
     /// a rejoin or restart goes on with the same run. Same exceptions.
     pub close_after_h: u32,
-    /// Restart Windows at this repeating interval (hours); off by default.
+    /// Restart Windows at this repeating interval; off by default.
     pub auto_restart_system: bool,
-    /// Reboot interval, chosen from 8, 24, 48 or 72 hours.
+    /// Reboot interval's hour total, also preserving settings saved by older versions.
     pub auto_restart_hours: u32,
+    /// Additional reboot interval minutes (0..=59).
+    pub auto_restart_minutes: u32,
     /// After a system reboot, launch the configured accounts and target.
     pub auto_restart_play_after_boot: bool,
     /// Wait after Ressen opens before the post-reboot launch (seconds).
@@ -974,7 +974,6 @@ impl Default for Settings {
             close_grace_s: 3,
             launch_args: String::new(),
             close_to_tray: false,
-            skip_splash: false,
             seasonal: true,
             protect_main: true,
             mute_on_launch: false,
@@ -1000,6 +999,7 @@ impl Default for Settings {
             close_after_h: 0,
             auto_restart_system: false,
             auto_restart_hours: 8,
+            auto_restart_minutes: 0,
             auto_restart_play_after_boot: false,
             auto_restart_play_delay_s: 30,
             auto_restart_account_ids: Vec::new(),
@@ -1085,8 +1085,6 @@ pub struct SettingsPatch {
     #[ts(optional)]
     pub close_to_tray: Option<bool>,
     #[ts(optional)]
-    pub skip_splash: Option<bool>,
-    #[ts(optional)]
     pub seasonal: Option<bool>,
     #[ts(optional)]
     pub protect_main: Option<bool>,
@@ -1134,6 +1132,8 @@ pub struct SettingsPatch {
     pub auto_restart_system: Option<bool>,
     #[ts(optional)]
     pub auto_restart_hours: Option<u32>,
+    #[ts(optional)]
+    pub auto_restart_minutes: Option<u32>,
     #[ts(optional)]
     pub auto_restart_play_after_boot: Option<bool>,
     #[ts(optional)]

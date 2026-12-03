@@ -4022,7 +4022,9 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
     let change = s.db.settings_change();
     let mut v = s.db.settings()?;
     let old_settings = v.clone();
-    let restart_schedule_changed = patch.auto_restart_system.is_some() || patch.auto_restart_hours.is_some();
+    let restart_schedule_changed = patch.auto_restart_system.is_some()
+        || patch.auto_restart_hours.is_some()
+        || patch.auto_restart_minutes.is_some();
     apply_performance(&mut v, &patch)?;
     if let Some(t) = patch.theme { v.theme = t }
     if let Some(l) = &patch.language {
@@ -4118,7 +4120,6 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
     if let Some(o) = patch.onboarded { v.onboarded = o }
     if let Some(l) = patch.tab_layout { v.tab_layout = l }
     if let Some(c) = patch.close_to_tray { v.close_to_tray = c }
-    if let Some(s) = patch.skip_splash { v.skip_splash = s }
     if let Some(s) = patch.seasonal { v.seasonal = s }
     if let Some(p) = patch.protect_main { v.protect_main = p }
     if let Some(m) = patch.mute_on_launch { v.mute_on_launch = m }
@@ -4178,11 +4179,12 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         }
     }
     if let Some(on) = patch.auto_restart_system { v.auto_restart_system = on }
-    if let Some(h) = patch.auto_restart_hours {
-        if !(1..=7 * 24).contains(&h) {
-            return Err(AppError::Invalid(tr!("The timer must be off (0) or 1 to 168 hours.")));
+    if let Some(h) = patch.auto_restart_hours { v.auto_restart_hours = h }
+    if let Some(m) = patch.auto_restart_minutes {
+        if m > 59 {
+            return Err(AppError::Invalid(tr!("Restart interval minutes must be between 0 and 59.")));
         }
-        v.auto_restart_hours = h;
+        v.auto_restart_minutes = m;
     }
     if let Some(on) = patch.auto_restart_play_after_boot { v.auto_restart_play_after_boot = on }
     if let Some(delay) = patch.auto_restart_play_delay_s {
@@ -4472,6 +4474,7 @@ nothing here
         assert_eq!(patch.startup_window_timeout_s, Some(180));
         assert_eq!(patch.auto_restart_system, Some(false));
         assert_eq!(patch.auto_restart_hours, Some(8));
+        assert_eq!(patch.auto_restart_minutes, Some(0));
         assert_eq!(patch.auto_restart_play_after_boot, Some(false));
         assert_eq!(patch.auto_restart_play_delay_s, Some(30));
         assert_eq!(patch.auto_restart_account_ids, Some(Vec::new()));

@@ -48,6 +48,8 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Panonun temizlenmesi 5 ile 300 saniye arasında olmalı.",
   "Cache time must be between 1 minute and 24 hours.": "Önbellek süresi 1 dakika ile 24 saat arasında olmalı.",
   "The restart limit must be between 1 and 20.": "Yeniden başlatma sınırı 1 ile 20 arasında olmalı.",
+  "Restart interval minutes must be between 0 and 59.": "Yeniden başlatma aralığının dakika değeri 0 ile 59 arasında olmalı.",
+  "The restart interval must be at least one minute.": "Yeniden başlatma aralığı en az bir dakika olmalı.",
   "The no-window startup timeout must be between 30 and 900 seconds.": "Penceresiz başlangıç zaman aşımı 30 ile 900 saniye arasında olmalı.",
   "The restart window must be between 1 minute and 4 hours.": "Yeniden başlatma süresi 1 dakika ile 4 saat arasında olmalı.",
   "The close grace must be between 1 and 60 seconds.": "Kapanma payı 1 ile 60 saniye arasında olmalı.",
