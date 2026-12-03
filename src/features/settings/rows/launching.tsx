@@ -382,7 +382,18 @@ export function BreakerRow() {
   );
 }
 
-export function AutoRestartSystemRow() {
+function AutoRestartSystemControl() {
+  const { ctx, write } = useRow();
+  return (
+    <Switch
+      label={t("settings.autoRestartSystem")}
+      checked={ctx.s.autoRestartSystem}
+      onChange={(autoRestartSystem) => void write({ autoRestartSystem })}
+    />
+  );
+}
+
+function AutoRestartSystemDetails() {
   const { ctx, write, fail, setError } = useRow();
   const accounts = useAccounts();
   const [draft, setDraft] = useState<Draft>(() => ctx.s.autoRestartTarget ? draftFor(ctx.s.autoRestartTarget) : EMPTY_DRAFT);
@@ -402,82 +413,84 @@ export function AutoRestartSystemRow() {
     }
   };
 
+  if (!ctx.s.autoRestartSystem) return null;
+
+  return (
+    <div className="set-subs-pad">
+      <div className="set-subs flex flex-col gap-3">
+        <Field label={t("settings.autoRestartHours")}>
+          {({ id }) => (
+            <Select
+              id={id}
+              aria-label={t("settings.autoRestartHours")}
+              value={String(ctx.s.autoRestartHours)}
+              onChange={(v) => void write({ autoRestartHours: Number(v) })}
+              options={[
+                ...(!SYSTEM_RESTART_HOURS.some((hours) => hours === ctx.s.autoRestartHours)
+                  ? [{ value: String(ctx.s.autoRestartHours), label: `${ctx.s.autoRestartHours} h` }]
+                  : []),
+                ...SYSTEM_RESTART_HOURS.map((hours) => ({ value: String(hours), label: `${hours} h` })),
+              ]}
+            />
+          )}
+        </Field>
+        <Checkbox
+          checked={ctx.s.autoRestartPlayAfterBoot}
+          onChange={(autoRestartPlayAfterBoot) => void write({ autoRestartPlayAfterBoot })}
+          label={t("settings.autoRestartPlay")}
+        />
+        {ctx.s.autoRestartPlayAfterBoot && (
+          <div className="flex flex-col gap-3">
+            <Field label={t("settings.autoRestartAccounts")}>
+              {() => (
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
+                  {accounts.data?.map((account) => (
+                    <Checkbox
+                      key={account.id}
+                      checked={selected.has(account.id)}
+                      onChange={(checked) => {
+                        const ids = ctx.s.autoRestartAccountIds.filter((id) => id !== account.id);
+                        if (checked) ids.push(account.id);
+                        void write({ autoRestartAccountIds: ids });
+                      }}
+                      label={account.alias || account.displayName || account.username}
+                    />
+                  ))}
+                  {accounts.isError && <Button size="sm" onClick={() => void accounts.refetch()}>{t("common.tryAgain")}</Button>}
+                </div>
+              )}
+            </Field>
+            <TargetField
+              id="auto-restart-target"
+              draft={draft}
+              setDraft={setDraft}
+              action={draft.text.trim() ? <Button size="sm" onClick={() => void saveTarget()}>{t("common.save")}</Button> : undefined}
+            />
+            <NumberField
+              label={t("settings.autoRestartWait")}
+              unit={t("settings.unit.seconds")}
+              short={t("settings.unit.s")}
+              min={1}
+              max={60}
+              value={ctx.s.autoRestartPlayDelayS}
+              onCommit={(autoRestartPlayDelayS) => void write({ autoRestartPlayDelayS })}
+              onInvalid={setError}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function AutoRestartSystemRow() {
   return (
     <SettingRow
       id="autoRestartSystem"
       detail={t("settings.autoRestartSystemWarning")}
-      below={ctx.s.autoRestartSystem ? (
-        <div className="set-subs-pad">
-          <div className="set-subs flex flex-col gap-3">
-            <Field label={t("settings.autoRestartHours")}>
-              {({ id }) => (
-                <Select
-                  id={id}
-                  aria-label={t("settings.autoRestartHours")}
-                  value={String(ctx.s.autoRestartHours)}
-                  onChange={(v) => void write({ autoRestartHours: Number(v) })}
-                  options={[
-                    ...(!SYSTEM_RESTART_HOURS.some((hours) => hours === ctx.s.autoRestartHours)
-                      ? [{ value: String(ctx.s.autoRestartHours), label: `${ctx.s.autoRestartHours} h` }]
-                      : []),
-                    ...SYSTEM_RESTART_HOURS.map((hours) => ({ value: String(hours), label: `${hours} h` })),
-                  ]}
-                />
-              )}
-            </Field>
-            <Checkbox
-              checked={ctx.s.autoRestartPlayAfterBoot}
-              onChange={(autoRestartPlayAfterBoot) => void write({ autoRestartPlayAfterBoot })}
-              label={t("settings.autoRestartPlay")}
-            />
-            {ctx.s.autoRestartPlayAfterBoot && (
-              <div className="flex flex-col gap-3">
-                <Field label={t("settings.autoRestartAccounts")}>
-                  {() => (
-                    <div className="flex flex-wrap gap-x-4 gap-y-2">
-                      {accounts.data?.map((account) => (
-                        <Checkbox
-                          key={account.id}
-                          checked={selected.has(account.id)}
-                          onChange={(checked) => {
-                            const ids = ctx.s.autoRestartAccountIds.filter((id) => id !== account.id);
-                            if (checked) ids.push(account.id);
-                            void write({ autoRestartAccountIds: ids });
-                          }}
-                          label={account.alias || account.displayName || account.username}
-                        />
-                      ))}
-                      {accounts.isError && <Button size="sm" onClick={() => void accounts.refetch()}>{t("common.tryAgain")}</Button>}
-                    </div>
-                  )}
-                </Field>
-                <TargetField
-                  id="auto-restart-target"
-                  draft={draft}
-                  setDraft={setDraft}
-                  action={draft.text.trim() ? <Button size="sm" onClick={() => void saveTarget()}>{t("common.save")}</Button> : undefined}
-                />
-                <NumberField
-                  label={t("settings.autoRestartWait")}
-                  unit={t("settings.unit.seconds")}
-                  short={t("settings.unit.s")}
-                  min={1}
-                  max={60}
-                  value={ctx.s.autoRestartPlayDelayS}
-                  onCommit={(autoRestartPlayDelayS) => void write({ autoRestartPlayDelayS })}
-                  onInvalid={setError}
-                />
-              </div>
-            )}
-          </div>
-        </div>
-      ) : undefined}
+      below={<AutoRestartSystemDetails />}
     >
-      <Switch
-        label={t("settings.autoRestartSystem")}
-        checked={ctx.s.autoRestartSystem}
-        onChange={(autoRestartSystem) => void write({ autoRestartSystem })}
-      />
+      <AutoRestartSystemControl />
     </SettingRow>
   );
 }
