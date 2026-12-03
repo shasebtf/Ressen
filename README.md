@@ -33,12 +33,14 @@ uninstaller leaves that folder alone: delete it yourself.
 ## For Developers
 
 If you want to build Ressen yourself.
-Fork the repository, in your repository go to the **Actions** tab and choose Build Installer 
-or Build Portable depending on your needs. Then click **Run workflow**. This will build the project 
-and create an artifact called `Ressen-Installer-<version>.exe` or `Ressen-Portable-<version>.zip`.
-You can download the artifact at the bottom of the workflow page.
-You can also build it locally using Visual Studio.
+1. Fork the repository
+2. In your repository go to the **Actions** tab and choose **Build Installer** or **Build Portable** depending on your needs
+3. Click **Run workflow**. This will build the project and create an artifact called `Ressen-Installer-<version>.exe` or `Ressen-Portable-<version>.zip`.
+4. Download the artifact at the bottom of the workflow page.
+
 This is the same as the official release, but you can modify the code and build your own version.
+You can also build it locally using Visual Studio.
+
 
 > [!NOTE]
 > Make sure to change the name and branding if you plan to distribute it,
