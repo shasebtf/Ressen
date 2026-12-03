@@ -333,6 +333,8 @@
   "settings.minimizeHint": "Cada cliente se minimiza una vez, al llegar a un juego, sin quitar el foco; las cuentas de calidad completa siguen visibles. Inicio muestra su última imagen.",
   "settings.autoRejoin": "Reingreso automático",
   "settings.autoRejoinHint": "Reinicia en el mismo destino un cliente que Roblox desconecta (expulsado, servidor cerrado, conexión perdida).",
+  "settings.autoRejoinSkipWait": "No esperar a que Roblox se reconecte",
+  "settings.autoRejoinSkipWaitHint": "Omite la espera inicial antes de reiniciar. Se mantienen los intervalos entre inicios y la espera creciente tras reingresos repetidos.",
   "settings.autoRestart": "Reiniciar tras un fallo",
   "settings.autoRestartHint": "Reinicia un cliente que se cierra sin que Ressen lo cierre, cuya ventana deja de responder durante 30 s, permanece en Starting sin ventana o sigue en Joining más allá del tiempo configurado. Cerrar tú la ventana de Roblox se ve igual, así que cierra los clientes desde Ressen.",
   "settings.startupWindowTimeout": "Tiempo de espera de inicio y unión",

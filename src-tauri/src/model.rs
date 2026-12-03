@@ -333,6 +333,8 @@ pub struct Settings {
     /// Relaunch a client Roblox disconnects (kicked, server shut down, connection lost; not the
     /// player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
     pub auto_rejoin: bool,
+    /// Skip the initial wait before the first auto-rejoin; launch cooldowns and repeated-rejoin backoff still apply.
+    pub auto_rejoin_skip_wait: bool,
     /// Relaunch a client that ended without Ressen closing it, stopped responding, stayed
     /// Starting without a window or Joining past `startup_window_timeout_s` (a window closed by hand
     /// looks the same, so it is opt-in), within the breaker.
@@ -424,9 +426,6 @@ pub struct Settings {
     /// Home's News tab: Ressen's releases on GitHub, the Roblox DevForum and Roblox's newsroom, every
     /// 30 minutes while shown (`news`). Off: none of them is asked.
     pub news: bool,
-    /// Show the sponsor's card in Home's News (`extras`, read from ressen.dev). Off: ressen.dev isn't
-    /// asked for it (Settings › About still reads the supporters' names).
-    pub show_sponsor: bool,
     /// Check every account's sign-in with Roblox by itself, 90 s after start and every 6 hours
     /// (`watch`), so a dead one is known before a launch finds it. Off: only when asked.
     pub sign_in_watch: bool,
@@ -967,6 +966,7 @@ impl Default for Settings {
             launch_delay_ms: 45_000,
             auto_rejoin_delay_ms: 15_000,
             auto_rejoin: false,
+            auto_rejoin_skip_wait: false,
             auto_restart_on_crash: false,
             startup_window_timeout_s: STARTUP_WINDOW_TIMEOUT_DEFAULT_S,
             breaker_max: 6,
@@ -1005,7 +1005,6 @@ impl Default for Settings {
             auto_restart_account_ids: Vec::new(),
             auto_restart_target: None,
             news: true,
-            show_sponsor: true,
             sign_in_watch: true,
             rolimons_values: false,
             minimize_on_launch: false,
@@ -1070,6 +1069,8 @@ pub struct SettingsPatch {
     pub auto_rejoin_delay_ms: Option<u32>,
     #[ts(optional)]
     pub auto_rejoin: Option<bool>,
+    #[ts(optional)]
+    pub auto_rejoin_skip_wait: Option<bool>,
     #[ts(optional)]
     pub auto_restart_on_crash: Option<bool>,
     #[ts(optional)]
@@ -1144,8 +1145,6 @@ pub struct SettingsPatch {
     pub auto_restart_target: Option<LaunchTarget>,
     #[ts(optional)]
     pub news: Option<bool>,
-    #[ts(optional)]
-    pub show_sponsor: Option<bool>,
     #[ts(optional)]
     pub sign_in_watch: Option<bool>,
     #[ts(optional)]
@@ -1931,25 +1930,6 @@ pub struct NewsItem {
 pub struct News {
     pub items: Vec<NewsItem>,
     pub failed: Vec<NewsSource>,
-}
-
-/// Who sponsors Ressen now (`extras`): plain text. Its link is Ressen's own, never taken from here.
-#[derive(Serialize, TS, Clone, Debug, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub struct Sponsor {
-    pub name: String,
-    pub text: String,
-}
-
-/// What ressen.dev says beyond the app itself (`extras`); empty when it couldn't be read.
-#[derive(Serialize, TS, Clone, Debug, Default, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub struct Extras {
-    pub sponsor: Option<Sponsor>,
-    /// The names of those who support Ressen, as listed.
-    pub supporters: Vec<String>,
 }
 
 /// Where `roblox_install` is (`roblox://install`).

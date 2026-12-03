@@ -55,7 +55,7 @@ export const AREAS: readonly AreaDef[] = [
   },
   { id: "remote", label: "settings.section.remote", icon: "globe", groups: [{ ids: ["remoteDashboard"], panel: "remote" }] },
   { id: "data", label: "settings.section.data", icon: "database", groups: [{ ids: ["dataFolder", "backup", "cache", "cleanLogs", "browserData"] }] },
-  { id: "about", label: "settings.section.about", icon: "info", groups: [{ ids: ["selfUpdate", "onlineCount", "news", "showSponsor", "rolimons", "version", "replayTour", "support"] }] },
+  { id: "about", label: "settings.section.about", icon: "info", groups: [{ ids: ["selfUpdate", "onlineCount", "news", "rolimons", "version", "replayTour", "support"] }] },
   {
     id: "shortcuts",
     label: "settings.section.shortcuts",

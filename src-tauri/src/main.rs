@@ -964,7 +964,6 @@ fn main() {
             commands::roblox_launchers,
             commands::roblox_launcher_set,
             commands::news,
-            commands::extras,
             commands::online_ping,
             commands::self_update_status,
             commands::self_update_check,

@@ -27,8 +27,8 @@ use crate::model::{DiscordRpc, Instance, InstanceState, RpcActivity, RpcImage, R
 /// The "Ressen" application on Discord's Developer Portal; its art asset `ressen` is the logo.
 const CLIENT_ID: &str = "1565066775752741165";
 const DOWNLOAD: &str = "https://github.com/shasebtf/Ressen/releases/latest";
-/// The same invite as the app's (`src/features/donate/links.ts`).
-const INVITE: &str = "https://discord.gg/ressendev";
+/// The app's current Discord invite (`src/features/donate/links.ts`).
+const INVITE: &str = "https://discord.gg/y8zYqgkxq3";
 /// Discord allows about 5 activity updates per 20 s; one is sent only when it changed.
 const TICK: Duration = Duration::from_secs(5);
 /// Per-operation timeout on the local Discord IPC pipe (ms).

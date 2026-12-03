@@ -49,7 +49,6 @@ export const qk = {
   network: ["network"],
   remote: ["remote"],
   news: ["news"],
-  extras: ["extras"],
   online: ["online"],
 } as const;
 
@@ -141,10 +140,6 @@ export const useGame = (placeId: number | null) =>
 
 /** Home's News: fetched at start, then every 30 minutes while Ressen runs; only while `enabled` (Settings' news). */
 export const useNews = (enabled: boolean) => useQuery({ queryKey: qk.news, queryFn: api.news, enabled, staleTime: 30 * 60_000, refetchInterval: 30 * 60_000 });
-
-/** Ressen's sponsor and supporters (ressen.dev), asked only while `enabled`: News with Settings'
- * showSponsor on, or Settings › About open. They change rarely: kept 6 hours. */
-export const useExtras = (enabled: boolean) => useQuery({ queryKey: qk.extras, queryFn: api.extras, enabled, staleTime: 6 * 3_600_000 });
 
 /** Ms until the next ping: as the counter asks (1 to 60 minutes). Without an answer every 5 minutes, the counter's own pace: a counter in trouble must not be pinged more often. */
 const pingGap = (q: { state: { data: Online | null | undefined } }) => Math.min(3600, Math.max(60, q.state.data?.every ?? 300)) * 1000;

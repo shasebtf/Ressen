@@ -338,6 +338,8 @@
   "settings.minimizeHint": "Każdy klient jest raz minimalizowany po wejściu do gry, bez zabierania fokusu; konta w pełnej jakości zostają widoczne. Start pokazuje jego ostatni obraz.",
   "settings.autoRejoin": "Automatyczne ponowne dołączanie",
   "settings.autoRejoinHint": "Uruchamia ponownie klienta, którego Roblox rozłączył (wyrzucenie, zamknięcie serwera, utrata połączenia), do tego samego celu.",
+  "settings.autoRejoinSkipWait": "Nie czekaj na ponowne połączenie Roblox",
+  "settings.autoRejoinSkipWaitHint": "Pomiń początkowe oczekiwanie przed ponownym uruchomieniem. Odstępy między uruchomieniami i coraz dłuższe oczekiwanie po kolejnych dołączeniach nadal obowiązują.",
   "settings.autoRestart": "Automatyczny restart po awarii",
   "settings.autoRestartHint": "Uruchamia ponownie klienta, który zamknął się bez udziału Ressen, którego okno nie odpowiada przez 30 s, który pozostaje w stanie Starting bez okna lub Joining dłużej niż ustawiony czas. Ręczne zamknięcie okna Roblox wygląda tak samo, więc zamykaj klienty z Ressen.",
   "settings.startupWindowTimeout": "Limit uruchamiania i dołączania",

@@ -527,7 +527,11 @@ fn delay_for(settings: &Settings, cause: CrashKind) -> u32 {
 }
 
 fn initial_wait(r: &Rejoin, settings: &Settings, recent: u32) -> Option<Duration> {
-    (!r.immediate).then(|| jittered(backoff(delay_for(settings, r.cause), recent)))
+    if r.immediate || (r.cause == CrashKind::Disconnect && settings.auto_rejoin_skip_wait && recent == 0) {
+        None
+    } else {
+        Some(jittered(backoff(delay_for(settings, r.cause), recent)))
+    }
 }
 
 /// The wait before a relaunch: its base delay doubles for each recent relaunch of the account
@@ -654,6 +658,36 @@ mod tests {
         assert_eq!(backoff(u32::MAX, 1), u32::MAX, "saturates");
         // jittered caps it at a minute, ± 1 s.
         assert!((59_000..=61_000).contains(&jittered(backoff(6_000, 5)).as_millis()));
+    }
+
+    #[test]
+    fn skipping_the_first_disconnect_wait_keeps_repeat_backoff_and_launch_cooldown() {
+        let settings = Settings {
+            launch_delay_ms: 45_000,
+            auto_rejoin_delay_ms: 15_000,
+            auto_rejoin_skip_wait: true,
+            ..Settings::default()
+        };
+        let rejoin = Rejoin {
+            from: "instance".into(),
+            account_id: 1,
+            target: LaunchTarget::Place { place_id: 1, launch_data: None },
+            rejoins: 1,
+            cause: CrashKind::Disconnect,
+            immediate: false,
+            suspended_clients: Vec::new(),
+            fallback_place: false,
+        };
+
+        assert_eq!(initial_wait(&rejoin, &settings, 0), None, "first disconnect skips the base wait");
+        let repeated = initial_wait(&rejoin, &settings, 1).unwrap();
+        assert!((Duration::from_secs(29)..=Duration::from_secs(31)).contains(&repeated), "repeated disconnect keeps doubled backoff: {repeated:?}");
+
+        let bulk = crate::launcher::bulk::Bulk::new();
+        let gap = bulk.launch_gap(settings.launch_delay_ms, Instant::now());
+        assert_eq!(gap, Duration::from_secs(44), "45-second launch delay retains its one-second jitter allowance");
+        assert_eq!(bulk.cooldown(gap).0, Duration::ZERO, "first launch needs no wait");
+        assert_eq!(bulk.cooldown(gap).0, gap, "next launch still waits for the launch cooldown");
     }
 
     #[test]

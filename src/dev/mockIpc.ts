@@ -83,14 +83,14 @@ let accounts: AccountSummary[] = seed.map(([alias, displayName, username, userId
 
 let settings: Settings = {
   theme: "dark", accent: "", look: { base: "dark", colors: {} }, corners: 100, backgroundDim: 60, backgroundMotion: "focused", density: "detailed", autoLockMinutes: 15, lockOnSessionLock: true, clipboardClearSeconds: 30, cacheMinutes: 10,
-  multiInstance: true, protectSharedLogin: true, launchDelayMs: 6000, autoRejoinDelayMs: 15000, autoRejoin: false, autoRestartOnCrash: false, startupWindowTimeoutS: 180,
+  multiInstance: true, protectSharedLogin: true, launchDelayMs: 6000, autoRejoinDelayMs: 15000, autoRejoin: false, autoRejoinSkipWait: false, autoRestartOnCrash: false, startupWindowTimeoutS: 180,
   breakerMax: 3, breakerWindowMin: 10, closeGraceS: 5, launchArgs: "", closeToTray: false,
   autoRestartSystem: false, autoRestartHours: 8, autoRestartMinutes: 0, autoRestartPlayAfterBoot: false, autoRestartPlayDelayS: 30, autoRestartAccountIds: [], autoRestartTarget: null,
   memRestartMb: 0, memThrottle: { mb: 0, cpuCap: 10 }, trimEveryMin: 0, autoSpread: false, fairCap: false,
   adaptive: { enabled: false, background: { cpuCap: 25, eco: true, trimEveryMin: null, affinity: null } }, bandwidthKbps: 0,
   antiAfk: { enabled: false, intervalMin: 15 },
   discord: { crash: true, hang: true, memRestart: true, disconnect: true, restart: true, breaker: true, batchDone: true, launch: false, signIn: true, throttle: false, update: true, pc: false, statusEveryMin: 0, ping: "", pingLevel: "urgent" },
-  autoUpdate: false, selfUpdate: true, tabLayout: "top", discordPresence: true, discordRpc: { showGame: true, showCount: true, showElapsed: true, showButtons: true, customDetails: "", customState: "", activity: "playing", statusText: "app", image: "logo", imageUrl: "", imageText: "", idleDetails: "", idleState: "", onlyInGame: false, button1Label: "", button1Url: "", button2Label: "", button2Url: "" }, onlineCount: true, news: true, restartEveryH: 0, closeAfterH: 0, showSponsor: true, signInWatch: true, toggleHotkey: "", tileHotkey: "", minimizeHotkey: "", minimizeOnLaunch: false, microWidth: 320, microHeight: 240, tinyOnLaunch: false, panicHotkey: "", cleanLogs: false, fpsCap: 0, lowGraphics: true, seasonal: true,
+  autoUpdate: false, selfUpdate: true, tabLayout: "top", discordPresence: true, discordRpc: { showGame: true, showCount: true, showElapsed: true, showButtons: true, customDetails: "", customState: "", activity: "playing", statusText: "app", image: "logo", imageUrl: "", imageText: "", idleDetails: "", idleState: "", onlyInGame: false, button1Label: "", button1Url: "", button2Label: "", button2Url: "" }, onlineCount: true, news: true, restartEveryH: 0, closeAfterH: 0, signInWatch: true, toggleHotkey: "", tileHotkey: "", minimizeHotkey: "", minimizeOnLaunch: false, microWidth: 320, microHeight: 240, tinyOnLaunch: false, panicHotkey: "", cleanLogs: false, fpsCap: 0, lowGraphics: true, seasonal: true,
 protectMain: true, muteOnLaunch: false, windowLayout: "off", layoutMonitor: "", keepSpots: false, lighterRendering: true, renderFlags: { msaa: "x1", texture: "lowest", mode: "default", graySky: false, noGrass: true, lowestFrm: true, pauseVoxelizer: false },
   askBrowserLinks: false, customFlags: {}, customFlagsScope: "global", lockPurchases: true, rolimonsValues: false,
   allowPublicNetworks: true, language: "", modsOn: true, modsAck: false, onboarded: false,
@@ -303,6 +303,9 @@ function kick(i: Instance) {
   });
   instancesChanged();
   if (!settings.autoRejoin || i.held || find(i.accountId)?.allowDisconnect) return;
+  const delay = settings.autoRejoinSkipWait && i.rejoins === 0
+    ? 0
+    : Math.min(settings.autoRejoinDelayMs * 2 ** i.rejoins, 60_000);
   setTimeout(() => {
     const a = find(i.accountId);
     if (i.state !== "disconnected") return;
@@ -312,7 +315,7 @@ function kick(i: Instance) {
     void emit("app://notice", { error: false, message: `${a.alias || a.displayName} was disconnected and is rejoining.` });
     retakeLock();
     track(a.id, 14000 + Math.floor(Math.random() * 9000), i.target, i.placeId, i.viaBootstrapper, i.rejoins + 1, i.fpsCap);
-  }, settings.launchDelayMs);
+  }, delay);
 }
 // Debug tab: ressen.log as tauri-plugin-log writes it, and a new line every few seconds.
 const LEVEL_NAMES = ["", "TRACE", "DEBUG", "INFO", "WARN", "ERROR"];
@@ -1633,10 +1636,6 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
         },
       };
     }
-
-    case "extras":
-      // ?sponsor=none: what ships until a sponsor signs. The site's demo names no made-up sponsor.
-      return DEMO || preview.get("sponsor") === "none" ? { sponsor: null, supporters: [] } :{ sponsor: { name: "Example Host", text: "Cloud PCs that run more alts than yours can. From $5 a month." }, supporters: ["nova", "kit", "studio_nova"] };
 
     case "performance_specs":
       await sleep(300);

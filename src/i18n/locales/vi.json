@@ -328,6 +328,8 @@
   "settings.minimizeHint": "Mỗi client được thu nhỏ một lần khi vào game, không lấy tiêu điểm; tài khoản chất lượng đầy đủ vẫn hiện. Trang chủ hiển thị hình cuối của nó.",
   "settings.autoRejoin": "Tự vào lại",
   "settings.autoRejoinHint": "Khởi chạy lại client bị Roblox ngắt kết nối (bị kick, server đóng, mất mạng) vào đúng mục tiêu cũ.",
+  "settings.autoRejoinSkipWait": "Không chờ Roblox tự kết nối lại",
+  "settings.autoRejoinSkipWaitHint": "Bỏ qua thời gian chờ ban đầu trước khi relaunch. Khoảng cách giữa các lần khởi chạy và thời gian chờ tăng dần khi vào lại liên tiếp vẫn được giữ nguyên.",
   "settings.autoRestart": "Tự khởi động lại game",
   "settings.autoRestartHint": "Khởi chạy lại client tự đóng mà Ressen không đóng nó, có cửa sổ không phản hồi trong 30 giây, trạng thái Starting quá lâu khi chưa có cửa sổ hoặc trạng thái Joining quá thời gian đã đặt. Tự đóng cửa sổ Roblox cũng trông y như vậy, nên hãy đóng client từ Ressen.",
   "settings.startupWindowTimeout": "Thời gian chờ khởi động/vào game",

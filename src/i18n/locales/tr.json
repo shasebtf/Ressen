@@ -333,6 +333,8 @@
   "settings.minimizeHint": "Her istemci bir oyuna girdiğinde bir kez simge durumuna küçültülür, odağı almadan; tam kaliteli hesaplar görünür kalır. Ana sayfa son görüntüsünü gösterir.",
   "settings.autoRejoin": "Otomatik yeniden katılma",
   "settings.autoRejoinHint": "Roblox'un bağlantısını kestiği bir istemciyi (atıldı, sunucu kapandı, bağlantı koptu) aynı hedefe yeniden başlatır.",
+  "settings.autoRejoinSkipWait": "Roblox'un yeniden bağlanmasını bekleme",
+  "settings.autoRejoinSkipWaitHint": "Yeniden başlatmadan önceki ilk beklemeyi atla. Başlatmalar arasındaki süre ve tekrarlanan katılmalarda artan bekleme devam eder.",
   "settings.autoRestart": "Çökmeden sonra otomatik yeniden başlat",
   "settings.autoRestartHint": "Ressen kapatmadan kapanan, penceresi 30 sn yanıt vermeyen, penceresiz Starting durumunda kalan veya ayarlanan süreyi aşacak şekilde Joining durumunda kalan bir istemciyi yeniden başlatır. Roblox penceresini kendiniz kapatmak da aynı görünür, bu yüzden istemcileri Ressen'tan kapatın.",
   "settings.startupWindowTimeout": "Başlangıç ve katılma zaman aşımı",

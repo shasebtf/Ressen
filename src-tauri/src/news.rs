@@ -5,7 +5,7 @@
 
 use serde::Deserialize;
 
-use crate::model::{Extras, News, NewsItem, NewsSource, Sponsor};
+use crate::model::{News, NewsItem, NewsSource};
 
 const RELEASES: &str = "https://api.github.com/repos/shasebtf/Ressen/releases?per_page=5";
 const ANNOUNCEMENTS: &str = "https://devforum.roblox.com/c/updates/announcements/36.json";
@@ -43,43 +43,6 @@ pub async fn fetch() -> News {
     // RFC 3339 and `YYYY-MM` sort together as text; a month-only item goes before that month's days.
     items.sort_by(|a, b| b.published.cmp(&a.published));
     News { items, failed }
-}
-
-/// The sponsor and the supporters' names, kept on Ressen's site so they change without a release.
-const EXTRAS: &str = "https://ressen.dev/app.json";
-const MAX_EXTRAS: usize = 10_000;
-const MAX_SPONSOR_NAME: usize = 40;
-const MAX_SPONSOR_TEXT: usize = 140;
-const MAX_SUPPORTERS: usize = 200;
-const MAX_SUPPORTER_NAME: usize = 32;
-
-/// The sponsor and supporters as ressen.dev lists them; empty when it can't be read. Only the
-/// request itself is sent (no id, nothing about this PC).
-pub async fn extras() -> Extras {
-    let Some(http) = crate::http::client("extras") else { return Extras::default() };
-    crate::http::text("extras", http.get(EXTRAS).send().await, MAX_EXTRAS).await.map(|b| parse_extras(&b)).unwrap_or_default()
-}
-
-/// One line of at most `max` characters: control characters dropped, white space runs made one space.
-fn line(s: &str, max: usize) -> String {
-    let plain: String = s.chars().filter(|c| !c.is_control() || c.is_whitespace()).collect();
-    plain.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect()
-}
-
-/// `app.json` (pure): `{"sponsor": {"name", "text"} | null, "supporters": [names]}`. Each part that
-/// doesn't read so is left out; text is cut to its limit, never trusted as markup or as a link.
-fn parse_extras(body: &str) -> Extras {
-    let Ok(v) = serde_json::from_str::<serde_json::Value>(body).inspect_err(|e| log::info!("extras: unreadable: {e}")) else {
-        return Extras::default();
-    };
-    let field = |o: &serde_json::Value, k: &str, max| o.get(k).and_then(|s| s.as_str()).map(|s| line(s, max)).filter(|s| !s.is_empty());
-    let sponsor = v.get("sponsor").and_then(|s| Some(Sponsor { name: field(s, "name", MAX_SPONSOR_NAME)?, text: field(s, "text", MAX_SPONSOR_TEXT)? }));
-    let supporters = v
-        .get("supporters")
-        .and_then(|l| l.as_array())
-        .map(|l| l.iter().filter_map(|n| n.as_str()).map(|n| line(n, MAX_SUPPORTER_NAME)).filter(|n| !n.is_empty()).take(MAX_SUPPORTERS).collect())
-        .unwrap_or_default();
-    Extras { sponsor, supporters }
 }
 
 /// The body of a 2xx answer, at most `MAX_BODY` bytes, as UTF-8; None (logged) otherwise.
@@ -340,33 +303,6 @@ mod tests {
         assert_eq!(items[1].title, "Fine one");
         assert!(parse_newsroom("<html></html>").is_empty());
         assert!(parse_newsroom(r#"<a href="/newsroom/2026/09/cut-short"><h3</h3></a>"#).is_empty(), "no panic on a broken title");
-    }
-
-    #[test]
-    fn extras_read_the_sponsor_and_supporters() {
-        let e = parse_extras(r#"{"sponsor":{"name":" Example  Host ","text":"Cloud PCs\nfor more alts.","url":"https://evil.example"},"supporters":["nova"," kit ","",7,"a\u0007b"]}"#);
-        assert_eq!(e.sponsor, Some(Sponsor { name: "Example Host".into(), text: "Cloud PCs for more alts.".into() }), "one line each; a link in the file is not read");
-        assert_eq!(e.supporters, ["nova", "kit", "ab"], "empty names and non-text are left out, control characters dropped");
-    }
-
-    #[test]
-    fn extras_without_a_sponsor() {
-        assert_eq!(parse_extras(r#"{"sponsor":null,"supporters":[]}"#), Extras::default());
-        assert_eq!(parse_extras(r#"{"sponsor":{"name":"No text"}}"#), Extras::default(), "half a sponsor is none");
-        assert_eq!(parse_extras(r#"{"sponsor":"x","supporters":"y"}"#), Extras::default(), "wrong types");
-        assert_eq!(parse_extras("<html>404</html>"), Extras::default());
-        assert_eq!(parse_extras("[]"), Extras::default());
-    }
-
-    #[test]
-    fn extras_are_cut_to_their_limits() {
-        let long = "x".repeat(500);
-        let names = vec![format!("\"{long}\""); 300].join(",");
-        let e = parse_extras(&format!(r#"{{"sponsor":{{"name":"{long}","text":"{long}"}},"supporters":[{names}]}}"#));
-        let s = e.sponsor.unwrap();
-        assert_eq!((s.name.len(), s.text.len()), (MAX_SPONSOR_NAME, MAX_SPONSOR_TEXT));
-        assert_eq!(e.supporters.len(), MAX_SUPPORTERS);
-        assert!(e.supporters.iter().all(|n| n.len() == MAX_SUPPORTER_NAME));
     }
 
     /// Against the real sites (the newsroom is read from its page, which can change):

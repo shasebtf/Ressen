@@ -53,7 +53,6 @@ import type { Online } from "./bindings/Online";
 import type { ParsedInput } from "./bindings/ParsedInput";
 import type { PrivateServerPage } from "./bindings/PrivateServerPage";
 import type { NetworkStatus } from "./bindings/NetworkStatus";
-import type { Extras } from "./bindings/Extras";
 import type { News } from "./bindings/News";
 import type { RobloxClient } from "./bindings/RobloxClient";
 import type { RobloxLauncher } from "./bindings/RobloxLauncher";
@@ -367,8 +366,6 @@ export const api = {
   /** Makes one of `robloxLaunchers` open Roblox's links (Ressen launches through it); the list again. */
   robloxLauncherSet: (path: string) => invoke<RobloxLauncher[]>("roblox_launcher_set", { path }),
   news: () => invoke<News>("news"),
-  /** Ressen's sponsor and supporters, from ressen.dev; empty when it can't be read. */
-  extras: () => invoke<Extras>("extras"),
   onlinePing: () => invoke<Online | null>("online_ping"),
   /** Ressen's version and the newer release the last check found (no network). */
   selfUpdateStatus: () => invoke<AppUpdate>("self_update_status"),

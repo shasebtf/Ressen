@@ -46,7 +46,7 @@ const LISTED: readonly Goal[] = [
     start: [], tune: [], links: ["presence", "webhook", "ev.crash", "ev.disconnect", "statusSummary", "acct.discordMuted"],
   },
   { id: "keys", icon: "keyboard", title: "settings.goal.keys", say: "settings.goal.keysSay", start: ["keyToggle", "keyTile", "keyMinimize"], tune: [], links: [], end: ["keys"] },
-  { id: "about", icon: "info", title: "settings.goal.about", say: "settings.goal.aboutSay", start: ["selfUpdate"], tune: ["onlineCount", "news", "showSponsor", "rolimons", "version", "replayTour", "support"], links: [] },
+  { id: "about", icon: "info", title: "settings.goal.about", say: "settings.goal.aboutSay", start: ["selfUpdate"], tune: ["onlineCount", "news", "rolimons", "version", "replayTour", "support"], links: [] },
 ];
 
 const placed = new Set(LISTED.flatMap((g) => [...g.start, ...g.tune]));

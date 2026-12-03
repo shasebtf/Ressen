@@ -328,6 +328,8 @@
   "settings.minimizeHint": "각 클라이언트는 게임에 들어가면 포커스를 가져가지 않고 한 번 최소화됩니다. 전체 품질 계정은 그대로 보입니다. 홈에는 마지막 화면이 표시됩니다.",
   "settings.autoRejoin": "자동 재접속",
   "settings.autoRejoinHint": "Roblox가 연결을 끊은(추방, 서버 종료, 연결 끊김) 클라이언트를 같은 대상으로 다시 실행해요.",
+  "settings.autoRejoinSkipWait": "Roblox 재연결을 기다리지 않기",
+  "settings.autoRejoinSkipWaitHint": "다시 실행하기 전의 초기 대기를 건너뛰어요. 실행 간격과 반복 재접속 시 대기 시간이 늘어나는 동작은 유지돼요.",
   "settings.autoRestart": "충돌 시 자동 재시작",
   "settings.autoRestartHint": "Ressen가 닫지 않았는데 종료된 클라이언트, 창이 30초 동안 응답하지 않는 클라이언트, 창 없이 Starting 상태로 남거나 설정 시간 이상 Joining 상태에 머무는 클라이언트를 다시 실행해요. Roblox 창을 직접 닫아도 똑같이 보이니 클라이언트는 Ressen에서 닫으세요.",
   "settings.startupWindowTimeout": "시작 및 참가 대기 시간",

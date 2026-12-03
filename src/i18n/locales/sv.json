@@ -333,6 +333,8 @@
   "settings.minimizeHint": "Varje klient minimeras en gång när den når ett spel, utan att ta fokus; konton med full kvalitet förblir synliga. Hem visar dess senaste bild.",
   "settings.autoRejoin": "Automatisk återanslutning",
   "settings.autoRejoinHint": "Starta om en klient som Roblox kopplar från (sparkad, servern stängd, anslutningen bruten) till samma mål.",
+  "settings.autoRejoinSkipWait": "Vänta inte på att Roblox återansluter",
+  "settings.autoRejoinSkipWaitHint": "Hoppa över den första väntetiden före omstart. Startintervall och längre väntetid efter upprepade återanslutningar gäller fortfarande.",
   "settings.autoRestart": "Starta om automatiskt efter en krasch",
   "settings.autoRestartHint": "Starta om en klient som stängs utan att Ressen stängt den, vars fönster slutar svara i 30 s, som förblir Starting utan fönster eller Joining längre än den inställda tiden. Att själv stänga Roblox fönster ser likadant ut, så stäng klienter från Ressen.",
   "settings.startupWindowTimeout": "Tidsgräns för start och anslutning",

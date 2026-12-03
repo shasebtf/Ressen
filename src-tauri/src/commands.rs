@@ -1337,13 +1337,6 @@ pub async fn news(s: State<'_, App>) -> Result<crate::model::News> {
     Ok(crate::news::fetch().await)
 }
 
-/// Ressen's sponsor and its supporters' names, from ressen.dev; empty when it can't be read. The UI
-/// asks only for News with `settings.show_sponsor` on, or with Settings › About open.
-#[tauri::command]
-pub async fn extras() -> crate::model::Extras {
-    crate::news::extras().await
-}
-
 /// Pings Ressen's online counter and returns how many people use Ressen now and how many accounts
 /// they're playing (`online`). None, and nothing sent, while `settings.online_count` is off or the
 /// settings can't be read.
@@ -4074,6 +4067,7 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         v.cache_minutes = c;
     }
     if let Some(r) = patch.auto_rejoin { v.auto_rejoin = r }
+    if let Some(skip) = patch.auto_rejoin_skip_wait { v.auto_rejoin_skip_wait = skip }
     if let Some(d) = patch.auto_rejoin_delay_ms {
         if !(2_000..=60_000).contains(&d) {
             return Err(AppError::Invalid(tr!("The auto-rejoin delay must be between 2 and 60 seconds.")));
@@ -4168,7 +4162,6 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
     }
     if let Some(o) = patch.online_count { v.online_count = o }
     if let Some(o) = patch.news { v.news = o }
-    if let Some(o) = patch.show_sponsor { v.show_sponsor = o }
     if let Some(o) = patch.sign_in_watch { v.sign_in_watch = o }
     for (hours, to) in [(patch.restart_every_h, &mut v.restart_every_h), (patch.close_after_h, &mut v.close_after_h)] {
         if let Some(h) = hours {

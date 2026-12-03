@@ -121,6 +121,10 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   },
   { id: "protectMain", place: launching, label: "settings.protectMain", more: "settings.protectMainHint", field: "protectMain", control: SWITCH, aliases: ["select all"] },
   { id: "autoRejoin", place: launching, label: "settings.autoRejoin", hint: "settings.autoRejoinHint", field: "autoRejoin", control: SWITCH, aliases: ["reconnect", "disconnect", "kick"] },
+  {
+    id: "autoRejoinSkipWait", place: launching, parent: "autoRejoin", when: (c) => c.s.autoRejoin,
+    label: "settings.autoRejoinSkipWait", more: "settings.autoRejoinSkipWaitHint", field: "autoRejoinSkipWait", control: SWITCH,
+  },
   { id: "autoRestart", place: launching, label: "settings.autoRestart", hint: "settings.autoRestartShort", more: "settings.autoRestartHint", field: "autoRestartOnCrash", control: SWITCH, aliases: ["crash", "hang", "relaunch"] },
   {
     id: "startupJoinTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,
@@ -235,14 +239,13 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   { id: "selfUpdate", place: about, label: "settings.selfUpdate", more: "settings.selfUpdateHint", field: "selfUpdate", control: CUSTOM, aliases: ["update", "github", "version"] },
   { id: "onlineCount", place: about, label: "settings.onlineCount", more: "settings.onlineCountHint", field: "onlineCount", control: SWITCH, aliases: ["online", "users", "counter", "telemetry", "privacy"] },
   { id: "news", place: about, label: "settings.news", more: "settings.newsHint", field: "news", control: SWITCH, aliases: ["news", "devforum", "github", "newsroom", "privacy"] },
-  { id: "showSponsor", place: about, label: "settings.showSponsor", more: "settings.showSponsorHint", field: "showSponsor", control: SWITCH, aliases: ["sponsor", "sponsored", "ads", "privacy"] },
   {
     id: "rolimons", place: about, label: "settings.rolimons", hint: "settings.rolimonsShort", more: "settings.rolimonsHint", field: "rolimonsValues",
     control: SWITCH, invalidates: ["values", "market"], aliases: ["rolimons", "value", "rap", "limiteds", "privacy"],
   },
-  { id: "version", place: about, label: "settings.openReleases", hint: "settings.aboutShort", more: "settings.aboutHint", control: ACTION, aliases: ["version", "about", "changelog", "privacy", "downgrade", "older", "previous"] },
+  { id: "version", place: about, label: "settings.openReleases", hint: "settings.aboutShort", control: ACTION, aliases: ["version", "about", "changelog", "privacy", "downgrade", "older", "previous"] },
   { id: "replayTour", place: about, label: "onboarding.replay", hint: "onboarding.replayHint", control: ACTION, aliases: ["tutorial", "onboarding", "setup", "tour", "welcome", "help"] },
-  { id: "support", place: about, label: "app.joinDiscord", control: ACTION, aliases: ["donate", "robux", "community", "help", "supporters", "coffee"] },
+  { id: "support", place: about, label: "donate.button", control: ACTION, aliases: ["donate", "community", "discord"] },
 ];
 
 const accounts = { view: "accounts", link: true } as const;

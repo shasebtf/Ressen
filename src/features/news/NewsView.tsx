@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import type { Sponsor } from "../../bindings/Sponsor";
-import { useExtras, useSettings } from "../../data";
 import { fmtDate, fmtList, t } from "../../i18n";
 import { Chip, Skeleton } from "../../ui/Bits";
 import { Button, IconButton } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
 import { toastError } from "../../ui/Toast";
 import { ago } from "../accounts/shared";
-import { SPONSOR_LINK } from "../donate/links";
 import { jumpTo } from "../settings/jumpTo";
 import { useUpdateInstall, useUpdateOffer } from "../settings/UpdateBanner";
 import { markRead, useNewsFeed, type FeedItem } from "./news";
@@ -95,20 +92,6 @@ function Lead({ item, now }: { item: FeedItem; now: number }) {
   );
 }
 
-/** Who sponsors Ressen, said to be so; it opens Ressen's own page that sends on to them. */
-function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
-  return (
-    <button type="button" className="panel news-sponsor" onClick={() => openUrl(SPONSOR_LINK).catch(toastError)}>
-      <span className="news-meta">
-        <span className="tag">{t("news.sponsored")}</span>
-        <Icon name="external" size={12} />
-      </span>
-      <span className="news-title">{sponsor.name}</span>
-      <span className="text-fg-2">{sponsor.text}</span>
-    </button>
-  );
-}
-
 function Row({ item, now }: { item: FeedItem; now: number }) {
   const body = (
     <>
@@ -136,11 +119,7 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
  * Leaving it marks what it showed as read. */
 export function NewsView() {
   const { items, unread, failed, query, off } = useNewsFeed();
-  // Asked for only while the switch is on; no sponsor (or none read) shows nothing. Off hides one
-  // already read too: Settings › About asks for the supporters' names with the same answer.
-  const showSponsor = useSettings().data?.showSponsor ?? false;
-  const extras = useExtras(showSponsor).data;
-  const sponsor = showSponsor ? extras?.sponsor : null;
+  // News sources are read only while the News setting is on.
   const [filter, setFilter] = useState<Source | "all">("all");
   const now = Date.now();
   const shownIds = useRef<string[]>([]);
@@ -196,10 +175,9 @@ export function NewsView() {
         </div>
       )}
       <div className="news-grid">
-        {(lead || query.isPending || sponsor) && (
+        {(lead || query.isPending) && (
           <div className="flex flex-col gap-5 min-w-0">
-            {lead ? <Lead item={lead} now={now} /> : query.isPending && <div className="panel news-lead"><Skeleton width="40%" height={32} /><Skeleton width="90%" /><Skeleton width="75%" /></div>}
-            {sponsor && <SponsorCard sponsor={sponsor} />}
+            {lead ? <Lead item={lead} now={now} /> : <div className="panel news-lead"><Skeleton width="40%" height={32} /><Skeleton width="90%" /><Skeleton width="75%" /></div>}
           </div>
         )}
         <div className="panel news-feed">

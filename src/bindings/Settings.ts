@@ -72,6 +72,10 @@ autoRejoinDelayMs: number,
  */
 autoRejoin: boolean, 
 /**
+ * Skip the initial wait before the first auto-rejoin; launch cooldowns and repeated-rejoin backoff still apply.
+ */
+autoRejoinSkipWait: boolean,
+/**
  * Relaunch a client that ended without Ressen closing it, stopped responding, stayed
  * Starting without a window or Joining past `startupWindowTimeoutS` (a window closed by hand looks
  * the same, so it is opt-in), within the breaker.
@@ -232,11 +236,6 @@ autoRestartTarget: LaunchTarget | null,
  * 30 minutes while shown (`news`). Off: none of them is asked.
  */
 news: boolean,
-/**
- * Show the sponsor's card in Home's News (`extras`, read from ressen.dev). Off: ressen.dev isn't
- * asked for it (Settings › About still reads the supporters' names).
- */
-showSponsor: boolean, 
 /**
  * Check every account's sign-in with Roblox by itself, 90 s after start and every 6 hours
  * (`watch`), so a dead one is known before a launch finds it. Off: only when asked.

@@ -3,7 +3,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import type { VaultMode } from "../api";
 import { useOnline, useSettings } from "../data";
 import { fmtNum, t } from "../i18n";
-import { COFFEE, DISCORD_INVITE } from "../features/donate/links";
+import { DISCORD_INVITE } from "../features/donate/links";
 import { useSeasonal } from "../features/season/season";
 import { Icon, Logo } from "../ui/Icon";
 import { MenuItem, MenuSeparator, Popover, useAnchor } from "../ui/Popover";
@@ -11,33 +11,18 @@ import { toastError } from "../ui/Toast";
 import { KillAllButton } from "./KillAll";
 import { requestNavigation } from "./navigation";
 
-/** One Donate button with the two ways to give: Robux (the amounts dialog) or Buy Me a Coffee. */
+/** One Donate button opens the two-destination information dialog. */
 function DonateMenu({ onDonate }: { onDonate: () => void }) {
   const anchor = useAnchor();
-  const [open, setOpen] = useState(false);
-  const id = "donate-menu";
   return (
-    <>
-      <button type="button" className="wc title-donate" popoverTarget={id} style={anchor.style} aria-haspopup="menu" aria-expanded={open}>
-        <Icon name="heart" size={15} />
-        {t("donate.button")}
-        <Icon name="chevron" size={11} className="opacity-60" />
-      </button>
-      <Popover id={id} anchor={anchor.name} placement="below-start" role="menu" label={t("donate.button")} onToggle={setOpen} className="w-[220px]">
-        <MenuItem icon="heart" onSelect={onDonate}>
-          {t("donate.robux")}
-        </MenuItem>
-        <MenuItem icon="coffee" onSelect={() => openUrl(COFFEE).catch(toastError)}>
-          {t("donate.coffee")}
-        </MenuItem>
-      </Popover>
-    </>
+    <button type="button" className="wc title-donate" style={anchor.style} onClick={onDonate}>
+      <Icon name="heart" size={15} />
+      {t("donate.button")}
+    </button>
   );
 }
 
-/** The logo and name, as the app's own menu: the vault's state, the community, Donate, and the keys
- * that used to sit in the sidebar's foot. While locked, only what needs no vault. Beside it, how
- * many use Ressen now while that's on, then Discord and Donate (Robux or coffee), each one click away. */
+/** The logo and name, the vault's state, the community, Donate, and the app's menu. */
 export function AppMenu({ unlocked, vaultMode, onRefresh, onDonate, onHallOfFame }: {
   unlocked: boolean;
   vaultMode?: VaultMode;

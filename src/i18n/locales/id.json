@@ -328,6 +328,8 @@
   "settings.minimizeHint": "Setiap klien diminimalkan sekali saat masuk game, tanpa mengambil fokus; akun kualitas penuh tetap terlihat. Beranda menampilkan gambar terakhirnya.",
   "settings.autoRejoin": "Gabung ulang otomatis",
   "settings.autoRejoinHint": "Luncurkan ulang klien yang diputus Roblox (dikeluarkan, server dimatikan, koneksi hilang) ke target yang sama.",
+  "settings.autoRejoinSkipWait": "Jangan tunggu Roblox tersambung kembali",
+  "settings.autoRejoinSkipWaitHint": "Lewati waktu tunggu awal sebelum meluncurkan ulang. Jarak antar peluncuran dan waktu tunggu yang bertambah setelah gabung ulang berulang tetap berlaku.",
   "settings.autoRestart": "Mulai ulang otomatis setelah crash",
   "settings.autoRestartHint": "Luncurkan ulang klien yang tertutup tanpa ditutup Ressen, jendelanya tidak merespons selama 30 dtk, tetap Starting tanpa jendela, atau terus Joining melewati batas waktu yang diatur. Menutup jendela Roblox sendiri terlihat sama, jadi tutup klien dari Ressen.",
   "settings.startupWindowTimeout": "Batas waktu mulai dan bergabung",
