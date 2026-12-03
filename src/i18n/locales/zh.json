@@ -314,6 +314,8 @@
   "settings.protectLoginHint": "Ressen 的客户端运行时，锁定 Roblox 共享的登录文件，防止客户端互相覆盖会话（错误 773、进游戏账号不对）。在此期间，Roblox 官方应用无法保存登录信息。",
   "settings.launchDelay": "启动间隔",
   "settings.launchDelayHint": "同时启动多个账号时，两次启动之间的等待时间。实际会随机增减约一秒。",
+  "settings.autoRejoinDelay": "自动重新加入延迟",
+  "settings.autoRejoinDelayHint": "等待一段时间后重新启动被 Roblox 断开连接的客户端。此设置独立于启动间隔；反复重试时等待时间会更长。",
   "settings.unit.secondsBetween": "秒（每次启动之间）",
   "settings.unit.s": "秒",
   "settings.autoRestartSystem": "Restart this PC automatically",

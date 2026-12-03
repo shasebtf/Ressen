@@ -71,6 +71,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "列表中有空位的服务器不够，所以其余账号由 Roblox 自行分配。",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "提及只接受 Discord 用户 ID（仅数字），或 <@&id> 形式的身份组。",
   "The launch delay must be between 2 and 60 seconds.": "启动间隔必须在 2 到 60 秒之间。",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "自动重新加入延迟必须在 2 到 60 秒之间。",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "请粘贴 Discord Webhook URL：https://discord.com/api/webhooks/<id>/<token>。",
   "**{name}**: the client crashed (place {place}).": "**{name}**：客户端已崩溃（地点 {place}）。",
   "**{name}**: the client crashed.": "**{name}**：客户端已崩溃。",

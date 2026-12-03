@@ -71,6 +71,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "Não havia servidores com vaga suficientes na lista, então o Roblox distribuiu o resto sozinho.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "A menção precisa de um ID de usuário do Discord (só dígitos) ou de um cargo como <@&id>.",
   "The launch delay must be between 2 and 60 seconds.": "O intervalo entre inícios precisa ser entre 2 e 60 segundos.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "O atraso para entrar novamente automaticamente precisa ser entre 2 e 60 segundos.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Cole uma URL de webhook do Discord: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: o cliente crashou (place {place}).",
   "**{name}**: the client crashed.": "**{name}**: o cliente crashou.",

@@ -314,6 +314,8 @@
   "settings.protectLoginHint": "Selama klien Ressen berjalan, kunci file login bersama Roblox agar klien tidak saling menimpa sesi (error 773, akun salah di dalam game). Selama itu, aplikasi Roblox sendiri tidak dapat menyimpan loginnya.",
   "settings.launchDelay": "Jeda peluncuran",
   "settings.launchDelayHint": "Jeda antara dua peluncuran saat beberapa akun diluncurkan sekaligus. Ditambah sekitar satu detik lebih atau kurang.",
+  "settings.autoRejoinDelay": "Jeda auto-rejoin",
+  "settings.autoRejoinDelayHint": "Tunggu sebelum meluncurkan ulang klien yang diputus Roblox. Jeda ini terpisah dari jeda peluncuran; percobaan berulang akan menunggu lebih lama.",
   "settings.unit.secondsBetween": "detik antar peluncuran",
   "settings.unit.s": "dtk",
   "settings.autoRestartSystem": "Restart this PC automatically",

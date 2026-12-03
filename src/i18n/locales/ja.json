@@ -314,6 +314,8 @@
   "settings.protectLoginHint": "Ressen のクライアントの実行中は Roblox の共有サインインファイルをロックし、クライアント同士がセッションを上書きしないようにします (エラー 773、ゲーム内で別のアカウントになる問題)。その間、Roblox 本体のアプリはサインインを保存できません。",
   "settings.launchDelay": "起動の間隔",
   "settings.launchDelayHint": "複数のアカウントを同時に起動するときの待ち時間です。前後に 1 秒ほどのばらつきが加わります。",
+  "settings.autoRejoinDelay": "自動再参加までの待ち時間",
+  "settings.autoRejoinDelayHint": "Roblox に切断されたクライアントを再起動する前の待ち時間です。起動間隔とは別の設定で、再試行では待ち時間が長くなります。",
   "settings.unit.secondsBetween": "秒間隔で起動",
   "settings.unit.s": "秒",
   "settings.autoRestartSystem": "Restart this PC automatically",

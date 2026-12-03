@@ -319,6 +319,8 @@
   "settings.protectLoginHint": "Medan Ressen:s klienter körs låses Roblox delade inloggningsfiler så att klienterna inte kan skriva över varandras session (fel 773, fel konto i spelet). Under tiden kan Roblox egen app inte spara sin inloggning.",
   "settings.launchDelay": "Startfördröjning",
   "settings.launchDelayHint": "Väntetid mellan två starter när flera konton startas samtidigt. Ungefär en sekund hit eller dit läggs till.",
+  "settings.autoRejoinDelay": "Fördröjning för automatisk återanslutning",
+  "settings.autoRejoinDelayHint": "Vänta innan en Roblox-frånkopplad klient startas igen. Detta är separat från startfördröjningen; upprepade försök får längre väntetid.",
   "settings.unit.secondsBetween": "sekunder mellan starter",
   "settings.unit.s": "s",
   "settings.autoRestartSystem": "Restart this PC automatically",

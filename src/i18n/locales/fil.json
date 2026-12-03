@@ -319,6 +319,8 @@
   "settings.protectLoginHint": "Habang tumatakbo ang mga client ng Ressen, nila-lock ang shared sign-in files ng Roblox para hindi ma-overwrite ng mga client ang session ng isa't isa (error 773, maling account sa laro). Samantala, hindi makakapag-save ng sign-in ang sariling app ng Roblox.",
   "settings.launchDelay": "Paghihintay sa paglunsad",
   "settings.launchDelayHint": "Hintay sa pagitan ng dalawang launch kapag sabay-sabay na nagla-launch ang ilang account. May dagdag o bawas na mga isang segundo.",
+  "settings.autoRejoinDelay": "Hintay bago mag-auto-rejoin",
+  "settings.autoRejoinDelayHint": "Maghintay bago muling ilunsad ang client na na-disconnect ng Roblox. Hiwalay ito sa paghihintay sa launch; mas hahaba ang pagitan ng mga paulit-ulit na subok.",
   "settings.unit.secondsBetween": "segundo sa pagitan ng mga launch",
   "settings.unit.s": "s",
   "settings.autoRestartSystem": "Restart this PC automatically",

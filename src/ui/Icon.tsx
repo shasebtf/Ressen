@@ -1,4 +1,4 @@
-import { useId } from "react";
+import appIcon from "../../src-tauri/icons/app-icon.svg";
 import { isRtl } from "../i18n";
 
 // 16px outline icons: 1.5px strokes with round caps and joins, one consistent set. Dots are drawn as
@@ -135,39 +135,16 @@ export function CaptionGlyph({ name }: { name: "minimize" | "maximize" | "restor
   );
 }
 
-/** The Ressen mark: an accent square under the tilted tile (src-tauri/icons/app-icon.svg); with
- * `snowflake`, the seasonal mark's icy flake in place of the square. */
+/** The shared Ressen logo uses the same source artwork as the packaged app icon. */
 export function Logo({ size = 18, snowflake = false }: { size?: number; snowflake?: boolean }) {
-  const id = useId();
-  const hole = `${id}hole`;
-  const ice = `${id}ice`;
   return (
-    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true">
-      {snowflake ? (
-        <>
-          <linearGradient id={ice} gradientUnits="userSpaceOnUse" x1="192" y1="162" x2="572" y2="602">
-            <stop offset="0" style={{ stopColor: "light-dark(#7CC4F2, #F4FBFF)" }} />
-            <stop offset="0.45" style={{ stopColor: "light-dark(#4FA9E6, #CDEBFF)" }} />
-            <stop offset="1" style={{ stopColor: "light-dark(#2F86C8, #86C8F4)" }} />
-          </linearGradient>
-          <g transform="translate(-2.6 -2.6) scale(0.020454)" fill="none" stroke={`url(#${ice})`} strokeLinecap="round" strokeLinejoin="round">
-            <path strokeWidth="80" d="M392 382L441.7 196.5M392 382L577.5 332.3M392 382L527.8 517.8M392 382L342.3 567.5M392 382L206.5 431.7M392 382L256.2 246.2" />
-            <path
-              strokeWidth="58"
-              d="M397.9 216.5L425.1 258.4L469.7 235.7M538.3 304.3L515.6 348.9L557.5 376.1M532.4 469.9L482.5 472.5L479.9 522.4M386.1 547.5L358.9 505.6L314.3 528.3M245.7 459.7L268.4 415.1L226.5 387.9M251.6 294.1L301.5 291.5L304.1 241.6"
-            />
-            <circle cx="392" cy="382" r="76" fill={`url(#${ice})`} stroke="none" />
-          </g>
-        </>
-      ) : (
-        <rect x="1" y="1" width="9" height="9" rx="1.6" fill="var(--accent)" />
-      )}
-      <mask id={hole}>
-        <rect width="18" height="18" fill="#fff" />
-        {/* In the tile's own (rotated) space. */}
-        <rect x="10.3" y="10.3" width="2.4" height="2.4" rx="0.5" fill="#000" />
-      </mask>
-      <rect transform="rotate(15 11.5 11.5)" x="7.5" y="7.5" width="8" height="8" rx="1.6" fill="var(--fg-3)" mask={`url(#${hole})`} />
-    </svg>
+    <img
+      src={appIcon}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      style={snowflake ? { filter: "hue-rotate(160deg) saturate(.75)" } : undefined}
+    />
   );
 }

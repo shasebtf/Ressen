@@ -314,6 +314,8 @@
   "settings.protectLoginHint": "ขณะที่ไคลเอนต์ของ Ressen รันอยู่ จะล็อกไฟล์ลงชื่อเข้าใช้ที่ใช้ร่วมกันของ Roblox เพื่อไม่ให้ไคลเอนต์เขียนทับเซสชันของกันและกัน (ข้อผิดพลาด 773 หรือเข้าเกมผิดบัญชี) ระหว่างนั้นแอปของ Roblox เองจะบันทึกการลงชื่อเข้าใช้ไม่ได้",
   "settings.launchDelay": "หน่วงเวลาเปิดเล่น",
   "settings.launchDelayHint": "เวลารอระหว่างการเปิดเล่นสองครั้งเมื่อเปิดหลายบัญชีพร้อมกัน อาจบวกหรือลบประมาณหนึ่งวินาที",
+  "settings.autoRejoinDelay": "เวลารอก่อนเข้าเกมใหม่อัตโนมัติ",
+  "settings.autoRejoinDelayHint": "รอก่อนเปิดไคลเอนต์ที่ Roblox ตัดการเชื่อมต่อ การตั้งค่านี้แยกจากช่วงห่างการเปิดเล่น และการลองซ้ำจะรอนานขึ้น",
   "settings.unit.secondsBetween": "วินาทีระหว่างการเปิดเล่น",
   "settings.unit.s": "วิ",
   "settings.autoRestartSystem": "Restart this PC automatically",

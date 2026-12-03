@@ -65,6 +65,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "Na listi nije bilo dovoljno servera s mjestom, pa je ostale Roblox sam rasporedio.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "Ping prima Discord korisnički ID (samo cifre) ili ulogu kao <@&id>.",
   "The launch delay must be between 2 and 60 seconds.": "Kašnjenje pokretanja mora biti između 2 i 60 sekundi.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "Kašnjenje automatskog ponovnog pridruživanja mora biti između 2 i 60 sekundi.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Zalijepite URL Discord webhooka: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: klijent je pao (mjesto {place}).",
   "**{name}**: the client crashed.": "**{name}**: klijent je pao.",

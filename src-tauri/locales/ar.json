@@ -71,6 +71,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "لم تكن في القائمة خوادم كافية بها أماكن، لذا وزّع Roblox الباقي بنفسه.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "تقبل الإشارة معرّف مستخدم Discord (أرقام فقط)، أو دورًا بصيغة <@&id>.",
   "The launch delay must be between 2 and 60 seconds.": "يجب أن تكون مهلة التشغيل بين 2 و60 ثانية.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "يجب أن تكون مهلة إعادة الانضمام التلقائي بين 2 و60 ثانية.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "الصق رابط webhook من Discord: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: انهار العميل (المكان {place}).",
   "**{name}**: the client crashed.": "**{name}**: انهار العميل.",

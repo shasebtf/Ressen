@@ -71,6 +71,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "Danh sách không đủ máy chủ còn chỗ, nên Roblox tự xếp số còn lại.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "Nhắc tên cần ID người dùng Discord (chỉ chữ số), hoặc vai trò dạng <@&id>.",
   "The launch delay must be between 2 and 60 seconds.": "Độ trễ khởi chạy phải từ 2 đến 60 giây.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "Thời gian chờ tự động vào lại phải từ 2 đến 60 giây.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Dán URL webhook Discord: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: client bị crash (place {place}).",
   "**{name}**: the client crashed.": "**{name}**: client bị crash.",

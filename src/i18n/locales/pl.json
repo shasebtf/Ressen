@@ -324,6 +324,8 @@
   "settings.protectLoginHint": "Gdy działają klienty Ressen, blokuje wspólne pliki logowania Roblox, aby klienty nie nadpisywały sobie sesji (błąd 773, złe konto w grze). W tym czasie własna aplikacja Roblox nie może zapisać logowania.",
   "settings.launchDelay": "Opóźnienie uruchamiania",
   "settings.launchDelayHint": "Odstęp między dwoma uruchomieniami, gdy uruchamia się kilka kont naraz. Dodawana jest około sekunda w jedną lub drugą stronę.",
+  "settings.autoRejoinDelay": "Opóźnienie automatycznego ponownego dołączenia",
+  "settings.autoRejoinDelayHint": "Odczekaj przed ponownym uruchomieniem klienta rozłączonego przez Roblox. To ustawienie jest niezależne od opóźnienia uruchamiania; kolejne próby czekają dłużej.",
   "settings.unit.secondsBetween": "sekund między uruchomieniami",
   "settings.unit.s": "s",
   "settings.autoRestartSystem": "Restart this PC automatically",

@@ -112,6 +112,10 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
     control: { kind: "number", min: 2, max: 60, step: 0.5, scale: 1000, unit: "settings.unit.secondsBetween", short: "settings.unit.s" }, aliases: ["stagger", "wait"],
   },
   {
+    id: "autoRejoinDelay", place: launching, label: "settings.autoRejoinDelay", more: "settings.autoRejoinDelayHint", field: "autoRejoinDelayMs",
+    control: { kind: "number", min: 2, max: 60, step: 0.5, scale: 1000, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["rejoin", "reconnect", "delay", "wait"],
+  },
+  {
     id: "launchArgs", place: launching, label: "settings.launchArgs", hint: "settings.launchArgsShort", more: "settings.launchArgsHint", field: "launchArgs",
     control: { kind: "text", placeholder: "settings.placeholderNone", size: "lg" }, aliases: ["args", "bootstrapper", "command"],
   },

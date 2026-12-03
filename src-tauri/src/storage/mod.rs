@@ -1476,8 +1476,8 @@ mod tests {
 
     #[test]
     fn one_bad_setting_keeps_the_others() {
-        let v = readable_settings(r#"{"autoLockMinutes":7,"theme":"neon","launchDelayMs":9000}"#).unwrap();
-        assert_eq!((v.auto_lock_minutes, v.launch_delay_ms), (7, 9000));
+        let v = readable_settings(r#"{"autoLockMinutes":7,"theme":"neon","launchDelayMs":9000,"autoRejoinDelayMs":12000}"#).unwrap();
+        assert_eq!((v.auto_lock_minutes, v.launch_delay_ms, v.auto_rejoin_delay_ms), (7, 9000, 12_000));
         assert_eq!(v.theme, Settings::default().theme);
     }
 
@@ -1914,6 +1914,7 @@ mod tests {
         let old = r#"{"autoLockMinutes":3,"remote":{"enabled":true}}"#;
         db.conn().execute("UPDATE settings SET value = ?1 WHERE key = 'settings'", [old]).unwrap();
         assert_eq!(db.settings().unwrap().auto_lock_minutes, 3);
+        assert_eq!(db.settings().unwrap().auto_rejoin_delay_ms, Settings::default().auto_rejoin_delay_ms);
 
         // The guard goes off once for settings saved with it on; later choices stay.
         let on = Settings { allow_public_networks: false, ..Settings::default() };

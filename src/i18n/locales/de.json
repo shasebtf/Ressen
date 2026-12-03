@@ -319,6 +319,8 @@
   "settings.protectLoginHint": "Solange die Clients von Ressen laufen, werden die gemeinsamen Anmeldedateien von Roblox gesperrt, damit Clients sich nicht gegenseitig die Sitzung überschreiben (Fehler 773, falsches Konto im Spiel). Währenddessen kann die Roblox-App selbst ihre Anmeldung nicht speichern.",
   "settings.launchDelay": "Startverzögerung",
   "settings.launchDelayHint": "Wartezeit zwischen zwei Starts, wenn mehrere Konten gleichzeitig starten. Dazu kommt etwa eine Sekunde mehr oder weniger.",
+  "settings.autoRejoinDelay": "Verzögerung für automatisches Wiederverbinden",
+  "settings.autoRejoinDelayHint": "Wartezeit, bevor ein von Roblox getrennter Client neu gestartet wird. Unabhängig von der Startverzögerung; wiederholte Versuche warten länger.",
   "settings.unit.secondsBetween": "Sekunden zwischen Starts",
   "settings.unit.s": "s",
   "settings.autoRestartSystem": "Restart this PC automatically",

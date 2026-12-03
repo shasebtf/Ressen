@@ -4072,6 +4072,12 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         v.cache_minutes = c;
     }
     if let Some(r) = patch.auto_rejoin { v.auto_rejoin = r }
+    if let Some(d) = patch.auto_rejoin_delay_ms {
+        if !(2_000..=60_000).contains(&d) {
+            return Err(AppError::Invalid(tr!("The auto-rejoin delay must be between 2 and 60 seconds.")));
+        }
+        v.auto_rejoin_delay_ms = d;
+    }
     if let Some(r) = patch.auto_restart_on_crash { v.auto_restart_on_crash = r }
     if let Some(timeout) = patch.startup_window_timeout_s {
         if !(30..=900).contains(&timeout) {

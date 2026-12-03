@@ -319,6 +319,8 @@
   "settings.protectLoginHint": "Tant que les clients de Ressen tournent, les fichiers de connexion partagés de Roblox sont verrouillés pour que les clients n'écrasent pas la session des autres (erreur 773, mauvais compte en jeu). Pendant ce temps, l'appli Roblox ne peut pas enregistrer sa connexion.",
   "settings.launchDelay": "Délai de lancement",
   "settings.launchDelayHint": "Attente entre deux lancements quand plusieurs comptes se lancent en même temps. Environ une seconde en plus ou en moins s'y ajoute.",
+  "settings.autoRejoinDelay": "Délai de reconnexion automatique",
+  "settings.autoRejoinDelayHint": "Attends avant de relancer un client déconnecté par Roblox. Ce délai est distinct de celui des lancements ; les tentatives répétées sont espacées davantage.",
   "settings.unit.secondsBetween": "secondes entre les lancements",
   "settings.unit.s": "s",
   "settings.autoRestartSystem": "Restart this PC automatically",

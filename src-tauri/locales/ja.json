@@ -71,6 +71,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "空きのあるサーバーが一覧に足りなかったため、残りは Roblox が振り分けました。",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "メンションには Discord のユーザー ID (数字のみ) か、<@&id> 形式のロールを入力してください。",
   "The launch delay must be between 2 and 60 seconds.": "起動の間隔は 2〜60 秒にしてください。",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "自動再参加までの待ち時間は 2〜60 秒にしてください。",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Discord の Webhook URL を貼り付けてください: https://discord.com/api/webhooks/<id>/<token>。",
   "**{name}**: the client crashed (place {place}).": "**{name}**: クライアントがクラッシュしました (プレイス {place})。",
   "**{name}**: the client crashed.": "**{name}**: クライアントがクラッシュしました。",

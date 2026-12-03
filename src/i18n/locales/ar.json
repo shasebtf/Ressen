@@ -339,6 +339,8 @@
   "settings.protectLoginHint": "أثناء عمل عملاء Ressen، تُقفل ملفات تسجيل الدخول المشتركة في Roblox حتى لا يكتب العملاء فوق جلسات بعضهم (الخطأ 773، حساب خاطئ في اللعبة). وخلال ذلك لا يستطيع تطبيق Roblox نفسه حفظ تسجيل دخوله.",
   "settings.launchDelay": "مهلة التشغيل",
   "settings.launchDelayHint": "الانتظار بين تشغيلين عند تشغيل عدة حسابات معًا. يُضاف نحو ثانية زيادة أو نقصانًا.",
+  "settings.autoRejoinDelay": "مهلة إعادة الانضمام التلقائي",
+  "settings.autoRejoinDelayHint": "انتظر قبل إعادة تشغيل عميل قطعه Roblox. هذه المهلة مستقلة عن مهلة التشغيل، وتطول فترات المحاولات المتكررة.",
   "settings.unit.secondsBetween": "ثوانٍ بين كل تشغيل",
   "settings.unit.s": "ث",
   "settings.autoRestartSystem": "Restart this PC automatically",

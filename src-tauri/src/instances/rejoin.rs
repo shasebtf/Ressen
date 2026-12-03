@@ -2,7 +2,7 @@
 //! crashed, hung or stayed over the memory limit (`Tracker::take_rejoins`). With
 //! `settings.auto_rejoin` (disconnects), `settings.auto_restart_on_crash` (crashes, hangs) or
 //! `settings.mem_restart_mb` (memory) on, each still open is closed and the account launched again into the same target after a backoff
-//! (`launcher::bulk::jittered(backoff(settings.launch_delay_ms, recent))`), within the crash
+//! (`launcher::bulk::jittered(backoff(the relevant delay setting, recent))`), within the crash
 //! breaker: at most `settings.breaker_max` relaunches of one account per
 //! `settings.breaker_window_min` minutes. A client stays open until the launch looks possible, and
 //! what may pass by itself (no network, Roblox down, a batch, a locked vault) is tried again for
@@ -136,7 +136,7 @@ async fn rejoin(app: &AppHandle, r: Rejoin, user_id: Option<i64>) {
     let (kills, since) = (s.bulk.kills(), Instant::now());
     let (mut closed, mut tries) = (false, 0);
     // The waits are outside `attempt`'s turn, so one account's don't hold up the rest.
-    let mut wait = jittered(backoff(v.launch_delay_ms, n));
+    let mut wait = jittered(backoff(delay_for(&v, r.cause), n));
     let mut press = RETRY_NOW.notified();
     loop {
         // Ok: `retry_now`; Err: the wait is over.
@@ -510,8 +510,13 @@ fn decode_recent(raw: &str) -> Vec<(i64, VecDeque<i64>)> {
         .collect()
 }
 
-/// The wait before a relaunch: the launch delay doubled for each recent relaunch of the
-/// account (`jittered` then caps it at 60 s).
+/// Disconnect rejoin and other restart tasks use independent base delays.
+fn delay_for(settings: &Settings, cause: CrashKind) -> u32 {
+    if cause == CrashKind::Disconnect { settings.auto_rejoin_delay_ms } else { settings.launch_delay_ms }
+}
+
+/// The wait before a relaunch: its base delay doubles for each recent relaunch of the account
+/// (`jittered` then caps it at 60 s).
 pub(crate) fn backoff(delay_ms: u32, recent: u32) -> u32 {
     delay_ms.saturating_mul(1 << recent.min(16))
 }
@@ -624,6 +629,9 @@ mod tests {
 
     #[test]
     fn the_backoff_doubles_and_is_capped() {
+        let settings = Settings { launch_delay_ms: 45_000, auto_rejoin_delay_ms: 15_000, ..Settings::default() };
+        assert_eq!(delay_for(&settings, CrashKind::Disconnect), 15_000);
+        assert_eq!(delay_for(&settings, CrashKind::Crash), 45_000);
         assert_eq!(backoff(6_000, 0), 6_000);
         assert_eq!(backoff(6_000, 1), 12_000);
         assert_eq!(backoff(6_000, 3), 48_000);

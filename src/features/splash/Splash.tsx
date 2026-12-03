@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { api } from "../../api";
 import { seasonalAtStart } from "../season/season";
 import { setSplashPhase, type SplashPhase } from "./phase";
-import { Flake, SnowCap, Snowfall } from "./Winter";
+import { Logo } from "../../ui/Icon";
+import { Snowfall } from "./Winter";
 import "./splash.css";
 
 /** When the mark fades: the animation settles at 3 s (79% of 3.8 s), then holds 2 s. */
@@ -12,18 +13,6 @@ const LEAVE_MS = 3000 + 2000;
 const GROW_MS = LEAVE_MS + 180;
 /** Set once the splash has run: a webview reload doesn't play it again. */
 const KEY = "ressen.splash";
-
-/** The Ressen tile (`Logo` in ui/Icon), with its hole as an evenodd cut-out. */
-const TILE =
-  "M8.5 7.5h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z M10.7 10.3h1.6a.4.4 0 0 1 .4.4v1.6a.4.4 0 0 1-.4.4h-1.6a.4.4 0 0 1-.4-.4v-1.6a.4.4 0 0 1 .4-.4z";
-
-function Tile({ className, fill }: { className: string; fill: string }) {
-  return (
-    <svg className={className} width="120" height="120" viewBox="0 0 18 18" aria-hidden="true">
-      <path transform="rotate(15 11.5 11.5)" fillRule="evenodd" fill={fill} d={TILE} />
-    </svg>
-  );
-}
 
 function seen() {
   // A dev preview with ?splash=1 plays it again.
@@ -41,8 +30,7 @@ function seen() {
 const FIRST: SplashPhase = seen() ? "gone" : "play";
 setSplashPhase(FIRST);
 
-/** The start-up splash over the app: the tile glitches into the Ressen mark, then the window
- * (opened small by `splash::start`) grows into the app and this fades away. */
+/** The start-up splash reveals the Ressen app icon, then the window grows and the splash fades. */
 export function Splash() {
   const [state, setState] = useState<SplashPhase>(FIRST);
   const [leaving, setLeaving] = useState(false);
@@ -80,15 +68,7 @@ export function Splash() {
       {seasonalAtStart && <Snowfall />}
       <div className="mark" data-tauri-drag-region>
         <div className="logo">
-          {seasonalAtStart ? <Flake /> : <div className="cube" />}
-          <div className="tile">
-            <Tile className="red" fill={seasonalAtStart ? "#5AA9FF" : "#ff2a4d"} />
-            <Tile className="cyan" fill={seasonalAtStart ? "#BFF4FF" : "#22e8ff"} />
-            <Tile className="core" fill="#949494" />
-            <Tile className="slice-a" fill="#ededed" />
-            <Tile className="slice-b" fill={seasonalAtStart ? "#9FE7FF" : "#22e8ff"} />
-            {seasonalAtStart && <SnowCap />}
-          </div>
+          <Logo size={120} />
         </div>
       </div>
       <div className="mark">

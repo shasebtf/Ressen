@@ -328,6 +328,8 @@ pub struct Settings {
     pub protect_shared_login: bool,
     /// Bulk launch: wait between two launches (±1 s jitter is added), 2 000..=60 000.
     pub launch_delay_ms: u32,
+    /// Auto-rejoin: base wait before relaunching a disconnected client (±1 s jitter), 2 000..=60 000.
+    pub auto_rejoin_delay_ms: u32,
     /// Relaunch a client Roblox disconnects (kicked, server shut down, connection lost; not the
     /// player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
     pub auto_rejoin: bool,
@@ -335,8 +337,8 @@ pub struct Settings {
     /// Starting without a window past `startup_window_timeout_s` (a window closed by hand looks
     /// the same, so it is opt-in), within the breaker.
     pub auto_restart_on_crash: bool,
-    /// Seconds a directly followed client may stay Starting without a window before Auto-restart
-    /// treats it as hung (30..=900).
+    /// Seconds a directly followed client may stay Starting or Joining without a window before
+    /// Auto-restart treats it as hung (30..=900).
     pub startup_window_timeout_s: u32,
     /// Crash breaker: at most this many rejoins and restarts of one account (1..=20) ...
     pub breaker_max: u32,
@@ -963,6 +965,7 @@ impl Default for Settings {
             multi_instance: true,
             protect_shared_login: true,
             launch_delay_ms: 45_000,
+            auto_rejoin_delay_ms: 15_000,
             auto_rejoin: false,
             auto_restart_on_crash: false,
             startup_window_timeout_s: STARTUP_WINDOW_TIMEOUT_DEFAULT_S,
@@ -1063,6 +1066,8 @@ pub struct SettingsPatch {
     pub protect_shared_login: Option<bool>,
     #[ts(optional)]
     pub launch_delay_ms: Option<u32>,
+    #[ts(optional)]
+    pub auto_rejoin_delay_ms: Option<u32>,
     #[ts(optional)]
     pub auto_rejoin: Option<bool>,
     #[ts(optional)]

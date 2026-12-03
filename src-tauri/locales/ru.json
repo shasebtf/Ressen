@@ -65,6 +65,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "В списке не хватило серверов со свободными местами, поэтому остальных Roblox распределил сам.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "Для упоминания нужен ID пользователя Discord (только цифры) или роль в виде <@&id>.",
   "The launch delay must be between 2 and 60 seconds.": "Задержка запуска — от 2 до 60 секунд.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "Задержка автоподключения должна составлять от 2 до 60 секунд.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Вставьте URL вебхука Discord: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: сбой клиента (место {place}).",
   "**{name}**: the client crashed.": "**{name}**: сбой клиента.",

@@ -324,6 +324,8 @@
   "settings.protectLoginHint": "Пока работают клиенты Ressen, общие файлы входа Roblox блокируются, чтобы клиенты не перезаписывали сессии друг друга (ошибка 773, не тот аккаунт в игре). При этом само приложение Roblox не может сохранить свой вход.",
   "settings.launchDelay": "Задержка запуска",
   "settings.launchDelayHint": "Пауза между запусками, когда запускается несколько аккаунтов сразу. Добавляется около секунды в любую сторону.",
+  "settings.autoRejoinDelay": "Задержка автоподключения",
+  "settings.autoRejoinDelayHint": "Подождите перед повторным запуском клиента, отключённого Roblox. Настройка не зависит от задержки запуска; повторные попытки ждут дольше.",
   "settings.unit.secondsBetween": "секунд между запусками",
   "settings.unit.s": "с",
   "settings.autoRestartSystem": "Restart this PC automatically",

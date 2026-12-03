@@ -63,19 +63,23 @@ protectSharedLogin: boolean,
  */
 launchDelayMs: number, 
 /**
+ * Auto-rejoin: base wait before relaunching a disconnected client (±1 s jitter), 2 000..=60 000.
+ */
+autoRejoinDelayMs: number,
+/**
  * Relaunch a client Roblox disconnects (kicked, server shut down, connection lost; not the
  * player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
  */
 autoRejoin: boolean, 
 /**
  * Relaunch a client that ended without Ressen closing it, stopped responding, or stayed
- * Starting without a window past `startupWindowTimeoutS` (a window closed by hand looks the same,
- * so it is opt-in), within the breaker.
+ * Starting or Joining without a window past `startupWindowTimeoutS` (a window closed by hand looks
+ * the same, so it is opt-in), within the breaker.
  */
 autoRestartOnCrash: boolean, 
 /**
- * Seconds a directly followed client may stay Starting without a window before Auto-restart
- * treats it as hung (30..=900).
+ * Seconds a directly followed client may stay Starting or Joining without a window before
+ * Auto-restart treats it as hung (30..=900).
  */
 startupWindowTimeoutS: number,
 /**

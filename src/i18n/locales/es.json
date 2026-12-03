@@ -319,6 +319,8 @@
   "settings.protectLoginHint": "Mientras los clientes de Ressen se ejecutan, bloquea los archivos compartidos de inicio de sesión de Roblox para que los clientes no se sobrescriban la sesión entre sí (error 773, cuenta equivocada en el juego). Mientras tanto, la app de Roblox no puede guardar su inicio de sesión.",
   "settings.launchDelay": "Retraso entre inicios",
   "settings.launchDelayHint": "Espera entre dos inicios cuando varias cuentas inician a la vez. Se agrega una variación de cerca de un segundo.",
+  "settings.autoRejoinDelay": "Retraso de reconexión automática",
+  "settings.autoRejoinDelayHint": "Espera antes de volver a iniciar un cliente desconectado por Roblox. Es independiente del retraso entre inicios; los intentos repetidos esperan más.",
   "settings.unit.secondsBetween": "segundos entre inicios",
   "settings.unit.s": "s",
   "settings.autoRestartSystem": "Restart this PC automatically",

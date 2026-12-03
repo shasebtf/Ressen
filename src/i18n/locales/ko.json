@@ -314,6 +314,8 @@
   "settings.protectLoginHint": "Ressen 클라이언트가 실행되는 동안 Roblox의 공유 로그인 파일을 잠가서 클라이언트끼리 세션을 덮어쓰지 못하게 해요(오류 773, 게임에 다른 계정으로 접속). 그동안 Roblox 자체 앱은 로그인을 저장할 수 없어요.",
   "settings.launchDelay": "실행 지연",
   "settings.launchDelayHint": "여러 계정을 한꺼번에 실행할 때 실행 사이에 기다리는 시간이에요. 약 1초 정도 오차가 더해져요.",
+  "settings.autoRejoinDelay": "자동 재참가 대기 시간",
+  "settings.autoRejoinDelayHint": "Roblox 연결이 끊긴 클라이언트를 다시 실행하기 전 기다리는 시간이에요. 실행 지연과 별개이며, 반복 시도는 더 오래 기다려요.",
   "settings.unit.secondsBetween": "초 간격으로 실행",
   "settings.unit.s": "초",
   "settings.autoRestartSystem": "Restart this PC automatically",

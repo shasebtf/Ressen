@@ -319,6 +319,8 @@
   "settings.protectLoginHint": "Ressen'ın istemcileri çalışırken Roblox'un paylaşılan oturum dosyalarını kilitler; böylece istemciler birbirinin oturumunun üzerine yazamaz (hata 773, oyunda yanlış hesap). Bu sırada Roblox'un kendi uygulaması oturumunu kaydedemez.",
   "settings.launchDelay": "Başlatma gecikmesi",
   "settings.launchDelayHint": "Birden fazla hesap aynı anda başlatıldığında iki başlatma arasındaki bekleme. Buna yaklaşık bir saniye eklenir veya çıkarılır.",
+  "settings.autoRejoinDelay": "Otomatik yeniden katılma gecikmesi",
+  "settings.autoRejoinDelayHint": "Roblox'un bağlantısını kestiği istemciyi yeniden başlatmadan önce bekler. Başlatma gecikmesinden bağımsızdır; yinelenen denemeler daha uzun bekler.",
   "settings.unit.secondsBetween": "başlatmalar arası saniye",
   "settings.unit.s": "sn",
   "settings.autoRestartSystem": "Restart this PC automatically",

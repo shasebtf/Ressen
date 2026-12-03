@@ -65,6 +65,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "Det fanns inte tillräckligt många servrar med plats i listan, så Roblox placerade resten själv.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "Ping tar ett Discord-användar-ID (bara siffror) eller en roll som <@&id>.",
   "The launch delay must be between 2 and 60 seconds.": "Startfördröjningen måste vara mellan 2 och 60 sekunder.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "Fördröjningen för automatisk återanslutning måste vara mellan 2 och 60 sekunder.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Klistra in en Discord-webhook-URL: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: klienten kraschade (plats {place}).",
   "**{name}**: the client crashed.": "**{name}**: klienten kraschade.",

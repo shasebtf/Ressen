@@ -71,6 +71,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "자리가 있는 서버가 목록에 부족해서 나머지는 Roblox가 알아서 배치했어요.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "멘션에는 Discord 사용자 ID(숫자만) 또는 <@&id> 형식의 역할을 넣어 주세요.",
   "The launch delay must be between 2 and 60 seconds.": "실행 지연은 2~60초여야 해요.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "자동 재참가 대기 시간은 2~60초여야 해요.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Discord 웹훅 URL을 붙여넣으세요: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: 클라이언트가 충돌했어요 (플레이스 {place}).",
   "**{name}**: the client crashed.": "**{name}**: 클라이언트가 충돌했어요.",

@@ -65,6 +65,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "Server yang masih ada tempat di daftar tidak cukup, jadi Roblox menempatkan sisanya sendiri.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "Ping menerima ID pengguna Discord (hanya angka), atau peran sebagai <@&id>.",
   "The launch delay must be between 2 and 60 seconds.": "Jeda peluncuran harus antara 2 dan 60 detik.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "Jeda auto-rejoin harus antara 2 dan 60 detik.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Tempel URL webhook Discord: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: klien crash (place {place}).",
   "**{name}**: the client crashed.": "**{name}**: klien crash.",

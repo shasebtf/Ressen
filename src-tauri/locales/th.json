@@ -71,6 +71,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "เซิร์ฟเวอร์ที่ยังว่างในรายชื่อมีไม่พอ Roblox จึงจัดบัญชีที่เหลือให้เอง",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "แท็กต้องเป็น ID ผู้ใช้ Discord (ตัวเลขเท่านั้น) หรือบทบาทในรูปแบบ <@&id>",
   "The launch delay must be between 2 and 60 seconds.": "การหน่วงเวลาเปิดเล่นต้องอยู่ระหว่าง 2 ถึง 60 วินาที",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "การรอก่อนเข้าเกมใหม่อัตโนมัติต้องอยู่ระหว่าง 2 ถึง 60 วินาที",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "วาง URL webhook ของ Discord: https://discord.com/api/webhooks/<id>/<token>",
   "**{name}**: the client crashed (place {place}).": "**{name}**: ไคลเอนต์แครช (เพลส {place})",
   "**{name}**: the client crashed.": "**{name}**: ไคลเอนต์แครช",

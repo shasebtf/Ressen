@@ -65,6 +65,7 @@
   "Not enough servers with room were listed, so the rest were matched by Roblox on their own.": "Listede yeterince boş yeri olan sunucu yoktu, bu yüzden kalanları Roblox kendisi yerleştirdi.",
   "Ping takes a Discord user ID (only digits), or a role as <@&id>.": "Etiket için Discord kullanıcı kimliği (yalnızca rakam) veya <@&id> biçiminde bir rol gerekir.",
   "The launch delay must be between 2 and 60 seconds.": "Başlatma gecikmesi 2 ile 60 saniye arasında olmalı.",
+  "The auto-rejoin delay must be between 2 and 60 seconds.": "Otomatik yeniden katılma gecikmesi 2 ile 60 saniye arasında olmalı.",
   "Paste a Discord webhook URL: https://discord.com/api/webhooks/<id>/<token>.": "Bir Discord webhook URL'si yapıştırın: https://discord.com/api/webhooks/<id>/<token>.",
   "**{name}**: the client crashed (place {place}).": "**{name}**: istemci çöktü (yer {place}).",
   "**{name}**: the client crashed.": "**{name}**: istemci çöktü.",
