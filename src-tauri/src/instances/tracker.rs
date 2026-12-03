@@ -278,6 +278,8 @@ struct Entry {
     in_game_at: Option<i64>,
     /// Polls in a row its window was not responding (`process::hung`).
     hung_polls: u32,
+    /// Roblox client processes in its tree that Windows reports as suspended.
+    suspended_clients: Vec<ProcInfo>,
     /// Unix ms a directly followed client began Starting without a window.
     no_window_since: Option<i64>,
     /// It stayed Starting without a window or Joining past the configured startup/join timeout.
@@ -382,6 +384,7 @@ impl Entry {
             closing: false,
             in_game_at: None,
             hung_polls: 0,
+            suspended_clients: Vec::new(),
             no_window_since: None,
             startup_stuck: false,
             gave_up: None,
@@ -407,14 +410,14 @@ impl Entry {
     }
 
     fn hung(&self) -> bool {
-        self.hung_polls >= HANG_POLLS
+        !self.suspended_clients.is_empty() || self.hung_polls >= HANG_POLLS
     }
 
     /// Loading (for as long as a first load or a teleport may take: one stuck there is limited
     /// again) or not responding: limits would only slow that down (`limits::plan`).
     fn runs_free(&self, now: i64) -> bool {
         let may_take = if self.in_game_at.is_none() { REBIND_MS } else { TELEPORT_MS };
-        self.hung_polls >= HANG_FREE_POLLS || self.loading_since.is_some_and(|t| now - t < may_take)
+        !self.suspended_clients.is_empty() || self.hung_polls >= HANG_FREE_POLLS || self.loading_since.is_some_and(|t| now - t < may_take)
     }
 
     /// Over the memory limit long enough to be restarted.
@@ -1123,6 +1126,8 @@ impl Tracker {
                         target: i.target.clone(),
                         rejoins: i.rejoins + 1,
                         cause,
+                        immediate: !e.suspended_clients.is_empty(),
+                        suspended_clients: e.suspended_clients.clone(),
                         fallback_place,
                     });
                 }
@@ -1649,6 +1654,10 @@ pub struct Rejoin {
     pub rejoins: u32,
     /// Disconnect: an auto-rejoin; crash or hang: an auto-restart.
     pub cause: CrashKind,
+    /// The restart was triggered by a suspended Roblox process and must not wait for launch delay.
+    pub immediate: bool,
+    /// Suspended client processes in the Roblox process tree, with their start times for safe closing.
+    pub suspended_clients: Vec<ProcInfo>,
     /// True after a server shutdown (288), failed join, or repeat rejoin: a `Server` target falls
     /// back to its `Place` so Ressen doesn't loop on a dead job id.
     pub fallback_place: bool,
@@ -1744,6 +1753,7 @@ trait Procs {
     fn start_time(&self, pid: u32) -> Option<u64>;
     fn roblox(&self) -> Vec<ProcInfo>;
     fn hung(&self, pid: u32) -> bool;
+    fn suspended_clients(&self, pid: u32, start_time: Option<u64>) -> Vec<ProcInfo>;
     fn has_window(&self, pid: u32) -> bool;
     /// `start_time` said None, but this client hasn't exited.
     fn unreadable_client(&self, pid: u32) -> bool;
@@ -1762,6 +1772,10 @@ impl Procs for Live {
 
     fn hung(&self, pid: u32) -> bool {
         process::hung(pid)
+    }
+
+    fn suspended_clients(&self, pid: u32, start_time: Option<u64>) -> Vec<ProcInfo> {
+        start_time.filter(|&time| time != 0).map_or_else(Vec::new, |time| process::suspended_clients(pid, time))
     }
 
     fn has_window(&self, pid: u32) -> bool {
@@ -1815,6 +1829,14 @@ fn observe(
     // Kept once it is gone, so a hung client Ressen then closed still ends as hung.
     if e.alive && e.adopted {
         e.hung_polls = if procs.hung(e.inst.pid) { e.hung_polls.saturating_add(1) } else { 0 };
+        let suspended = procs.suspended_clients(e.inst.pid, e.start_time);
+        if !suspended.is_empty() && e.suspended_clients.is_empty() {
+            let pids: Vec<u32> = suspended.iter().map(|client| client.pid).collect();
+            log::warn!("instance {}: Roblox client process(es) {pids:?} are suspended; marking it not responding", e.inst.id);
+        }
+        e.suspended_clients = suspended;
+    } else {
+        e.suspended_clients.clear();
     }
     let Some(dir) = dir else {
         update_startup_window(e, procs, now, startup_window_timeout_ms);
@@ -1936,6 +1958,7 @@ fn adopt(e: &mut Entry, p: ProcInfo, taken: &mut Vec<u32>) {
     e.died_at = None;
     e.writer_at = None;
     e.no_window_since = None;
+    e.suspended_clients.clear();
     e.startup_stuck = false;
     // Its load starts now, not with the bootstrapper or the client it replaces.
     e.loading_since = None;
@@ -2150,12 +2173,12 @@ mod tests {
     const USER: i64 = 261;
 
     /// Fake processes: what `roblox()` lists and `start_time` finds (bootstrappers included),
-    /// and which of them don't respond.
-    struct Fake(Mutex<Vec<ProcInfo>>, Mutex<Vec<u32>>, Mutex<Vec<u32>>, Mutex<Vec<u32>>);
+    /// which don't respond, and which Roblox process trees contain suspended clients.
+    struct Fake(Mutex<Vec<ProcInfo>>, Mutex<Vec<u32>>, Mutex<Vec<u32>>, Mutex<Vec<u32>>, Mutex<Vec<(u32, Vec<ProcInfo>)>>);
 
     impl Fake {
         fn new(procs: &[(u32, u64)]) -> Fake {
-            let f = Fake(Mutex::new(Vec::new()), Mutex::new(Vec::new()), Mutex::new(Vec::new()), Mutex::new(Vec::new()));
+            let f = Fake(Mutex::new(Vec::new()), Mutex::new(Vec::new()), Mutex::new(Vec::new()), Mutex::new(Vec::new()), Mutex::new(Vec::new()));
             f.set(procs);
             f
         }
@@ -2163,6 +2186,7 @@ mod tests {
         fn set(&self, procs: &[(u32, u64)]) {
             *self.0.lock().unwrap() = procs.iter().map(|&(pid, start_time)| ProcInfo { pid, start_time }).collect();
             *self.3.lock().unwrap() = procs.iter().map(|&(pid, _)| pid).collect();
+            self.4.lock().unwrap().clear();
         }
 
         fn set_windows(&self, pids: &[u32]) {
@@ -2171,6 +2195,10 @@ mod tests {
 
         fn set_hung(&self, pids: &[u32]) {
             *self.1.lock().unwrap() = pids.to_vec();
+        }
+
+        fn set_suspended_clients(&self, root: u32, clients: &[(u32, u64)]) {
+            *self.4.lock().unwrap() = vec![(root, clients.iter().map(|&(pid, start_time)| ProcInfo { pid, start_time }).collect())];
         }
 
         fn set_unreadable(&self, pids: &[u32]) {
@@ -2193,6 +2221,10 @@ mod tests {
 
         fn hung(&self, pid: u32) -> bool {
             self.1.lock().unwrap().contains(&pid)
+        }
+
+        fn suspended_clients(&self, pid: u32, _start_time: Option<u64>) -> Vec<ProcInfo> {
+            self.4.lock().unwrap().iter().find(|(root, _)| *root == pid).map_or_else(Vec::new, |(_, clients)| clients.clone())
         }
 
         fn has_window(&self, pid: u32) -> bool {
@@ -2936,8 +2968,8 @@ mod tests {
         poll(start + 2_000);
         assert_eq!(state(&t, &kicked).0, Disconnected);
         assert_eq!(state(&t, &closed), (Exited, note("Closed unexpectedly"), 300));
-        let crash = Rejoin { from: closed.clone(), account_id: 1, target: target(), rejoins: 1, cause: CrashKind::Crash, fallback_place: false };
-        let kick = Rejoin { from: kicked.clone(), account_id: 7, target: follow.clone(), rejoins: 2, cause: CrashKind::Disconnect, fallback_place: true };
+        let crash = Rejoin { from: closed.clone(), account_id: 1, target: target(), rejoins: 1, cause: CrashKind::Crash, immediate: false, suspended_clients: Vec::new(), fallback_place: false };
+        let kick = Rejoin { from: kicked.clone(), account_id: 7, target: follow.clone(), rejoins: 2, cause: CrashKind::Disconnect, immediate: false, suspended_clients: Vec::new(), fallback_place: true };
         assert_eq!(t.take_rejoins(), vec![kick, crash]);
         assert!(t.take_rejoins().is_empty());
         // The crash went to the history; the disconnect hasn't ended yet.
@@ -3111,7 +3143,7 @@ mod tests {
         t.set_rejoins(&id, 5);
         append(&log, &["[FLog::Network] Sending disconnect with reason: 267".into()]);
         poll(start + 2_000);
-        assert_eq!(t.take_rejoins(), vec![Rejoin { from: id.clone(), account_id: 1, target: target(), rejoins: 6, cause: CrashKind::Disconnect, fallback_place: true }]);
+        assert_eq!(t.take_rejoins(), vec![Rejoin { from: id.clone(), account_id: 1, target: target(), rejoins: 6, cause: CrashKind::Disconnect, immediate: false, suspended_clients: Vec::new(), fallback_place: true }]);
         assert!(t.still_wants_rejoin(&id));
 
         // Closed by the user during the launch delay: no longer wanted at once, then ended as
@@ -3241,6 +3273,29 @@ mod tests {
         assert_eq!(state(&bootstrapped, &boot_id), (Starting, None, 101), "don't kill a bootstrapper before its client is identified");
         assert!(bootstrapped.take_rejoins().is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_suspended_game_client_child_is_restarted_immediately() {
+        let t = Tracker::new();
+        let start = now_ms();
+        let secs = (start / 1000) as u64;
+        let id = t.register(&info(100, start, false), target()).id;
+        let procs = Fake::new(&[(100, secs)]);
+        procs.set_suspended_clients(100, &[(200, secs + 1)]);
+        t.poll(None, &procs, &user_of, start + 1_000);
+
+        assert_eq!(state(&t, &id), (Starting, note(HUNG), 100));
+        let rejoins = t.take_rejoins();
+        assert_eq!(rejoins.len(), 1);
+        assert_eq!(rejoins[0].cause, CrashKind::Hang);
+        assert!(rejoins[0].immediate);
+        assert_eq!(rejoins[0].suspended_clients, [ProcInfo { pid: 200, start_time: secs + 1 }]);
+
+        procs.set_suspended_clients(100, &[]);
+        t.poll(None, &procs, &user_of, start + 2_000);
+        assert_eq!(state(&t, &id).1, None, "no longer suspended");
+        assert!(!t.still_wants_rejoin(&id));
     }
 
     #[test]

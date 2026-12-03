@@ -1,9 +1,9 @@
 //! Auto-rejoin and auto-restart: the tracker loop hands over clients Roblox disconnected, that
 //! crashed, hung or stayed over the memory limit (`Tracker::take_rejoins`). With
 //! `settings.auto_rejoin` (disconnects), `settings.auto_restart_on_crash` (crashes, hangs) or
-//! `settings.mem_restart_mb` (memory) on, each still open is closed and the account launched again into the same target after a backoff
-//! (`launcher::bulk::jittered(backoff(the relevant delay setting, recent))`), within the crash
-//! breaker: at most `settings.breaker_max` relaunches of one account per
+//! `settings.mem_restart_mb` (memory) on, each still open is closed and the account launched again
+//! into the same target after the configured backoff (suspended clients skip the initial delay),
+//! within the crash breaker: at most `settings.breaker_max` relaunches of one account per
 //! `settings.breaker_window_min` minutes. A client stays open until the launch looks possible, and
 //! what may pass by itself (no network, Roblox down, a batch, a locked vault) is tried again for
 //! `RETRY_FOR`: a short outage disconnects every client at once, and must not end them all.
@@ -53,9 +53,9 @@ static CRASH_HINT_SAID: AtomicBool = AtomicBool::new(false);
 
 /// Called by the tracker loop after each poll with what `take_rejoins` returned. Drops those
 /// whose setting is off (`enabled`) or whose account allows disconnects, silently. Otherwise,
-/// per rejoin, on the async runtime: wait the backoff, then go through `attempt`, again after
-/// `retry_wait` for as long as it says the problem may pass (at most `RETRY_FOR`, then note "Gave
-/// up after ..." and an error notice). A crash with only auto-rejoin on is said once per run.
+/// per rejoin, on the async runtime: wait the backoff unless a Roblox process is suspended, then
+/// go through `attempt`, retrying after `retry_wait` when the problem may pass (up to `RETRY_FOR`,
+/// then an error notice and a "Gave up after ..." note). A crash with only auto-rejoin on is said once per run.
 pub fn handle(app: &AppHandle, rejoins: Vec<Rejoin>) {
     if rejoins.is_empty() {
         return;
@@ -135,12 +135,15 @@ async fn rejoin(app: &AppHandle, r: Rejoin, user_id: Option<i64>) {
     let n = with_recent(&s.db, r.account_id, |t| recent_ms(t, commands::now_ms(), window_ms));
     let (kills, since) = (s.bulk.kills(), Instant::now());
     let (mut closed, mut tries) = (false, 0);
-    // The waits are outside `attempt`'s turn, so one account's don't hold up the rest.
-    let mut wait = jittered(backoff(delay_for(&v, r.cause), n));
+    // A suspended client is already known to be stuck: skip the initial delay only for that case.
+    // Other restarts keep their configured, account-aware backoff.
+    let mut wait = initial_wait(&r, &v, n);
     let mut press = RETRY_NOW.notified();
     loop {
-        // Ok: `retry_now`; Err: the wait is over.
-        let _ = tokio::time::timeout(wait, press).await;
+        // Ok: `retry_now`; Err: the wait is over. Suspended clients start their first attempt now.
+        if let Some(wait) = wait.take() {
+            let _ = tokio::time::timeout(wait, press).await;
+        }
         // From here: a press during the attempt counts for the wait after it.
         press = RETRY_NOW.notified();
         let Some(why) = attempt(app, &s, &r, user_id, kills, &mut closed).await else { return };
@@ -166,7 +169,7 @@ async fn rejoin(app: &AppHandle, r: Rejoin, user_id: Option<i64>) {
         if say_waiting(Instant::now()) {
             notice(app, false, tr!("Waiting to relaunch clients. Ressen keeps trying for up to {minutes} minutes. Last problem: {why}", minutes = RETRY_FOR.as_secs() / 60, why = why));
         }
-        wait = retry_wait(tries);
+        wait = Some(retry_wait(tries));
         tries += 1;
     }
 }
@@ -324,8 +327,16 @@ async fn attempt(app: &AppHandle, s: &App, r: &Rejoin, user_id: Option<i64>, kil
     // The client stuck on its disconnect dialog or hung; its exit is ours, not unexpected.
     if let Some((pid, started)) = s.tracker.mark_restart(&r.from, Some(r.cause)) {
         let grace = Duration::from_secs(u64::from(v.close_grace_s));
-        let ended =
-            tauri::async_runtime::spawn_blocking(move || crate::instances::process::close(pid, started, false, grace)).await;
+        let suspended = r.suspended_clients.clone();
+        let root_suspended = suspended.iter().any(|client| client.pid == pid && Some(client.start_time) == started);
+        let force_close = r.immediate || root_suspended;
+        let ended = tauri::async_runtime::spawn_blocking(move || {
+            for client in suspended.into_iter().filter(|client| client.pid != pid) {
+                crate::instances::process::close(client.pid, Some(client.start_time), true, Duration::ZERO)?;
+            }
+            crate::instances::process::close(pid, started, force_close, if force_close { Duration::ZERO } else { grace })
+        })
+        .await;
         if let Ok(Err(e)) | Err(e) = ended.map_err(|e| crate::error::AppError::Internal(e.to_string())) {
             log::warn!("auto-{again}: closing instance {} failed: {e}", r.from);
             s.tracker.clear_closing(&r.from);
@@ -515,6 +526,10 @@ fn delay_for(settings: &Settings, cause: CrashKind) -> u32 {
     if cause == CrashKind::Disconnect { settings.auto_rejoin_delay_ms } else { settings.launch_delay_ms }
 }
 
+fn initial_wait(r: &Rejoin, settings: &Settings, recent: u32) -> Option<Duration> {
+    (!r.immediate).then(|| jittered(backoff(delay_for(settings, r.cause), recent)))
+}
+
 /// The wait before a relaunch: its base delay doubles for each recent relaunch of the account
 /// (`jittered` then caps it at 60 s).
 pub(crate) fn backoff(delay_ms: u32, recent: u32) -> u32 {
@@ -639,6 +654,23 @@ mod tests {
         assert_eq!(backoff(u32::MAX, 1), u32::MAX, "saturates");
         // jittered caps it at a minute, ± 1 s.
         assert!((59_000..=61_000).contains(&jittered(backoff(6_000, 5)).as_millis()));
+    }
+
+    #[test]
+    fn suspended_clients_skip_only_the_initial_delay() {
+        let settings = Settings { launch_delay_ms: 45_000, ..Settings::default() };
+        let rejoin = Rejoin {
+            from: "instance".into(),
+            account_id: 1,
+            target: LaunchTarget::Place { place_id: 1, launch_data: None },
+            rejoins: 1,
+            cause: CrashKind::Hang,
+            immediate: true,
+            suspended_clients: Vec::new(),
+            fallback_place: false,
+        };
+        assert_eq!(initial_wait(&rejoin, &settings, 3), None);
+        assert!(initial_wait(&Rejoin { immediate: false, ..rejoin }, &settings, 3).is_some());
     }
 
     #[test]

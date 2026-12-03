@@ -11,11 +11,13 @@ use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{E_ACCESSDENIED, FILETIME, HANDLE, HWND, LPARAM, RECT, WAIT_OBJECT_0, WAIT_TIMEOUT, WPARAM};
 use windows::Win32::System::Diagnostics::ToolHelp::{
-    CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
+    CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPTHREAD, TH32CS_SNAPPROCESS,
+    THREADENTRY32, Thread32First, Thread32Next,
 };
 use windows::Win32::System::Threading::{
-    GetProcessTimes, OpenProcess, PROCESS_ACCESS_RIGHTS, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
-    PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
+    GetProcessIdOfThread, GetProcessTimes, OpenProcess, OpenThread, PROCESS_ACCESS_RIGHTS, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+    PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, QueryFullProcessImageNameW, TerminateProcess, THREAD_QUERY_INFORMATION,
+    THREAD_QUERY_LIMITED_INFORMATION, WaitForSingleObject,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindow, GetWindowLongPtrW, GetWindowRect,
@@ -31,10 +33,12 @@ const CLIENT_EXE: &str = "RobloxPlayerBeta.exe";
 const INSTALLER_EXE: &str = "RobloxPlayerInstaller.exe";
 const TRAY_ARG: &str = "--launch-to-tray";
 const PROCESS_COMMAND_LINE_INFORMATION: u32 = 60;
+const THREAD_SUSPEND_COUNT_INFORMATION: u32 = 35;
 
 #[link(name = "ntdll")]
 unsafe extern "system" {
     fn NtQueryInformationProcess(process: HANDLE, class: u32, info: *mut std::ffi::c_void, len: u32, ret_len: *mut u32) -> i32;
+    fn NtQueryInformationThread(thread: HANDLE, class: u32, info: *mut std::ffi::c_void, len: u32, ret_len: *mut u32) -> i32;
 }
 /// 1601-01-01 (FILETIME's epoch) to 1970-01-01, in 100 ns ticks.
 const UNIX_EPOCH_TICKS: u64 = 116_444_736_000_000_000;
@@ -49,6 +53,40 @@ pub struct ProcInfo {
 /// Running `RobloxPlayerBeta.exe` processes.
 pub fn roblox_processes() -> Vec<ProcInfo> {
     named(CLIENT_EXE)
+}
+
+/// Suspended Roblox clients in this process and its descendants. Descendants are included because
+/// Roblox can host the game client in a separate `RobloxPlayerBeta.exe` process.
+pub fn suspended_clients(pid: u32, expected_start_time: u64) -> Vec<ProcInfo> {
+    if start_time(pid) != Some(expected_start_time) {
+        return Vec::new();
+    }
+    let mut processes = Vec::new();
+    // SAFETY: the snapshot is owned and closed on drop; fields are read only after Toolhelp fills them.
+    unsafe {
+        let snapshot = match CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) {
+            Ok(snapshot) => snapshot,
+            Err(e) => {
+                static ONCE: std::sync::Once = std::sync::Once::new();
+                ONCE.call_once(|| log::warn!("could not list processes for suspended-client detection: {e}"));
+                return Vec::new();
+            }
+        };
+        let snapshot = Owned::new(snapshot);
+        let mut entry = PROCESSENTRY32W { dwSize: size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        let mut more = Process32FirstW(*snapshot, &mut entry).is_ok();
+        while more {
+            processes.push((entry.th32ProcessID, entry.th32ParentProcessID, is_named(&entry.szExeFile, CLIENT_EXE)));
+            more = Process32NextW(*snapshot, &mut entry).is_ok();
+        }
+    }
+
+    let clients = related_client_pids(pid, &processes);
+    let suspended = suspended_pids(&clients);
+    if start_time(pid) != Some(expected_start_time) {
+        return Vec::new();
+    }
+    suspended.into_iter().filter_map(|pid| start_time(pid).map(|start_time| ProcInfo { pid, start_time })).collect()
 }
 
 /// Live `RobloxPlayerBeta.exe` PIDs that `start_time` couldn't open (e.g. running as
@@ -142,6 +180,77 @@ fn named(exe: &str) -> Vec<ProcInfo> {
         }
     }
     out
+}
+
+fn related_client_pids(root: u32, processes: &[(u32, u32, bool)]) -> Vec<u32> {
+    let mut related = vec![root];
+    loop {
+        let mut added = false;
+        for &(child, parent, _) in processes {
+            if related.contains(&parent) && !related.contains(&child) {
+                related.push(child);
+                added = true;
+            }
+        }
+        if !added {
+            break;
+        }
+    }
+    processes.iter().filter(|(id, _, is_client)| *is_client && related.contains(id)).map(|(id, _, _)| *id).collect()
+}
+
+/// Returns only processes whose accessible threads are all suspended; any failed query makes the
+/// result unknown for that process rather than risking a relaunch of a running client.
+fn suspended_pids(pids: &[u32]) -> Vec<u32> {
+    if pids.is_empty() {
+        return Vec::new();
+    }
+    let mut states: Vec<(u32, usize, bool, bool)> = pids.iter().copied().map(|pid| (pid, 0, true, false)).collect();
+    // SAFETY: the snapshot is owned and closed on drop; each thread handle is short-lived and only
+    // queried for its owner and suspend count.
+    unsafe {
+        let snapshot = match CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0) {
+            Ok(snapshot) => snapshot,
+            Err(e) => {
+                static ONCE: std::sync::Once = std::sync::Once::new();
+                ONCE.call_once(|| log::warn!("could not list threads for suspended-client detection: {e}"));
+                return Vec::new();
+            }
+        };
+        let snapshot = Owned::new(snapshot);
+        let mut entry = THREADENTRY32 { dwSize: size_of::<THREADENTRY32>() as u32, ..Default::default() };
+        let mut more = Thread32First(*snapshot, &mut entry).is_ok();
+        while more {
+            if let Some(state) = states.iter_mut().find(|state| state.0 == entry.th32OwnerProcessID) {
+                let Ok(thread) = OpenThread(THREAD_QUERY_INFORMATION | THREAD_QUERY_LIMITED_INFORMATION, false, entry.th32ThreadID) else {
+                    state.3 = true;
+                    more = Thread32Next(*snapshot, &mut entry).is_ok();
+                    continue;
+                };
+                let thread = Owned::new(thread);
+                if GetProcessIdOfThread(*thread) != state.0 {
+                    more = Thread32Next(*snapshot, &mut entry).is_ok();
+                    continue;
+                }
+                let mut suspend_count = 0u32;
+                let queried = NtQueryInformationThread(
+                    *thread,
+                    THREAD_SUSPEND_COUNT_INFORMATION,
+                    (&mut suspend_count as *mut u32).cast(),
+                    size_of::<u32>() as u32,
+                    std::ptr::null_mut(),
+                ) >= 0;
+                if queried {
+                    state.1 += 1;
+                    state.2 &= suspend_count > 0;
+                } else {
+                    state.3 = true;
+                }
+            }
+            more = Thread32Next(*snapshot, &mut entry).is_ok();
+        }
+    }
+    states.into_iter().filter_map(|(pid, threads, all_suspended, unknown)| (threads > 0 && all_suspended && !unknown).then_some(pid)).collect()
 }
 
 /// Start time of a running process, `None` if it is gone or can't be read (`unreadable_client`).
@@ -442,6 +551,12 @@ mod tests {
 
     fn sleeper() -> Child {
         spawn("PING.EXE", &["-n", "30", "127.0.0.1"])
+    }
+
+    #[test]
+    fn suspended_client_scan_stays_with_the_tracked_process_tree() {
+        let processes = [(10, 1, true), (20, 10, true), (30, 20, true), (40, 1, true), (50, 20, false)];
+        assert_eq!(related_client_pids(10, &processes), vec![10, 20, 30]);
     }
 
     #[test]
