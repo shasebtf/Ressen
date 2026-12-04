@@ -85,7 +85,7 @@ const BACKGROUND_COVER_ONCE: &str = "background_cover_v2";
 const MAX_ALIAS: usize = 64;
 const MAX_NOTES: usize = 2000;
 const MAX_GROUP_NAME: usize = 40;
-const MAX_CRASHES: i64 = 200;
+const MAX_CRASHES: i64 = 10_000;
 const MAX_SERVERS: i64 = 50;
 /// Days of `playtime_days` kept.
 const PLAYTIME_DAYS: i64 = 90;
@@ -933,7 +933,7 @@ impl Db {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Records a client that ended badly; only the newest 200 are kept.
+    /// Records a client that ended badly; only the newest 10,000 are kept.
     pub fn add_crash(&self, c: &NewCrash) -> Result<()> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
@@ -947,14 +947,18 @@ impl Db {
         Ok(())
     }
 
-    /// Newest first.
-    pub fn crashes(&self) -> Result<Vec<Crash>> {
+    /// Newest first, up to `requested` (`-1` hides all; `0` returns all retained).
+    pub fn crashes_limited(&self, requested: i32) -> Result<Vec<Crash>> {
+        if requested == -1 {
+            return Ok(Vec::new());
+        }
+        let limit = if requested == 0 { MAX_CRASHES } else { i64::from(requested.clamp(1, MAX_CRASHES as i32)) };
         let c = self.conn();
         let mut st = c.prepare(
             "SELECT id, instance_id, account_id, kind, at, uptime_ms, reason, place_id, log_path IS NOT NULL, verdict \
-             FROM crashes ORDER BY id DESC",
+             FROM crashes ORDER BY id DESC LIMIT ?1",
         )?;
-        let rows = st.query_map([], |r| {
+        let rows = st.query_map([limit], |r| {
             Ok(Crash {
                 id: r.get(0)?,
                 instance_id: r.get(1)?,
@@ -976,6 +980,11 @@ impl Db {
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Newest first.
+    pub fn crashes(&self) -> Result<Vec<Crash>> {
+        self.crashes_limited(0)
     }
 
     /// The client log of a recorded crash (`NotFound` when there is none).
@@ -2132,7 +2141,10 @@ mod tests {
             .unwrap();
         }
         let list = db.crashes().unwrap();
-        assert_eq!(list.len(), 200);
+        assert_eq!(list.len(), 205);
+        assert_eq!(db.crashes_limited(-1).unwrap().len(), 0);
+        assert_eq!(db.crashes_limited(1).unwrap().len(), 1);
+        assert_eq!(db.crashes_limited(0).unwrap().len(), 205);
         assert_eq!((list[0].at, list[0].kind, list[0].has_log), (204, CrashKind::Hang, true));
         assert_eq!((list[1].kind, list[1].has_log, list[199].at), (CrashKind::Disconnect, false, 5));
         assert_eq!(db.crash_log(list[0].id).unwrap(), log);
@@ -2143,7 +2155,7 @@ mod tests {
         let list = db.crashes().unwrap();
         assert_eq!((list[0].verdict.as_deref(), list[1].verdict.as_deref()), (Some("early"), None));
         let cells = db.crash_cells().unwrap();
-        assert_eq!(cells.len(), 200);
+        assert_eq!(cells.len(), 205);
         assert_eq!(cells[0][1..], ["user1", "hang", "0", "", "Reason: 267", "early"].map(String::from), "when: {}", cells[0][0]);
         assert_eq!(cells[0][0].len(), 19, "a local date and time");
         assert!(matches!(db.crash_log(list[1].id), Err(AppError::NotFound)));

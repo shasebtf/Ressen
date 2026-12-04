@@ -37,6 +37,10 @@ corners: number,
  */
 backgroundDim: number, backgroundMotion: BackgroundMotion, density: Density, 
 /**
+ * Ended clients shown in Home's Overview: -1 hides them, 0 shows all retained entries.
+ */
+homeEndedLimit: number,
+/**
  * Master-password mode only.
  */
 autoLockMinutes: number, 
@@ -188,11 +192,6 @@ discordPresence: boolean,
  * and optional custom lines.
  */
 discordRpc: DiscordRpc, 
-/**
- * Ping Ressen's online counter every few minutes (it says how often) with a random id made once per launch, and
- * show how many people use Ressen beside the Discord button (`online`). Off: nothing is sent.
- */
-onlineCount: boolean, 
 /**
  * Restart each client in a game once it has run this many hours (0: off, else 1..=168): long
  * runs leak memory. Never the clients of Full quality accounts or the one in front.

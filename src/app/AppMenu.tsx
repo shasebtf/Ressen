@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type { VaultMode } from "../api";
-import { useOnline, useSettings } from "../data";
-import { fmtNum, t } from "../i18n";
+import { t } from "../i18n";
 import { DISCORD_INVITE } from "../features/donate/links";
 import { useSeasonal } from "../features/season/season";
 import { Icon, Logo } from "../ui/Icon";
@@ -32,14 +31,7 @@ export function AppMenu({ unlocked, vaultMode, onRefresh, onDonate, onHallOfFame
 }) {
   const anchor = useAnchor();
   const [open, setOpen] = useState(false);
-  const counting = useSettings().data?.onlineCount ?? false;
   const seasonal = useSeasonal();
-  const online = useOnline(counting).data;
-  // The cache outlives a switch turned off; the setting decides.
-  const n = counting ? online?.online ?? null : null;
-  const playing = n === null ? null : online?.playing ?? null;
-  const compact = (v: number) => fmtNum(v, { notation: "compact", maximumFractionDigits: 1 });
-  const counts = [n !== null && t("app.onlineNow", { count: n }), playing !== null && t("app.playingNow", { count: playing })].filter(Boolean).join(" · ");
   const id = "app-menu";
   return (
     <>
@@ -48,22 +40,6 @@ export function AppMenu({ unlocked, vaultMode, onRefresh, onDonate, onHallOfFame
         <span className="wordmark">Ressen</span>
         <Icon name="chevron" size={12} className="app-menu-chevron" />
       </button>
-      {/* Ressen's own counts, beside its logo and apart from Discord, so they don't read as Discord's. */}
-      {n !== null && (
-        <>
-          <span className="online-count" role="img" aria-label={counts} data-tip={counts}>
-            <span className="online-dot" />
-            {compact(n)}
-            {playing !== null && (
-              <>
-                <Icon name="play" size={10} className="online-playing" />
-                {compact(playing)}
-              </>
-            )}
-          </span>
-          <span className="title-sep online-count-sep" aria-hidden="true" />
-        </>
-      )}
       <button type="button" className="wc" aria-label={t("app.joinDiscord")} data-tip={t("app.joinDiscord")} onClick={() => openUrl(DISCORD_INVITE).catch(toastError)}>
         <Icon name="discord" size={16} />
       </button>

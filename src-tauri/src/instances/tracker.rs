@@ -17,7 +17,7 @@ use crate::model::{CrashKind, Instance, InstanceState, LaunchInfo, LaunchTarget,
 /// a new PID (Roblox's updater relaunches it, research M8/M9), or, behind a bootstrapper, may
 /// not have started yet.
 const REBIND_MS: i64 = 120_000;
-const MAX_ENDED: usize = 30;
+const MAX_ENDED: usize = 10_000;
 /// How long a teleport may take to reach its next game; then it failed (`LogFacts::teleporting`).
 const TELEPORT_MS: i64 = 60_000;
 /// How far a client's start may be ahead of its log file's creation (clock/FS slack), in seconds.
@@ -615,15 +615,38 @@ impl Tracker {
         out
     }
 
-    /// Running ones first, then ended ones (newest first, at most 30 kept).
+    /// Running ones first, then ended ones (newest first).
     pub fn list(&self) -> Vec<Instance> {
-        let mut v: Vec<Instance> = self.entries().iter().map(|e| e.inst.clone()).collect();
-        // Running ones in launch order.
-        v.sort_by_key(|i| match i.state {
-            InstanceState::Exited => (1, -i.ended_at.unwrap_or(0)),
-            _ => (0, i.started_at),
-        });
-        v
+        self.list_for_overview(0)
+    }
+
+    /// Running clients and only the configured number of ended clients, newest first.
+    pub fn list_for_overview(&self, limit: i32) -> Vec<Instance> {
+        let entries = self.entries();
+        let mut running: Vec<Instance> = entries.iter().filter(|e| e.inst.state != InstanceState::Exited).map(|e| e.inst.clone()).collect();
+        running.sort_by_key(|i| i.started_at);
+        let ended_count = entries.iter().filter(|e| e.inst.state == InstanceState::Exited).count();
+        let take = match limit {
+            -1 => 0,
+            0 => ended_count,
+            n if n > 0 => ended_count.min(n as usize),
+            _ => 0,
+        };
+        if take == 0 {
+            return running;
+        }
+        let mut ended: Vec<&Entry> = entries.iter().filter(|e| e.inst.state == InstanceState::Exited).collect();
+        if take < ended.len() {
+            ended.select_nth_unstable_by(take, |a, b| b.inst.ended_at.cmp(&a.inst.ended_at));
+            ended.truncate(take);
+        }
+        ended.sort_by(|a, b| b.inst.ended_at.cmp(&a.inst.ended_at));
+        running.extend(ended.into_iter().map(|e| e.inst.clone()));
+        running
+    }
+
+    pub fn log_path(&self, id: &str) -> Option<PathBuf> {
+        self.entries().iter().find(|e| e.inst.id == id).and_then(|e| e.log.clone())
     }
 
     pub fn get(&self, id: &str) -> Option<Instance> {
@@ -2446,24 +2469,36 @@ mod tests {
     }
 
     #[test]
-    fn lists_running_first_and_keeps_30_ended() {
+    fn lists_running_first_and_keeps_up_to_10000_ended() {
         let t = Tracker::new();
-        let ids: Vec<String> = (0..40).map(|n| t.register(&info(100 + n, 1_000 + n as i64, false), target()).id).collect();
+        let template = t.register(&info(100, 1_000, false), target());
+        let ids: Vec<String> = (0..MAX_ENDED + 10).map(|n| format!("instance-{n}")).collect();
         {
             let mut v = t.entries();
-            // 35 end (the first one last), 5 keep running.
-            for (n, e) in v.iter_mut().enumerate().take(35) {
+            v.clear();
+            for (n, id) in ids.iter().enumerate() {
+                let mut inst = template.clone();
+                inst.id = id.clone();
+                inst.pid = 100 + n as u32;
+                inst.started_at = 1_000 + n as i64;
+                v.push(Entry::new(inst, BTID, None, true));
+            }
+            // One ended client is newest, 5 keep running, and the rest have older end times.
+            for (n, e) in v.iter_mut().enumerate().take(MAX_ENDED + 5) {
                 e.inst.state = Exited;
                 e.inst.ended_at = Some(if n == 0 { 99_999 } else { 5_000 + n as i64 });
             }
             prune(&mut v);
         }
         let list = t.list();
-        assert_eq!(list.len(), 35);
+        assert_eq!(list.len(), MAX_ENDED + 5);
+        assert_eq!(t.list_for_overview(-1).len(), 5);
+        assert_eq!(t.list_for_overview(1).len(), 6);
+        assert_eq!(t.list_for_overview(0).len(), MAX_ENDED + 5);
         let running: Vec<&str> = list[..5].iter().map(|i| i.id.as_str()).collect();
-        assert_eq!(running, ids[35..].iter().map(String::as_str).collect::<Vec<_>>());
+        assert_eq!(running, ids[MAX_ENDED + 5..].iter().map(String::as_str).collect::<Vec<_>>());
         assert_eq!(list[5].id, ids[0]);
-        assert_eq!(list[6].id, ids[34]);
+        assert_eq!(list[6].id, ids[MAX_ENDED + 4]);
         assert_eq!(list.last().unwrap().id, ids[6]);
 
         t.mark_closing(&ids[0]);
@@ -3047,11 +3082,18 @@ mod tests {
         t.entries()[0].closing = false;
 
         // Over the ended limit it stays; finished, it goes.
-        for pid in 0..(MAX_ENDED as u32 + 2) {
-            let other = t.register(&LaunchInfo { account_id: 50 + i64::from(pid), browser_tracker_id: BTID + 10 + i64::from(pid), ..info(1_000 + pid, start, false) }, target()).id;
+        let template = t.get(&id).unwrap();
+        {
             let mut entries = t.entries();
-            let e = entries.iter_mut().find(|e| e.inst.id == other).unwrap();
-            (e.inst.state, e.inst.ended_at) = (Exited, Some(start + 300_000 + i64::from(pid)));
+            for pid in 0..(MAX_ENDED as u32 + 2) {
+                let mut inst = template.clone();
+                inst.id = format!("ended-{pid}");
+                inst.account_id = 50 + i64::from(pid);
+                inst.pid = 1_000 + pid;
+                inst.started_at = start;
+                (inst.state, inst.ended_at) = (Exited, Some(start + 300_000 + i64::from(pid)));
+                entries.push(Entry::new(inst, BTID + 10 + i64::from(pid), None, true));
+            }
         }
         prune(&mut t.entries());
         assert_eq!(t.entries().iter().filter(|e| e.inst.state == Exited).count(), MAX_ENDED + 1);

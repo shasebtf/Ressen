@@ -34,7 +34,7 @@ const LISTED: readonly Goal[] = [
   },
   {
     id: "look", icon: "palette", title: "settings.goal.look", say: "settings.goal.lookSay",
-    start: ["theme", "themes", "accent", "language"], tune: ["look", "lookShare", "corners", "background", "density", "tabLayout", "sounds", "motion", "seasonal"], links: [],
+    start: ["theme", "themes", "accent", "language"], tune: ["look", "lookShare", "corners", "background", "density", "tabLayout", "sounds", "motion", "seasonal", "homeEndedLimit"], links: [],
   },
   {
     id: "protect", icon: "shield", title: "settings.goal.protect", say: "settings.goal.protectSay",
@@ -46,7 +46,7 @@ const LISTED: readonly Goal[] = [
     start: [], tune: [], links: ["presence", "webhook", "ev.crash", "ev.disconnect", "statusSummary", "acct.discordMuted"],
   },
   { id: "keys", icon: "keyboard", title: "settings.goal.keys", say: "settings.goal.keysSay", start: ["keyToggle", "keyTile", "keyMinimize"], tune: [], links: [], end: ["keys"] },
-  { id: "about", icon: "info", title: "settings.goal.about", say: "settings.goal.aboutSay", start: ["selfUpdate"], tune: ["onlineCount", "news", "rolimons", "version", "replayTour", "support"], links: [] },
+  { id: "about", icon: "info", title: "settings.goal.about", say: "settings.goal.aboutSay", start: ["selfUpdate"], tune: ["news", "rolimons", "version", "replayTour", "support"], links: [] },
 ];
 
 const placed = new Set(LISTED.flatMap((g) => [...g.start, ...g.tune]));

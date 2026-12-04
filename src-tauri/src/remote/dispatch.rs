@@ -63,7 +63,7 @@ pub fn build_snapshot(app: &AppHandle, pc_name: &str, role: RemoteRole) -> Vec<R
     let system_usage = s.metrics.system();
     let bulk_progress = s.bulk.current().map(|p| bulk_first_page(&p, &mut more));
     let shutdown_at = *s.shutdown.lock().unwrap_or_else(|e| e.into_inner());
-    let crashes = s.db.crashes().unwrap_or_default().iter().take(40).map(Into::into).collect();
+    let crashes = s.db.crashes_limited(40).unwrap_or_default().iter().map(Into::into).collect();
     let crashes = first_page(crashes, &mut more, page_of(RemotePage::Crashes));
 
     let data = RemoteSnapshot {

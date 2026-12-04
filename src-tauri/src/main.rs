@@ -20,7 +20,6 @@ mod roblox_api;
 mod rpc;
 mod session;
 mod news;
-mod online;
 mod remote;
 mod rolimons;
 mod self_update;
@@ -941,6 +940,7 @@ fn main() {
             commands::app_quit,
             commands::panic_kill,
             commands::crashes_list,
+            commands::instance_open_log,
             commands::diagnostics_text,
             commands::diagnostics_save,
             commands::server_history,
@@ -964,7 +964,6 @@ fn main() {
             commands::roblox_launchers,
             commands::roblox_launcher_set,
             commands::news,
-            commands::online_ping,
             commands::self_update_status,
             commands::self_update_check,
             commands::self_update_install,

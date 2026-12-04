@@ -49,7 +49,6 @@ import type { ModsList } from "./bindings/ModsList";
 import type { ModImported } from "./bindings/ModImported";
 import type { MultiInstanceStatus } from "./bindings/MultiInstanceStatus";
 import type { Notice } from "./bindings/Notice";
-import type { Online } from "./bindings/Online";
 import type { ParsedInput } from "./bindings/ParsedInput";
 import type { PrivateServerPage } from "./bindings/PrivateServerPage";
 import type { NetworkStatus } from "./bindings/NetworkStatus";
@@ -293,8 +292,8 @@ export const api = {
   /** The close question's answers (`events.onCloseAsk`). */
   windowToTray: () => invoke<void>("window_to_tray"),
   appQuit: () => invoke<void>("app_quit"),
-  /** Clients that crashed, were disconnected or hung, newest first (the last 200). */
-  crashesList: () => invoke<Crash[]>("crashes_list"),
+  /** Clients that crashed, were disconnected or hung, newest first; an optional limit controls Overview load. */
+  crashesList: (limit = 0) => invoke<Crash[]>("crashes_list", { limit }),
   /** A cleaned report to send when something goes wrong (`diagnostics`). */
   diagnosticsText: () => invoke<string>("diagnostics_text"),
   diagnosticsSave: (path: string) => invoke<void>("diagnostics_save", { path }),
@@ -303,6 +302,8 @@ export const api = {
   serverRecent: () => invoke<PlayedServer[]>("server_history_recent"),
   /** Opens that crash's client log in the default app. */
   crashOpenLog: (id: number) => invoke<void>("crash_open_log", { id }),
+  /** Opens the log for an Overview client, for any recorded end reason. */
+  instanceOpenLog: (id: string) => invoke<void>("instance_open_log", { id }),
 
   /** Whether a Discord webhook is set (and its id's last digits; never the URL). */
   discordGet: () => invoke<DiscordStatus>("discord_get"),
@@ -366,7 +367,6 @@ export const api = {
   /** Makes one of `robloxLaunchers` open Roblox's links (Ressen launches through it); the list again. */
   robloxLauncherSet: (path: string) => invoke<RobloxLauncher[]>("roblox_launcher_set", { path }),
   news: () => invoke<News>("news"),
-  onlinePing: () => invoke<Online | null>("online_ping"),
   /** Ressen's version and the newer release the last check found (no network). */
   selfUpdateStatus: () => invoke<AppUpdate>("self_update_status"),
   /** Asks GitHub for a newer Ressen now. */

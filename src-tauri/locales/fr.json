@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Le vidage du presse-papiers doit être entre 5 et 300 secondes.",
   "Cache time must be between 1 minute and 24 hours.": "La durée du cache doit être entre 1 minute et 24 heures.",
   "The restart limit must be between 1 and 20.": "La limite de redémarrages doit être entre 1 et 20.",
+  "The Overview history limit must be -1 or between 0 and 10000.": "La limite d’historique doit être -1 ou comprise entre 0 et 10 000.",
   "Restart interval minutes must be between 0 and 59.": "Les minutes de l’intervalle de redémarrage doivent être comprises entre 0 et 59.",
   "The restart interval must be at least one minute.": "L’intervalle de redémarrage doit durer au moins une minute.",
   "The no-window startup timeout must be between 30 and 900 seconds.": "Le délai de démarrage sans fenêtre doit être compris entre 30 et 900 secondes.",

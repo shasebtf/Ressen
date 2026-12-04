@@ -69,7 +69,11 @@ pub fn handle(app: &AppHandle, rejoins: Vec<Rejoin>) {
         }
     };
     let (on, off): (Vec<Rejoin>, Vec<Rejoin>) = rejoins.into_iter().partition(|r| wanted(&s, &v, r));
+    for r in &off {
+        log::info!("auto-relaunch of instance {} not scheduled: its effective settings disable {:?}", r.from, r.cause);
+    }
     if v.auto_rejoin
+        && !v.auto_restart_on_crash
         && off.iter().any(|r| r.cause == CrashKind::Crash && s.db.effective(r.account_id).is_ok_and(|a| !a.allow_disconnect))
         && !CRASH_HINT_SAID.swap(true, Ordering::Relaxed)
     {
@@ -87,12 +91,14 @@ pub fn handle(app: &AppHandle, rejoins: Vec<Rejoin>) {
             })
             .ok();
         if account.as_ref().is_some_and(|a| a.allow_disconnect) {
+            log::info!("auto-relaunch of instance {} not scheduled: account {} allows disconnects", r.from, r.account_id);
             continue;
         }
         // One is at work on it already (the client recovered for a moment and got into trouble again).
         if !s.tracker.begin_relaunch(&r.from, commands::now_ms()) {
             continue;
         }
+        commands::instances_changed(app);
         let user_id = account.map(|a| a.user_id);
         let app = app.clone();
         tauri::async_runtime::spawn(async move {

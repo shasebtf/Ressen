@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "剪贴板清空时间必须在 5 到 300 秒之间。",
   "Cache time must be between 1 minute and 24 hours.": "缓存时间必须在 1 分钟到 24 小时之间。",
   "The restart limit must be between 1 and 20.": "重启次数限制必须在 1 到 20 之间。",
+  "The Overview history limit must be -1 or between 0 and 10000.": "概览历史记录上限必须为 -1 或介于 0 到 10,000 之间。",
   "Restart interval minutes must be between 0 and 59.": "重启间隔的分钟数必须在 0 到 59 之间。",
   "The restart interval must be at least one minute.": "重启间隔至少为 1 分钟。",
   "The no-window startup timeout must be between 30 and 900 seconds.": "无窗口启动超时必须介于 30 到 900 秒之间。",

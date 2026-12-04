@@ -206,6 +206,7 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
     hint: () => ({ on: "settings.motionHintOn", reduced: "settings.motionHintReduced", off: "settings.motionHintOff" } as const)[motionPreference()],
   },
   { id: "closeToTray", place: appearance, label: "settings.closeToTray", hint: "settings.closeToTrayHint", field: "closeToTray", control: SWITCH, aliases: ["minimize", "hide"] },
+  { id: "homeEndedLimit", place: appearance, label: "settings.homeEndedLimit", more: "settings.homeEndedLimitHint", field: "homeEndedLimit", control: { kind: "number", min: -1, max: 10_000, unit: "settings.unit.entries", short: "settings.unit.entries" }, aliases: ["overview", "history", "crash", "disconnect", "logs", "limit"] },
   { id: "seasonal", place: appearance, label: "settings.seasonal", hint: "settings.seasonalHint", field: "seasonal", control: SWITCH, aliases: ["christmas", "winter", "snow", "holiday", "festive", "december"] },
 
   {
@@ -237,7 +238,6 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   { id: "browserData", place: data, label: "settings.browserData", hint: "settings.browserDataShort", more: "settings.browserDataHint", control: ACTION, aliases: ["captcha", "webview", "reset"] },
 
   { id: "selfUpdate", place: about, label: "settings.selfUpdate", more: "settings.selfUpdateHint", field: "selfUpdate", control: CUSTOM, aliases: ["update", "github", "version"] },
-  { id: "onlineCount", place: about, label: "settings.onlineCount", more: "settings.onlineCountHint", field: "onlineCount", control: SWITCH, aliases: ["online", "users", "counter", "telemetry", "privacy"] },
   { id: "news", place: about, label: "settings.news", more: "settings.newsHint", field: "news", control: SWITCH, aliases: ["news", "devforum", "github", "newsroom", "privacy"] },
   {
     id: "rolimons", place: about, label: "settings.rolimons", hint: "settings.rolimonsShort", more: "settings.rolimonsHint", field: "rolimonsValues",

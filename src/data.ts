@@ -2,7 +2,6 @@
 import { useCallback, useMemo } from "react";
 import { MutationCache, QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type AccountPatch, type AccountPresence, type AccountSummary, type Group, type Headshot, type Settings, type SettingsPatch } from "./api";
-import type { Online } from "./bindings/Online";
 import { toastError } from "./ui/Toast";
 import { t } from "./i18n";
 
@@ -49,7 +48,6 @@ export const qk = {
   network: ["network"],
   remote: ["remote"],
   news: ["news"],
-  online: ["online"],
 } as const;
 
 export const queryClient = new QueryClient({
@@ -107,8 +105,9 @@ export const useFavourites = () => useQuery({ queryKey: qk.favourites, queryFn: 
 
 /** Refreshed by instances://changed, and every 5 s in case an event was missed. */
 export const useInstances = () => useQuery({ queryKey: qk.instances, queryFn: api.instancesList, refetchInterval: 5_000 });
-/** Refreshed by instances://changed (an ending client may add one). */
-export const useCrashes = () => useQuery({ queryKey: qk.crashes, queryFn: api.crashesList });
+/** Refreshed by instances://changed (an ending client may add one); optional limit keeps Overview queries small. */
+export const useCrashes = (limit?: number) =>
+  useQuery({ queryKey: limit === undefined ? qk.crashes : [...qk.crashes, limit], queryFn: () => api.crashesList(limit ?? 0) });
 /** Polled every 2 s while a caller is mounted and the window is visible. */
 export const useMetrics = () =>
   useQuery({ queryKey: qk.metrics, queryFn: api.instancesMetrics, staleTime: 0, refetchInterval: 2000, refetchIntervalInBackground: false });
@@ -140,14 +139,6 @@ export const useGame = (placeId: number | null) =>
 
 /** Home's News: fetched at start, then every 30 minutes while Ressen runs; only while `enabled` (Settings' news). */
 export const useNews = (enabled: boolean) => useQuery({ queryKey: qk.news, queryFn: api.news, enabled, staleTime: 30 * 60_000, refetchInterval: 30 * 60_000 });
-
-/** Ms until the next ping: as the counter asks (1 to 60 minutes). Without an answer every 5 minutes, the counter's own pace: a counter in trouble must not be pinged more often. */
-const pingGap = (q: { state: { data: Online | null | undefined } }) => Math.min(3600, Math.max(60, q.state.data?.every ?? 300)) * 1000;
-
-/** How many people use Ressen now, and their accounts playing: pinged as often as the counter asks while `enabled`
- * (Settings' onlineCount), also hidden or in the tray, since the ping is what counts this run. */
-export const useOnline = (enabled: boolean) =>
-  useQuery({ queryKey: qk.online, queryFn: api.onlinePing, enabled, staleTime: pingGap, refetchInterval: pingGap, refetchIntervalInBackground: true });
 
 /** The Roblox client and its versions; roblox://client replaces it. */
 export const useRobloxClient = () => useQuery({ queryKey: qk.client, queryFn: api.robloxClient });

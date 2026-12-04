@@ -90,7 +90,7 @@ let settings: Settings = {
   adaptive: { enabled: false, background: { cpuCap: 25, eco: true, trimEveryMin: null, affinity: null } }, bandwidthKbps: 0,
   antiAfk: { enabled: false, intervalMin: 15 },
   discord: { crash: true, hang: true, memRestart: true, disconnect: true, restart: true, breaker: true, batchDone: true, launch: false, signIn: true, throttle: false, update: true, pc: false, statusEveryMin: 0, ping: "", pingLevel: "urgent" },
-  autoUpdate: false, selfUpdate: true, tabLayout: "top", discordPresence: true, discordRpc: { showGame: true, showCount: true, showElapsed: true, showButtons: true, customDetails: "", customState: "", activity: "playing", statusText: "app", image: "logo", imageUrl: "", imageText: "", idleDetails: "", idleState: "", onlyInGame: false, button1Label: "", button1Url: "", button2Label: "", button2Url: "" }, onlineCount: true, news: true, restartEveryH: 0, closeAfterH: 0, signInWatch: true, toggleHotkey: "", tileHotkey: "", minimizeHotkey: "", minimizeOnLaunch: false, microWidth: 320, microHeight: 240, tinyOnLaunch: false, panicHotkey: "", cleanLogs: false, fpsCap: 0, lowGraphics: true, seasonal: true,
+  autoUpdate: false, selfUpdate: true, tabLayout: "top", discordPresence: true, discordRpc: { showGame: true, showCount: true, showElapsed: true, showButtons: true, customDetails: "", customState: "", activity: "playing", statusText: "app", image: "logo", imageUrl: "", imageText: "", idleDetails: "", idleState: "", onlyInGame: false, button1Label: "", button1Url: "", button2Label: "", button2Url: "" }, news: true, homeEndedLimit: 200, restartEveryH: 0, closeAfterH: 0, signInWatch: true, toggleHotkey: "", tileHotkey: "", minimizeHotkey: "", minimizeOnLaunch: false, microWidth: 320, microHeight: 240, tinyOnLaunch: false, panicHotkey: "", cleanLogs: false, fpsCap: 0, lowGraphics: true, seasonal: true,
 protectMain: true, muteOnLaunch: false, windowLayout: "off", layoutMonitor: "", keepSpots: false, lighterRendering: true, renderFlags: { msaa: "x1", texture: "lowest", mode: "default", graySky: false, noGrass: true, lowestFrm: true, pauseVoxelizer: false },
   askBrowserLinks: false, customFlags: {}, customFlagsScope: "global", lockPurchases: true, rolimonsValues: false,
   allowPublicNetworks: true, language: "", modsOn: true, modsAck: false, onboarded: false,
@@ -1202,7 +1202,12 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
       // ?instances=slow (Home's loading state) or =fail (its error state).
       if (preview.get("instances") === "slow") await sleep(2500);
       if (preview.get("instances") === "fail") return fail("internal", "Couldn't read the running clients.");
-      return structuredClone(instances);
+      {
+        const running = instances.filter((i) => i.endedAt === null);
+        const ended = instances.filter((i) => i.endedAt !== null).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
+        const limit = settings.homeEndedLimit;
+        return structuredClone([...running, ...(limit === -1 ? [] : limit === 0 ? ended : ended.slice(0, limit))]);
+      }
     case "instance_close":
       await sleep(600);
       endInstance(args.id, "Closed");
@@ -1410,7 +1415,9 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
     case "diagnostics_save":
       return null;
     case "crashes_list":
-      return structuredClone(crashes);
+      return structuredClone(args.limit === -1 ? [] : args.limit > 0 ? crashes.slice(0, args.limit) : crashes);
+    case "instance_open_log":
+      return instances.some((i) => i.id === args.id) ? null : fail("notFound", "That client log is gone; Roblox deletes old logs.");
     case "crash_open_log":
       return crashes.some((c) => c.id === args.id && c.hasLog) ? null : fail("notFound", "Not found.");
     case "crashes_export":
@@ -1469,8 +1476,6 @@ async function handle(cmd: string, args: Args): Promise<unknown> {
         failed: [],
       };
     }
-    case "online_ping":
-      return !DEMO && settings.onlineCount ? { online: 1284, playing: 5120 } : null;
     case "self_update_status":
       return { current: APP_VERSION, available: appUpdate };
     case "self_update_check":

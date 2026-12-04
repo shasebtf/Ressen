@@ -313,6 +313,8 @@ pub struct Settings {
     pub background_dim: u8,
     pub background_motion: BackgroundMotion,
     pub density: Density,
+    /// Ended clients shown in Home's Overview: -1 hides them, 0 shows all retained entries.
+    pub home_ended_limit: i32,
     /// Master-password mode only.
     pub auto_lock_minutes: u32,
     /// Master-password mode only: lock when Windows locks or goes to sleep (`session`), unless
@@ -400,9 +402,6 @@ pub struct Settings {
     /// What Discord rich presence shows (`rpc`): game name, alt count, elapsed timer, buttons,
     /// and optional custom lines.
     pub discord_rpc: DiscordRpc,
-    /// Ping Ressen's online counter every few minutes (it says how often) with a random id made once per launch, and
-    /// show how many people use Ressen beside the Discord button (`online`). Off: nothing is sent.
-    pub online_count: bool,
     /// Restart each client in a game once it has run this many hours (0: off, else 1..=168): long
     /// runs leak memory. Never the clients of Full quality accounts or the one in front.
     pub restart_every_h: u32,
@@ -957,6 +956,7 @@ impl Default for Settings {
             background_dim: 60,
             background_motion: BackgroundMotion::Focused,
             density: Density::Detailed,
+            home_ended_limit: 200,
             auto_lock_minutes: 15,
             lock_on_session_lock: true,
             clipboard_clear_seconds: 30,
@@ -994,7 +994,6 @@ impl Default for Settings {
             self_update: true,
             discord_presence: true,
             discord_rpc: DiscordRpc::default(),
-            online_count: true,
             restart_every_h: 0,
             close_after_h: 0,
             auto_restart_system: false,
@@ -1053,6 +1052,8 @@ pub struct SettingsPatch {
     pub background_motion: Option<BackgroundMotion>,
     #[ts(optional)]
     pub density: Option<Density>,
+    #[ts(optional)]
+    pub home_ended_limit: Option<i32>,
     #[ts(optional)]
     pub auto_lock_minutes: Option<u32>,
     #[ts(optional)]
@@ -1123,8 +1124,6 @@ pub struct SettingsPatch {
     pub discord_presence: Option<bool>,
     #[ts(optional)]
     pub discord_rpc: Option<DiscordRpc>,
-    #[ts(optional)]
-    pub online_count: Option<bool>,
     #[ts(optional)]
     pub restart_every_h: Option<u32>,
     #[ts(optional)]
@@ -2341,7 +2340,7 @@ pub struct RobuxTotals {
     pub pending: Option<i64>,
 }
 
-/// One client that crashed, was disconnected or hung (the newest 200 are kept).
+/// One client that crashed, was disconnected or hung (the newest 10,000 are kept).
 #[derive(Serialize, TS, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]

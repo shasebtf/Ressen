@@ -44,7 +44,7 @@ export const AREAS: readonly AreaDef[] = [
     icon: "palette",
     groups: [
       { label: "settings.group.look", ids: ["theme", "themes", "look", "lookShare", "accent", "corners", "background", "density", "tabLayout", "language", "sounds", "motion", "seasonal"] },
-      { label: "settings.group.window", ids: ["closeToTray"] },
+      { label: "settings.group.window", ids: ["closeToTray", "homeEndedLimit"] },
     ],
   },
   {
@@ -55,7 +55,7 @@ export const AREAS: readonly AreaDef[] = [
   },
   { id: "remote", label: "settings.section.remote", icon: "globe", groups: [{ ids: ["remoteDashboard"], panel: "remote" }] },
   { id: "data", label: "settings.section.data", icon: "database", groups: [{ ids: ["dataFolder", "backup", "cache", "cleanLogs", "browserData"] }] },
-  { id: "about", label: "settings.section.about", icon: "info", groups: [{ ids: ["selfUpdate", "onlineCount", "news", "rolimons", "version", "replayTour", "support"] }] },
+  { id: "about", label: "settings.section.about", icon: "info", groups: [{ ids: ["selfUpdate", "news", "rolimons", "version", "replayTour", "support"] }] },
   {
     id: "shortcuts",
     label: "settings.section.shortcuts",

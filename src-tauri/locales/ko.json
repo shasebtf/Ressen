@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "클립보드 지우기 시간은 5~300초여야 해요.",
   "Cache time must be between 1 minute and 24 hours.": "계정 정보 보관 기간은 1분~24시간이어야 해요.",
   "The restart limit must be between 1 and 20.": "재시작 한도는 1~20이어야 해요.",
+  "The Overview history limit must be -1 or between 0 and 10000.": "Overview 기록 한도는 -1 또는 0~10,000이어야 해요.",
   "Restart interval minutes must be between 0 and 59.": "재시작 간격의 분은 0~59여야 해요.",
   "The restart interval must be at least one minute.": "재시작 간격은 최소 1분이어야 해요.",
   "The no-window startup timeout must be between 30 and 900 seconds.": "창 없이 시작할 때 대기 시간은 30~900초여야 해요.",

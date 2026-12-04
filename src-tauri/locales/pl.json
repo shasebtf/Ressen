@@ -48,6 +48,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "Czyszczenie schowka musi wynosić od 5 do 300 sekund.",
   "Cache time must be between 1 minute and 24 hours.": "Czas przechowywania musi wynosić od 1 minuty do 24 godzin.",
   "The restart limit must be between 1 and 20.": "Limit restartów musi wynosić od 1 do 20.",
+  "The Overview history limit must be -1 or between 0 and 10000.": "Limit historii musi wynosić -1 lub od 0 do 10 000.",
   "Restart interval minutes must be between 0 and 59.": "Minuty interwału restartu muszą wynosić od 0 do 59.",
   "The restart interval must be at least one minute.": "Interwał restartu musi wynosić co najmniej jedną minutę.",
   "The no-window startup timeout must be between 30 and 900 seconds.": "Limit uruchamiania bez okna musi wynosić od 30 do 900 sekund.",

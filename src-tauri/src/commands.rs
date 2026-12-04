@@ -1337,17 +1337,6 @@ pub async fn news(s: State<'_, App>) -> Result<crate::model::News> {
     Ok(crate::news::fetch().await)
 }
 
-/// Pings Ressen's online counter and returns how many people use Ressen now and how many accounts
-/// they're playing (`online`). None, and nothing sent, while `settings.online_count` is off or the
-/// settings can't be read.
-#[tauri::command]
-pub async fn online_ping(s: State<'_, App>) -> Result<Option<crate::online::Online>> {
-    if !s.db.settings().is_ok_and(|v| v.online_count) {
-        return Ok(None);
-    }
-    Ok(crate::online::ping(s.tracker.clients().len()).await)
-}
-
 /// Asks GitHub for a newer Ressen now (Check now), whatever `settings.self_update` says.
 #[tauri::command]
 pub async fn self_update_check(app: AppHandle) -> Result<AppUpdate> {
@@ -2242,8 +2231,9 @@ pub fn instances_changed(app: &AppHandle) {
 }
 
 #[tauri::command]
-pub fn instances_list(s: State<'_, App>) -> Vec<Instance> {
-    s.tracker.list()
+pub fn instances_list(s: State<'_, App>) -> Result<Vec<Instance>> {
+    let limit = s.db.settings()?.home_ended_limit;
+    Ok(s.tracker.list_for_overview(limit))
 }
 
 /// Asks one client to close (graceful unless `force`); not treated as an unexpected exit.
@@ -3225,8 +3215,11 @@ pub fn server_history_recent(s: State<'_, App>) -> Result<Vec<crate::model::Play
 }
 
 #[tauri::command(async)]
-pub fn crashes_list(s: State<'_, App>) -> Result<Vec<Crash>> {
-    s.db.crashes()
+pub fn crashes_list(s: State<'_, App>, limit: i32) -> Result<Vec<Crash>> {
+    if !(-1..=10_000).contains(&limit) {
+        return Err(AppError::Invalid(tr!("The Overview history limit must be -1 or between 0 and 10000.")));
+    }
+    s.db.crashes_limited(limit)
 }
 
 /// Opens a recorded crash's client log in the default app (opener plugin, Rust side). The path
@@ -3239,6 +3232,17 @@ pub fn crash_open_log(app: AppHandle, s: State<'_, App>, id: i64) -> Result<()> 
         return Err(AppError::Invalid(tr!("That client log is gone; Roblox deletes old logs.")));
     }
     app.opener().open_path(path, None::<&str>).map_err(|e| AppError::Internal(e.to_string()))
+}
+
+/// Opens the client log for an ended Overview entry, regardless of why that client ended.
+#[tauri::command]
+pub fn instance_open_log(app: AppHandle, s: State<'_, App>, id: String) -> Result<()> {
+    use tauri_plugin_opener::OpenerExt;
+    let path = s.tracker.log_path(&id).ok_or_else(|| AppError::Invalid(tr!("That client log is gone; Roblox deletes old logs.")))?;
+    if !path.is_file() {
+        return Err(AppError::Invalid(tr!("That client log is gone; Roblox deletes old logs.")));
+    }
+    app.opener().open_path(path.to_string_lossy().into_owned(), None::<&str>).map_err(|e| AppError::Internal(e.to_string()))
 }
 
 /// The accounts a favourite launches: its own, then the members of its groups as they are now
@@ -4066,6 +4070,12 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         }
         v.cache_minutes = c;
     }
+    if let Some(n) = patch.home_ended_limit {
+        if !(-1..=10_000).contains(&n) {
+            return Err(AppError::Invalid(tr!("The Overview history limit must be -1 or between 0 and 10000.")));
+        }
+        v.home_ended_limit = n;
+    }
     if let Some(r) = patch.auto_rejoin { v.auto_rejoin = r }
     if let Some(skip) = patch.auto_rejoin_skip_wait { v.auto_rejoin_skip_wait = skip }
     if let Some(d) = patch.auto_rejoin_delay_ms {
@@ -4160,7 +4170,6 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         }
         v.discord_rpc = r;
     }
-    if let Some(o) = patch.online_count { v.online_count = o }
     if let Some(o) = patch.news { v.news = o }
     if let Some(o) = patch.sign_in_watch { v.sign_in_watch = o }
     for (hours, to) in [(patch.restart_every_h, &mut v.restart_every_h), (patch.close_after_h, &mut v.close_after_h)] {

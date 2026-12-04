@@ -57,6 +57,7 @@
   "Clipboard clearing must be between 5 and 300 seconds.": "La limpieza del portapapeles debe estar entre 5 y 300 segundos.",
   "Cache time must be between 1 minute and 24 hours.": "El tiempo de caché debe estar entre 1 minuto y 24 horas.",
   "The restart limit must be between 1 and 20.": "El límite de reinicios debe estar entre 1 y 20.",
+  "The Overview history limit must be -1 or between 0 and 10000.": "El límite del historial debe ser -1 o estar entre 0 y 10.000.",
   "Restart interval minutes must be between 0 and 59.": "Los minutos del intervalo de reinicio deben estar entre 0 y 59.",
   "The restart interval must be at least one minute.": "El intervalo de reinicio debe ser de al menos un minuto.",
   "The no-window startup timeout must be between 30 and 900 seconds.": "El tiempo de espera del inicio sin ventana debe estar entre 30 y 900 segundos.",

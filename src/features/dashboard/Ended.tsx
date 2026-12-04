@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { api, type AccountSummary, type BulkProgress, type Crash, type Instance, type MultiInstanceStatus } from "../../api";
-import { qk, useBulk, useCrashes, useInstances, useMultiStatus } from "../../data";
+import { qk, useBulk, useCrashes, useInstances, useMultiStatus, useSettings } from "../../data";
 import { t } from "../../i18n";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
@@ -15,22 +15,20 @@ import { isLive, isRunning, uptime, useNow } from "../launch/Running";
 import { tabLaunch } from "./homeLayout";
 
 
-/** What Ressen recorded about an ended client: how it ended, what its log said, its log. */
-function CrashDetails({ crash: c }: { crash: Crash }) {
-  const verdict = verdictOf(c);
+/** What Ressen recorded about an ended client: how it ended, what its log said, and its log. */
+function EndedDetails({ instance, crash }: { instance: Instance; crash?: Crash }) {
+  const verdict = crash ? verdictOf(crash) : null;
   return (
     <div className="well flex flex-col gap-2 px-4 py-3 mt-1 mb-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span>{t(CRASH_KINDS[c.kind])}</span>
-        <span className="text-xs text-fg-3 tabular-nums">{c.placeId !== null ? t("launch.crash.afterPlace", { time: uptime(0, c.uptimeMs), place: c.placeId }) : t("launch.crash.after", { time: uptime(0, c.uptimeMs) })}</span>
+        <span>{crash ? t(CRASH_KINDS[crash.kind]) : instance.note ?? t("launch.state.ended")}</span>
+        <span className="text-xs text-fg-3 tabular-nums">{crash?.placeId !== null && crash?.placeId !== undefined ? t("launch.crash.afterPlace", { time: uptime(0, crash.uptimeMs), place: crash.placeId }) : t("launch.crash.after", { time: uptime(0, crash?.uptimeMs ?? (instance.endedAt ?? 0) - instance.startedAt) })}</span>
       </div>
-      {c.reason && <p className="mono text-xs text-fg-2 break-words selectable">{c.reason}</p>}
+      {(crash?.reason ?? (!crash ? instance.note : null)) && <p className="mono text-xs text-fg-2 break-words selectable">{crash?.reason ?? instance.note}</p>}
       {verdict && <p className="text-[13px] text-fg-2">{verdict}</p>}
-      {c.hasLog && (
-        <Button size="sm" iconEnd="external" className="self-start" onClick={() => api.crashOpenLog(c.id).catch(toastError)}>
-          {t("launch.crash.openLog")}
-        </Button>
-      )}
+      <Button size="sm" iconEnd="external" className="self-start" onClick={() => api.instanceOpenLog(instance.id).catch(toastError)}>
+        {t("launch.crash.openLog")}
+      </Button>
     </div>
   );
 }
@@ -62,9 +60,10 @@ export function playAllAgain(qc: QueryClient) {
  * starting is held up is said once, in the header. */
 export function EndedPanel({ accounts }: { accounts: AccountSummary[] }) {
   const list = useInstances().data ?? [];
+  const limit = useSettings().data?.homeEndedLimit ?? 200;
   const now = useNow(30_000);
   const [details, setDetails] = useState<string | null>(null);
-  const crashes = new Map(useCrashes().data?.map((c) => [c.instanceId, c]));
+  const crashRows = useCrashes(limit).data ?? [];
   const multi = useMultiStatus().data;
   const batch = useBulk().data;
   const step = useLaunchStep();
@@ -73,6 +72,9 @@ export function EndedPanel({ accounts }: { accounts: AccountSummary[] }) {
   const running = list.filter(isRunning);
   const live = new Set(running.filter(isLive).map((i) => i.accountId));
   const ended = list.filter((i) => !isRunning(i)).sort((x, y) => (y.endedAt ?? 0) - (x.endedAt ?? 0));
+  const shownEnded = limit === -1 ? [] : limit === 0 ? ended : ended.slice(0, limit);
+  const shownIds = new Set(shownEnded.map((i) => i.id));
+  const crashes = new Map(crashRows.filter((c) => shownIds.has(c.instanceId)).map((c) => [c.instanceId, c]));
   const can = (i: Instance) => byId.get(i.accountId)?.status === "valid" && !live.has(i.accountId);
   const again = againOf(list, accounts);
   // Starting next to running clients needs multi-instance, as a bulk launch does.
@@ -81,7 +83,7 @@ export function EndedPanel({ accounts }: { accounts: AccountSummary[] }) {
   const why = again.length > 1 ? all : again.length ? one : null;
 
   return (
-    <Collapse open={ended.length > 0}>
+    <Collapse open={shownEnded.length > 0}>
       <section aria-labelledby="ended-title" className="panel flex flex-col px-4 pt-3 pb-1.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-h-10">
           <h2 id="ended-title" className="section-title">{t("home.ended")}</h2>
@@ -118,7 +120,7 @@ export function EndedPanel({ accounts }: { accounts: AccountSummary[] }) {
         {running.length > 0 && !multi?.active && <MultiNotice wanted className="my-2" />}
         <ListPresence
           as="ul"
-          items={ended}
+          items={shownEnded}
           getKey={(i) => i.id}
           className="flex flex-col"
           itemClassName="home-ended"
@@ -134,14 +136,12 @@ export function EndedPanel({ accounts }: { accounts: AccountSummary[] }) {
                 <div className="home-ended-row" data-tip={t("launch.running.pid", { pid: i.pid })}>
                   {a && <Avatar account={a} size={24} />}
                   <span className="font-medium min-w-0 truncate">{name}</span>
-                  <span className="flex-1 min-w-[120px] text-[13px] text-fg-2 truncate">{i.note ?? t("launch.state.ended")}</span>
+                  <span className="flex-1 min-w-[120px] text-[13px] text-fg-2 truncate">{i.relaunching ? (i.relaunchProblem ? t("home.retryLine", { why: i.relaunchProblem }) : t("launch.state.rejoining")) : i.note ?? t("launch.state.ended")}</span>
                   <span className="text-xs text-fg-3 tabular-nums">{uptime(i.startedAt, i.endedAt ?? now)}</span>
-                  {crash && (
-                    <Button size="sm" variant="ghost" aria-expanded={open} aria-label={t("launch.running.howEndedName", { name })} onClick={() => setDetails(open ? null : i.id)}>
-                      {t("launch.running.howEnded")}
-                      <Icon name="chevron" size={12} className={`home-chevron ${open ? "rotate-180" : ""}`} />
-                    </Button>
-                  )}
+                  <Button size="sm" variant="ghost" aria-expanded={open} aria-label={t("launch.running.howEndedName", { name })} onClick={() => setDetails(open ? null : i.id)}>
+                    {t("launch.running.howEnded")}
+                    <Icon name="chevron" size={12} className={`home-chevron ${open ? "rotate-180" : ""}`} />
+                  </Button>
                   {a && can(i) && (
                     <Button
                       size="sm"
@@ -157,7 +157,7 @@ export function EndedPanel({ accounts }: { accounts: AccountSummary[] }) {
                     </Button>
                   )}
                 </div>
-                {crash && <Collapse open={open}><CrashDetails crash={crash} /></Collapse>}
+                <Collapse open={open}><EndedDetails instance={i} crash={crash} /></Collapse>
               </>
             );
           }}

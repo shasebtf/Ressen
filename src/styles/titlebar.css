@@ -74,33 +74,8 @@
   .app-menu-btn[aria-expanded="true"] .app-menu-chevron {
     rotate: 180deg;
   }
-  /* How many use Ressen now and their accounts playing (AppMenu): plain text beside the logo. */
-  .online-count {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding-inline: 4px 8px;
-    color: var(--fg-2);
-    font-size: 12px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .online-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: var(--r-pill);
-    background: var(--ok);
-  }
-  .online-playing {
-    margin-inline-start: 4px;
-    color: var(--fg-3);
-  }
   @container titlebar (width < 1060px) {
     .app-menu-btn .wordmark {
-      display: none;
-    }
-    .online-count,
-    .online-count-sep {
       display: none;
     }
   }
