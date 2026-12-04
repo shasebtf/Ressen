@@ -38,8 +38,8 @@
     color: var(--fg);
   }
   :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
+    outline: 1px solid var(--focus);
+    outline-offset: 1px;
   }
   /* Focus moved here when what had it went away: nowhere to show a ring. */
   [tabindex="-1"]:focus-visible {

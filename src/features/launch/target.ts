@@ -51,8 +51,8 @@ export function targetText(t: LaunchTarget): string {
 /** A link that opens Ressen on Play with this game or server (ressen.dev hands it to `ressen://`).
  * Public games and servers only: private servers' codes never go into a link. */
 export function ressenLink(t: LaunchTarget): string | null {
-  if (t.kind === "place") return `https://ressen.dev/play/?place=${t.placeId}`;
-  if (t.kind === "server") return `https://ressen.dev/play/?place=${t.placeId}&job=${t.jobId}`;
+  if (t.kind === "place") return `https://www.roblox.com/games/${t.placeId}`;
+    if (t.kind === "server") return `roblox://experiences/start?placeId=${t.placeId}&gameInstanceId=${t.jobId}`;
   return null;
 }
 
