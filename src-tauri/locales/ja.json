@@ -60,7 +60,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "Overviewの履歴上限は-1、または0〜10,000にしてください。",
   "Restart interval minutes must be between 0 and 59.": "再起動間隔の分は 0〜59 にしてください。",
   "The restart interval must be at least one minute.": "再起動間隔は 1 分以上にしてください。",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "ウィンドウなしの起動タイムアウトは 1〜3600 秒にしてください。",
+  "The starting timeout must be between 1 and 3600 seconds.": "起動タイムアウトは 1〜3600 秒にしてください。",
+  "The no-window timeout must be between 1 and 3600 seconds.": "ウィンドウなしタイムアウトは 1〜3600 秒にしてください。",
+  "The joining timeout must be between 1 and 3600 seconds.": "参加タイムアウトは 1〜3600 秒にしてください。",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "再起動の時間枠は 1〜1440 分（24時間）にしてください。",
   "The close grace must be between 1 and 60 seconds.": "終了の猶予は 1〜60 秒にしてください。",
   "Anti-AFK must press a key every 1 to 19 minutes.": "Anti-AFK のキー入力の間隔は 1〜19 分にしてください。",
@@ -426,5 +428,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote は一時停止中です。デバイスをペアリングする前に再開してください。",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox が複数のアカウントで続けてロボット確認を求めています。数分待ってください。",
   "Links must start with https:// and have no spaces.": "リンクは https:// で始まり、空白を含めないでください。",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "VPN がオンになっているようです。Roblox は VPN のアドレスを拒否しやすくなっています。VPN なしで試すか、Roblox と Ressen を VPN の対象から外してください (スプリットトンネリング)。"
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "VPN がオンになっているようです。Roblox は VPN のアドレスを拒否しやすくなっています。VPN なしで試すか、Roblox と Ressen を VPN の対象から外してください (スプリットトンネリング)。",
+  "Relaunched after timing out": "タイムアウト後に再起動しました"
 }

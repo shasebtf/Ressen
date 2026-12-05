@@ -51,7 +51,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "Лимит истории должен быть -1 или от 0 до 10 000.",
   "Restart interval minutes must be between 0 and 59.": "Минуты интервала перезапуска должны быть от 0 до 59.",
   "The restart interval must be at least one minute.": "Интервал перезапуска должен быть не меньше одной минуты.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "Тайм-аут запуска без окна должен быть от 1 до 3600 секунд.",
+  "The starting timeout must be between 1 and 3600 seconds.": "Тайм-аут запуска должен быть от 1 до 3600 секунд.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "Тайм-аут без окна должен быть от 1 до 3600 секунд.",
+  "The joining timeout must be between 1 and 3600 seconds.": "Тайм-аут подключения должен быть от 1 до 3600 секунд.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "Окно перезапуска должно быть от 1 до 1440 минут (24 часа).",
   "The close grace must be between 1 and 60 seconds.": "Время на закрытие — от 1 до 60 секунд.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Лимит памяти должен быть 0 (выкл.) или от 512 до 65 536 MB.",
@@ -450,5 +452,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote приостановлен. Возобновите его, прежде чем подключать устройство.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox требует проверку на человека у нескольких аккаунтов подряд. Подождите несколько минут.",
   "Links must start with https:// and have no spaces.": "Ссылки должны начинаться с https:// и не содержать пробелов.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Похоже, включён VPN, а Roblox чаще отклоняет VPN-адреса. Попробуйте без него или исключите из него Roblox и Ressen (раздельное туннелирование)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Похоже, включён VPN, а Roblox чаще отклоняет VPN-адреса. Попробуйте без него или исключите из него Roblox и Ressen (раздельное туннелирование).",
+  "Relaunched after timing out": "Перезапущен после истечения времени"
 }

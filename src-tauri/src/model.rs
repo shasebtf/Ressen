@@ -292,8 +292,8 @@ pub enum Density {
     Compact,
 }
 
-/// Default no-window startup timeout in seconds.
-pub const STARTUP_WINDOW_TIMEOUT_DEFAULT_S: u32 = 180;
+/// Default for each startup timeout (Starting, no window, Joining) in seconds.
+pub const STARTUP_TIMEOUT_DEFAULT_S: u32 = 180;
 
 /// App settings, stored as one JSON value. New fields need `#[serde(default)]` semantics,
 /// which the struct-level default gives.
@@ -337,12 +337,18 @@ pub struct Settings {
     /// player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
     pub auto_rejoin: bool,
     /// Relaunch a client that ended without Ressen closing it, stopped responding, stayed
-    /// Starting without a window or Joining past `startup_window_timeout_s` (a window closed by hand
+    /// Starting, without a window or Joining past its timeout (a window closed by hand
     /// looks the same, so it is opt-in), within the breaker.
     pub auto_restart_on_crash: bool,
-    /// Seconds a directly followed client may stay Starting without a window or Joining before
-    /// Auto-restart treats it as hung, even if its window is visible (30..=900).
-    pub startup_window_timeout_s: u32,
+    /// Seconds a directly followed client may stay Starting before Auto-restart treats it as
+    /// hung, even if its window is visible (1..=3600).
+    #[serde(alias = "startupWindowTimeoutS")]
+    pub starting_timeout_s: u32,
+    /// Seconds a client may stay without a main window while loading before Auto-restart treats
+    /// it as hung (1..=3600).
+    pub no_window_timeout_s: u32,
+    /// Seconds a client may stay Joining before Auto-restart treats it as hung (1..=3600).
+    pub join_timeout_s: u32,
     /// Crash breaker: at most this many rejoins and restarts of one account (1..=20) ...
     pub breaker_max: u32,
     /// ... within this many minutes (1..=240); then Ressen gives up on it.
@@ -966,7 +972,9 @@ impl Default for Settings {
             auto_rejoin_delay_ms: 15_000,
             auto_rejoin: false,
             auto_restart_on_crash: false,
-            startup_window_timeout_s: STARTUP_WINDOW_TIMEOUT_DEFAULT_S,
+            starting_timeout_s: STARTUP_TIMEOUT_DEFAULT_S,
+            no_window_timeout_s: STARTUP_TIMEOUT_DEFAULT_S,
+            join_timeout_s: STARTUP_TIMEOUT_DEFAULT_S,
             breaker_max: 6,
             breaker_window_min: 20,
             close_grace_s: 3,
@@ -1071,7 +1079,12 @@ pub struct SettingsPatch {
     #[ts(optional)]
     pub auto_restart_on_crash: Option<bool>,
     #[ts(optional)]
-    pub startup_window_timeout_s: Option<u32>,
+    #[serde(alias = "startupWindowTimeoutS")]
+    pub starting_timeout_s: Option<u32>,
+    #[ts(optional)]
+    pub no_window_timeout_s: Option<u32>,
+    #[ts(optional)]
+    pub join_timeout_s: Option<u32>,
     #[ts(optional)]
     pub breaker_max: Option<u32>,
     #[ts(optional)]

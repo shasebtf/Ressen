@@ -166,6 +166,13 @@ impl Bulk {
         self.reserve(Instant::now(), gap)
     }
 
+    /// How much of the launch cooldown is still owed: `gap` after the last launch, zero once it
+    /// passed (or before the first one). Reads the slot without taking it.
+    pub fn remaining(&self, gap: Duration) -> Duration {
+        let last = *self.last_launch.lock().unwrap_or_else(|e| e.into_inner());
+        last.map_or(Duration::ZERO, |l| (l + gap).saturating_duration_since(Instant::now()))
+    }
+
     fn reserve(&self, now: Instant, gap: Duration) -> (Duration, Slot) {
         let mut last = self.last_launch.lock().unwrap_or_else(|e| e.into_inner());
         let at = last.map_or(now, |l| (l + gap).max(now));

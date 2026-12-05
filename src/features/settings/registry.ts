@@ -123,9 +123,19 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   { id: "autoRejoin", place: launching, label: "settings.autoRejoin", hint: "settings.autoRejoinHint", field: "autoRejoin", control: SWITCH, aliases: ["reconnect", "disconnect", "kick"] },
   { id: "autoRestart", place: launching, label: "settings.autoRestart", hint: "settings.autoRestartShort", more: "settings.autoRestartHint", field: "autoRestartOnCrash", control: SWITCH, aliases: ["crash", "hang", "relaunch"] },
   {
-    id: "startupJoinTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,
-    label: "settings.startupWindowTimeout", hint: "settings.startupWindowTimeoutHint", field: "startupWindowTimeoutS",
-    control: { kind: "number", min: 1, max: 3600, step: 1, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["starting", "joining", "loading", "window", "timeout", "startup", "seconds"],
+    id: "startingTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,
+    label: "settings.startingTimeout", hint: "settings.startingTimeoutHint", field: "startingTimeoutS",
+    control: { kind: "number", min: 1, max: 3600, step: 1, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["starting", "loading", "timeout", "startup", "seconds"],
+  },
+  {
+    id: "noWindowTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,
+    label: "settings.noWindowTimeout", hint: "settings.noWindowTimeoutHint", field: "noWindowTimeoutS",
+    control: { kind: "number", min: 1, max: 3600, step: 1, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["no window", "window", "timeout", "startup", "seconds"],
+  },
+  {
+    id: "joinTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,
+    label: "settings.joinTimeout", hint: "settings.joinTimeoutHint", field: "joinTimeoutS",
+    control: { kind: "number", min: 1, max: 3600, step: 1, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["joining", "join", "timeout", "seconds"],
   },
   { id: "breaker", place: launching, label: "settings.breaker", more: "settings.breakerHint", field: ["breakerMax", "breakerWindowMin"], control: CUSTOM, aliases: ["breaker", "retries", "tries"] },
   {

@@ -51,7 +51,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "Genel bakış geçmişi sınırı -1 veya 0 ile 10.000 arasında olmalı.",
   "Restart interval minutes must be between 0 and 59.": "Yeniden başlatma aralığının dakika değeri 0 ile 59 arasında olmalı.",
   "The restart interval must be at least one minute.": "Yeniden başlatma aralığı en az bir dakika olmalı.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "Penceresiz başlangıç zaman aşımı 1 ile 3600 saniye arasında olmalı.",
+  "The starting timeout must be between 1 and 3600 seconds.": "Başlatma zaman aşımı 1 ile 3600 saniye arasında olmalı.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "Pencere yok zaman aşımı 1 ile 3600 saniye arasında olmalı.",
+  "The joining timeout must be between 1 and 3600 seconds.": "Katılma zaman aşımı 1 ile 3600 saniye arasında olmalı.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "Yeniden başlatma penceresi 1 ile 1440 dakika (24 saat) arasında olmalı.",
   "The close grace must be between 1 and 60 seconds.": "Kapanma payı 1 ile 60 saniye arasında olmalı.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Bellek sınırı 0 (kapalı) veya 512 ile 65 536 MB arasında olmalı.",
@@ -438,5 +440,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote duraklatıldı. Bir cihaz eşleştirmeden önce devam ettir.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox art arda birkaç hesaptan insan doğrulaması istiyor. Birkaç dakika bekle.",
   "Links must start with https:// and have no spaces.": "Bağlantılar https:// ile başlamalı ve boşluk içermemeli.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Görünüşe göre bir VPN açık ve Roblox VPN adreslerini daha sık reddediyor. VPN olmadan dene ya da Roblox ve Ressen'ı VPN dışında bırak (split tunneling)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Görünüşe göre bir VPN açık ve Roblox VPN adreslerini daha sık reddediyor. VPN olmadan dene ya da Roblox ve Ressen'ı VPN dışında bırak (split tunneling).",
+  "Relaunched after timing out": "Zaman aşımından sonra yeniden başlatıldı"
 }

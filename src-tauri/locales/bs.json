@@ -51,7 +51,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "Ograničenje historije pregleda mora biti -1 ili između 0 i 10.000.",
   "Restart interval minutes must be between 0 and 59.": "Minute intervala restarta moraju biti između 0 i 59.",
   "The restart interval must be at least one minute.": "Interval restarta mora biti najmanje jedna minuta.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "Vremensko ograničenje pokretanja bez prozora mora biti između 1 i 3600 sekundi.",
+  "The starting timeout must be between 1 and 3600 seconds.": "Vremensko ograničenje pokretanja mora biti između 1 i 3600 sekundi.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "Vremensko ograničenje bez prozora mora biti između 1 i 3600 sekundi.",
+  "The joining timeout must be between 1 and 3600 seconds.": "Vremensko ograničenje pridruživanja mora biti između 1 i 3600 sekundi.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "Prozor ponovnog pokretanja mora biti između 1 i 1440 minuta (24 sata).",
   "The close grace must be between 1 and 60 seconds.": "Vrijeme za zatvaranje mora biti između 1 i 60 sekundi.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Ograničenje memorije mora biti 0 (isključeno) ili 512 do 65 536 MB.",
@@ -450,5 +452,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote je pauziran. Nastavi ga prije uparivanja uređaja.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox traži provjeru da ste čovjek od više računa zaredom. Sačekaj nekoliko minuta.",
   "Links must start with https:// and have no spaces.": "Linkovi moraju počinjati s https:// i ne smiju imati razmake.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Čini se da je VPN uključen, a Roblox češće odbija VPN adrese. Pokušaj bez njega ili izuzmi Roblox i Ressen iz njega (split tunneling)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Čini se da je VPN uključen, a Roblox češće odbija VPN adrese. Pokušaj bez njega ili izuzmi Roblox i Ressen iz njega (split tunneling).",
+  "Relaunched after timing out": "Ponovo pokrenut nakon isteka vremena"
 }

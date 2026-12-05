@@ -60,7 +60,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "Dapat -1 o nasa pagitan ng 0 at 10,000 ang limitasyon ng history sa Overview.",
   "Restart interval minutes must be between 0 and 59.": "Dapat nasa pagitan ng 0 at 59 ang minuto ng pagitan ng restart.",
   "The restart interval must be at least one minute.": "Dapat hindi bababa sa isang minuto ang pagitan ng restart.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "Dapat nasa pagitan ng 1 at 3600 segundo ang timeout sa pagsisimula nang walang window.",
+  "The starting timeout must be between 1 and 3600 seconds.": "Ang timeout sa pagsisimula ay dapat nasa pagitan ng 1 at 3600 segundo.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "Ang timeout na walang window ay dapat nasa pagitan ng 1 at 3600 segundo.",
+  "The joining timeout must be between 1 and 3600 seconds.": "Ang timeout sa pagsali ay dapat nasa pagitan ng 1 at 3600 segundo.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "Dapat nasa pagitan ng 1 at 1440 minuto (24 na oras) ang restart window.",
   "The close grace must be between 1 and 60 seconds.": "Dapat nasa pagitan ng 1 at 60 segundo ang palugit sa pagsara.",
   "Anti-AFK must press a key every 1 to 19 minutes.": "Dapat pumindot ng key ang Anti-AFK kada 1 hanggang 19 minuto.",
@@ -438,5 +440,6 @@
   "Remote is paused. Resume it before pairing a device.": "Naka-pause ang Remote. Ituloy ito bago mag-pair ng device.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Humihingi ang Roblox ng human check sa ilang account nang sunod-sunod. Maghintay ng ilang minuto.",
   "Links must start with https:// and have no spaces.": "Dapat magsimula sa https:// ang mga link at walang espasyo.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Mukhang naka-on ang VPN, at mas madalas tanggihan ng Roblox ang mga VPN address. Subukan nang wala ito, o ialis ang Roblox at Ressen dito (split tunneling)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Mukhang naka-on ang VPN, at mas madalas tanggihan ng Roblox ang mga VPN address. Subukan nang wala ito, o ialis ang Roblox at Ressen dito (split tunneling).",
+  "Relaunched after timing out": "Muling inilunsad matapos ma-time out"
 }

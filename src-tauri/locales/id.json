@@ -51,7 +51,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "Batas riwayat Ikhtisar harus -1 atau antara 0 dan 10.000.",
   "Restart interval minutes must be between 0 and 59.": "Menit interval mulai ulang harus antara 0 dan 59.",
   "The restart interval must be at least one minute.": "Interval mulai ulang harus setidaknya satu menit.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "Batas waktu mulai tanpa jendela harus antara 1 hingga 3600 detik.",
+  "The starting timeout must be between 1 and 3600 seconds.": "Batas waktu mulai harus antara 1 dan 3600 detik.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "Batas waktu tanpa jendela harus antara 1 dan 3600 detik.",
+  "The joining timeout must be between 1 and 3600 seconds.": "Batas waktu bergabung harus antara 1 dan 3600 detik.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "Rentang mulai ulang harus antara 1 hingga 1440 menit (24 jam).",
   "The close grace must be between 1 and 60 seconds.": "Tenggang penutupan harus antara 1 dan 60 detik.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Batas memori harus 0 (mati) atau 512 sampai 65 536 MB.",
@@ -426,5 +428,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote sedang dijeda. Lanjutkan sebelum memasangkan perangkat.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox meminta verifikasi manusia dari beberapa akun berturut-turut. Tunggu beberapa menit.",
   "Links must start with https:// and have no spaces.": "Tautan harus diawali https:// dan tanpa spasi.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Sepertinya VPN sedang aktif, dan Roblox lebih sering menolak alamat VPN. Coba tanpa VPN, atau kecualikan Roblox dan Ressen darinya (split tunneling)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Sepertinya VPN sedang aktif, dan Roblox lebih sering menolak alamat VPN. Coba tanpa VPN, atau kecualikan Roblox dan Ressen darinya (split tunneling).",
+  "Relaunched after timing out": "Diluncurkan ulang setelah waktu habis"
 }

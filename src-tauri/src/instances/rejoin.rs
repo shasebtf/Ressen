@@ -2,7 +2,8 @@
 //! crashed, hung or stayed over the memory limit (`Tracker::take_rejoins`). With
 //! `settings.auto_rejoin` (disconnects), `settings.auto_restart_on_crash` (crashes, hangs) or
 //! `settings.mem_restart_mb` (memory) on, each still open is closed and the account launched again
-//! into the same target after the configured backoff (suspended clients skip the initial delay),
+//! into the same target after the auto-rejoin delay or, for a crash or hang, once the launch
+//! cooldown allows (suspended clients skip the initial delay),
 //! within the crash breaker: at most `settings.breaker_max` relaunches of one account per
 //! `settings.breaker_window_min` minutes. A client stays open until the launch looks possible, and
 //! what may pass by itself (no network, Roblox down, a batch, a locked vault) is tried again for
@@ -19,7 +20,7 @@ use super::tracker::Rejoin;
 use crate::App;
 use crate::commands::{self, notice};
 use crate::error::AppError;
-use crate::launcher::bulk::{jittered, name_of};
+use crate::launcher::bulk::{Bulk, jittered, name_of};
 use crate::model::{AccountStatus, AccountSummary, CrashKind, Instance, InstanceState, LaunchTarget, Settings};
 
 /// Rejoins take turns: launches go one at a time, each after its own delay.
@@ -142,8 +143,8 @@ async fn rejoin(app: &AppHandle, r: Rejoin, user_id: Option<i64>) {
     let (kills, since) = (s.bulk.kills(), Instant::now());
     let (mut closed, mut tries) = (false, 0);
     // A suspended client is already known to be stuck: skip the initial delay only for that case.
-    // Other restarts keep their configured, account-aware backoff.
-    let mut wait = initial_wait(&r, &v, n);
+    // Other restarts keep their account-aware backoff; a crash or hang just waits out the launch cooldown.
+    let mut wait = initial_wait(&r, &v, n, &s.bulk);
     let mut press = RETRY_NOW.notified();
     loop {
         // Ok: `retry_now`; Err: the wait is over. Suspended clients start their first attempt now.
@@ -532,13 +533,25 @@ fn delay_for(settings: &Settings, cause: CrashKind) -> u32 {
     if cause == CrashKind::Disconnect { settings.auto_rejoin_delay_ms } else { settings.launch_delay_ms }
 }
 
-fn initial_wait(r: &Rejoin, settings: &Settings, recent: u32) -> Option<Duration> {
-    if r.immediate || (r.cause == CrashKind::Disconnect && settings.auto_rejoin_delay_ms == 0) {
-        None
-    } else {
-        Some(jittered(backoff(delay_for(settings, r.cause), recent)))
+fn initial_wait(r: &Rejoin, settings: &Settings, recent: u32, bulk: &Bulk) -> Option<Duration> {
+    if r.immediate {
+        return None;
+    }
+    match r.cause {
+        // Zero means relaunch at once.
+        CrashKind::Disconnect => (settings.auto_rejoin_delay_ms > 0).then(|| jittered(backoff(settings.auto_rejoin_delay_ms, recent))),
+        // A crash or hang relaunches as soon as the launch cooldown allows: right away when no
+        // client started in the last launch delay, else once the rest of it passed.
+        CrashKind::Crash | CrashKind::Hang => {
+            let gap = Duration::from_millis(u64::from(backoff(settings.launch_delay_ms, recent).min(MAX_RELAUNCH_WAIT_MS)));
+            Some(bulk.remaining(gap))
+        }
+        _ => Some(jittered(backoff(delay_for(settings, r.cause), recent))),
     }
 }
+
+/// The longest a relaunch waits for its turn (as `jittered` caps a launch delay at a minute).
+const MAX_RELAUNCH_WAIT_MS: u32 = 60_000;
 
 /// The wait before a relaunch: its base delay doubles for each recent relaunch of the account
 /// (`jittered` then caps it at 60 s).
@@ -684,8 +697,8 @@ mod tests {
             fallback_place: false,
         };
 
-        assert_eq!(initial_wait(&rejoin, &settings, 0), None, "a zero delay skips the wait");
-        assert_eq!(initial_wait(&rejoin, &settings, 3), None, "nothing to back off from");
+        assert_eq!(initial_wait(&rejoin, &settings, 0, &Bulk::new()), None, "a zero delay skips the wait");
+        assert_eq!(initial_wait(&rejoin, &settings, 3, &Bulk::new()), None, "nothing to back off from");
 
         let bulk = crate::launcher::bulk::Bulk::new();
         let gap = bulk.launch_gap(settings.launch_delay_ms, Instant::now());
@@ -707,8 +720,31 @@ mod tests {
             suspended_clients: Vec::new(),
             fallback_place: false,
         };
-        assert_eq!(initial_wait(&rejoin, &settings, 3), None);
-        assert!(initial_wait(&Rejoin { immediate: false, ..rejoin }, &settings, 3).is_some());
+        assert_eq!(initial_wait(&rejoin, &settings, 3, &Bulk::new()), None);
+        assert!(initial_wait(&Rejoin { immediate: false, ..rejoin }, &settings, 3, &Bulk::new()).is_some());
+    }
+
+    #[test]
+    fn a_relaunch_waits_only_for_the_launch_cooldown() {
+        let settings = Settings { launch_delay_ms: 45_000, ..Settings::default() };
+        let rejoin = Rejoin {
+            from: "instance".into(),
+            account_id: 1,
+            target: LaunchTarget::Place { place_id: 1, launch_data: None },
+            rejoins: 1,
+            cause: CrashKind::Hang,
+            immediate: false,
+            suspended_clients: Vec::new(),
+            fallback_place: false,
+        };
+        let bulk = Bulk::new();
+        assert_eq!(initial_wait(&rejoin, &settings, 0, &bulk), Some(Duration::ZERO), "no launch yet: at once");
+
+        let gap = bulk.launch_gap(settings.launch_delay_ms, Instant::now());
+        let (_, slot) = bulk.cooldown(gap);
+        let wait = initial_wait(&rejoin, &settings, 0, &bulk).unwrap();
+        assert!((Duration::from_secs(43)..=Duration::from_secs(45)).contains(&wait), "waits out the rest of the cooldown: {wait:?}");
+        bulk.release(slot);
     }
 
     #[test]

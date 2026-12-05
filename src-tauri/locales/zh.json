@@ -60,7 +60,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "概览历史记录上限必须为 -1 或介于 0 到 10,000 之间。",
   "Restart interval minutes must be between 0 and 59.": "重启间隔的分钟数必须在 0 到 59 之间。",
   "The restart interval must be at least one minute.": "重启间隔至少为 1 分钟。",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "无窗口启动超时必须介于 1 到 3600 秒之间。",
+  "The starting timeout must be between 1 and 3600 seconds.": "启动超时必须介于 1 到 3600 秒之间。",
+  "The no-window timeout must be between 1 and 3600 seconds.": "无窗口超时必须介于 1 到 3600 秒之间。",
+  "The joining timeout must be between 1 and 3600 seconds.": "加入超时必须介于 1 到 3600 秒之间。",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "重启时间窗口必须介于 1 到 1440 分钟（24 小时）之间。",
   "The close grace must be between 1 and 60 seconds.": "关闭宽限期必须在 1 到 60 秒之间。",
   "Anti-AFK must press a key every 1 to 19 minutes.": "防 AFK 的按键间隔必须为 1 到 19 分钟。",
@@ -426,5 +428,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote 已暂停。请先恢复，再配对设备。",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox 连续要求多个账号进行人机验证。请等待几分钟。",
   "Links must start with https:// and have no spaces.": "链接必须以 https:// 开头且不能有空格。",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "似乎开启了 VPN，而 Roblox 更常拒绝 VPN 地址。请关闭 VPN 再试，或将 Roblox 和 Ressen 排除在 VPN 之外（分离隧道）。"
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "似乎开启了 VPN，而 Roblox 更常拒绝 VPN 地址。请关闭 VPN 再试，或将 Roblox 和 Ressen 排除在 VPN 之外（分离隧道）。",
+  "Relaunched after timing out": "超时后已重新启动"
 }

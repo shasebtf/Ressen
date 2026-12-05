@@ -17,7 +17,7 @@
 #endif
 
 [Setup]
-AppId={{F65209C5-78F5-4735-AE83-9F83EF9FCD83}
+AppId={{8005ba27-4998-4f5f-a07e-ffc073e286ca}
 AppName=Ressen
 AppVersion={#AppVersion}
 AppPublisher=shasebtf

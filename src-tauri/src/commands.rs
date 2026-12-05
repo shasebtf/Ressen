@@ -4084,11 +4084,23 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         v.auto_rejoin_delay_ms = d;
     }
     if let Some(r) = patch.auto_restart_on_crash { v.auto_restart_on_crash = r }
-    if let Some(timeout) = patch.startup_window_timeout_s {
+    if let Some(timeout) = patch.starting_timeout_s {
         if !(1..=3600).contains(&timeout) {
-            return Err(AppError::Invalid(tr!("The no-window startup timeout must be between 1 and 3600 seconds.")));
+            return Err(AppError::Invalid(tr!("The starting timeout must be between 1 and 3600 seconds.")));
         }
-        v.startup_window_timeout_s = timeout;
+        v.starting_timeout_s = timeout;
+    }
+    if let Some(timeout) = patch.no_window_timeout_s {
+        if !(1..=3600).contains(&timeout) {
+            return Err(AppError::Invalid(tr!("The no-window timeout must be between 1 and 3600 seconds.")));
+        }
+        v.no_window_timeout_s = timeout;
+    }
+    if let Some(timeout) = patch.join_timeout_s {
+        if !(1..=3600).contains(&timeout) {
+            return Err(AppError::Invalid(tr!("The joining timeout must be between 1 and 3600 seconds.")));
+        }
+        v.join_timeout_s = timeout;
     }
     if let Some(n) = patch.breaker_max {
         if !(1..=20).contains(&n) {
@@ -4472,7 +4484,9 @@ nothing here
         let json = serde_json::to_value(crate::model::Settings::default()).unwrap();
         let patch: crate::model::SettingsPatch = serde_json::from_value(json).unwrap();
         assert_eq!(patch.fps_cap, Some(crate::model::Settings::default().fps_cap));
-        assert_eq!(patch.startup_window_timeout_s, Some(180));
+        assert_eq!(patch.starting_timeout_s, Some(180));
+        assert_eq!(patch.no_window_timeout_s, Some(180));
+        assert_eq!(patch.join_timeout_s, Some(180));
         assert_eq!(patch.auto_restart_system, Some(false));
         assert_eq!(patch.auto_restart_hours, Some(8));
         assert_eq!(patch.auto_restart_minutes, Some(0));

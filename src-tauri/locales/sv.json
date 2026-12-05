@@ -51,7 +51,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "Historikgränsen måste vara -1 eller mellan 0 och 10 000.",
   "Restart interval minutes must be between 0 and 59.": "Minuterna i omstartsintervallet måste vara mellan 0 och 59.",
   "The restart interval must be at least one minute.": "Omstartsintervallet måste vara minst en minut.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "Tidsgränsen för start utan fönster måste vara mellan 1 och 3600 sekunder.",
+  "The starting timeout must be between 1 and 3600 seconds.": "Tidsgränsen för start måste vara mellan 1 och 3600 sekunder.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "Tidsgränsen utan fönster måste vara mellan 1 och 3600 sekunder.",
+  "The joining timeout must be between 1 and 3600 seconds.": "Tidsgränsen för anslutning måste vara mellan 1 och 3600 sekunder.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "Omstartsfönstret måste vara mellan 1 och 1440 minuter (24 timmar).",
   "The close grace must be between 1 and 60 seconds.": "Respiten vid stängning måste vara mellan 1 och 60 sekunder.",
   "The memory limit must be 0 (off) or 512 to 65 536 MB.": "Minnesgränsen måste vara 0 (av) eller 512 till 65 536 MB.",
@@ -438,5 +440,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote är pausat. Återuppta det innan du parkopplar en enhet.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox vill ha en mänsklig kontroll från flera konton i rad. Vänta några minuter.",
   "Links must start with https:// and have no spaces.": "Länkar måste börja med https:// och får inte innehålla mellanslag.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Det verkar som att en VPN är på, och Roblox nekar VPN-adresser oftare. Försök utan den, eller undanta Roblox och Ressen från den (delad tunnel)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Det verkar som att en VPN är på, och Roblox nekar VPN-adresser oftare. Försök utan den, eller undanta Roblox och Ressen från den (delad tunnel).",
+  "Relaunched after timing out": "Startades om efter tidsgränsen"
 }

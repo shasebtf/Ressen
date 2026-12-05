@@ -78,15 +78,24 @@ autoRejoinDelayMs: number,
 autoRejoin: boolean, 
 /**
  * Relaunch a client that ended without Ressen closing it, stopped responding, stayed
- * Starting without a window or Joining past `startupWindowTimeoutS` (a window closed by hand looks
- * the same, so it is opt-in), within the breaker.
+ * Starting, without a window or Joining past its timeout (a window closed by hand
+ * looks the same, so it is opt-in), within the breaker.
  */
 autoRestartOnCrash: boolean, 
 /**
- * Seconds a directly followed client may stay Starting without a window or Joining before
- * Auto-restart treats it as hung, even if its window is visible (30..=900).
+ * Seconds a directly followed client may stay Starting before Auto-restart treats it as
+ * hung, even if its window is visible (1..=3600).
  */
-startupWindowTimeoutS: number,
+startingTimeoutS: number,
+/**
+ * Seconds a client may stay without a main window while loading before Auto-restart treats
+ * it as hung (1..=3600).
+ */
+noWindowTimeoutS: number,
+/**
+ * Seconds a client may stay Joining before Auto-restart treats it as hung (1..=3600).
+ */
+joinTimeoutS: number,
 /**
  * Crash breaker: at most this many rejoins and restarts of one account (1..=20) ...
  */

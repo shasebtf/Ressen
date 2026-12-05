@@ -60,7 +60,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "El límite del historial debe ser -1 o estar entre 0 y 10.000.",
   "Restart interval minutes must be between 0 and 59.": "Los minutos del intervalo de reinicio deben estar entre 0 y 59.",
   "The restart interval must be at least one minute.": "El intervalo de reinicio debe ser de al menos un minuto.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "El tiempo de espera del inicio sin ventana debe estar entre 1 y 3600 segundos.",
+  "The starting timeout must be between 1 and 3600 seconds.": "El tiempo de espera del inicio debe estar entre 1 y 3600 segundos.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "El tiempo de espera sin ventana debe estar entre 1 y 3600 segundos.",
+  "The joining timeout must be between 1 and 3600 seconds.": "El tiempo de espera para unirse debe estar entre 1 y 3600 segundos.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "La ventana de reinicio debe estar entre 1 y 1440 minutos (24 horas).",
   "The close grace must be between 1 and 60 seconds.": "El margen de cierre debe estar entre 1 y 60 segundos.",
   "Anti-AFK must press a key every 1 to 19 minutes.": "El Anti-AFK debe pulsar una tecla cada 1 a 19 minutos.",
@@ -438,5 +440,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote está en pausa. Reanúdalo antes de vincular un dispositivo.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox pide una verificación humana a varias cuentas seguidas. Espera unos minutos.",
   "Links must start with https:// and have no spaces.": "Los enlaces deben empezar con https:// y no tener espacios.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Parece que hay una VPN activa, y Roblox rechaza más a menudo las direcciones de VPN. Prueba sin ella o deja Roblox y Ressen fuera de ella (túnel dividido)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "Parece que hay una VPN activa, y Roblox rechaza más a menudo las direcciones de VPN. Prueba sin ella o deja Roblox y Ressen fuera de ella (túnel dividido).",
+  "Relaunched after timing out": "Reiniciado tras agotarse el tiempo"
 }

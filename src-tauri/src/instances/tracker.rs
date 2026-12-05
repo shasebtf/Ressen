@@ -83,8 +83,11 @@ pub struct Tracker {
     fit_n: AtomicUsize,
     /// Bumped by each re-layout (and Tile): an older one still placing stops (the newer has every window).
     pub(crate) layout_gen: AtomicUsize,
-    /// Current user-configured no-window startup timeout, updated with Settings before each poll.
-    startup_window_timeout_s: AtomicU32,
+    /// Current user-configured startup timeouts (Starting, no window, Joining), updated with
+    /// Settings before each poll.
+    starting_timeout_s: AtomicU32,
+    no_window_timeout_s: AtomicU32,
+    join_timeout_s: AtomicU32,
     /// Recent `same_client` answers by (pid, start time) for `window_pid`, which previews and remote
     /// input ask many times a second; never locked together with `inner`.
     client_checks: Mutex<Vec<(u32, Option<u64>, Instant)>>,
@@ -303,6 +306,12 @@ struct Entry {
     teleport_at: Option<i64>,
     /// Unix ms it last entered Starting or Joining; None once it is in a game.
     loading_since: Option<i64>,
+    /// Unix ms Joining began; None while not Joining.
+    joining_since: Option<i64>,
+    /// A startup timeout (Starting, no window or Joining) ran out while it was alive.
+    timed_out: bool,
+    /// Ressen started relaunching it because of that timeout: its end is recorded with that reason.
+    timeout_restart: bool,
     /// The server last handed out by `take_servers`.
     server_seen: Option<String>,
     /// Memory samples in a row over `Settings.mem_restart_mb` (`check_memory`).
@@ -396,6 +405,9 @@ impl Entry {
             rejoin_seen: false,
             teleport_at: None,
             loading_since: None,
+            joining_since: None,
+            timed_out: false,
+            timeout_restart: false,
             server_seen: None,
             mem_strikes: 0,
             mem_mb: 0,
@@ -465,7 +477,9 @@ impl Tracker {
             spots_saved: Mutex::new(Vec::new()),
             fit_n: AtomicUsize::new(0),
             layout_gen: AtomicUsize::new(0),
-            startup_window_timeout_s: AtomicU32::new(crate::model::STARTUP_WINDOW_TIMEOUT_DEFAULT_S),
+            starting_timeout_s: AtomicU32::new(crate::model::STARTUP_TIMEOUT_DEFAULT_S),
+            no_window_timeout_s: AtomicU32::new(crate::model::STARTUP_TIMEOUT_DEFAULT_S),
+            join_timeout_s: AtomicU32::new(crate::model::STARTUP_TIMEOUT_DEFAULT_S),
             client_checks: Mutex::new(Vec::new()),
         }
     }
@@ -474,8 +488,10 @@ impl Tracker {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    fn set_startup_window_timeout_s(&self, seconds: u32) {
-        self.startup_window_timeout_s.store(seconds, Ordering::Relaxed);
+    fn set_timeouts(&self, starting_s: u32, no_window_s: u32, join_s: u32) {
+        self.starting_timeout_s.store(starting_s, Ordering::Relaxed);
+        self.no_window_timeout_s.store(no_window_s, Ordering::Relaxed);
+        self.join_timeout_s.store(join_s, Ordering::Relaxed);
     }
 
     /// Starts following a launch (state Starting).
@@ -669,6 +685,7 @@ impl Tracker {
         e.closing = true;
         e.mem_restart = cause == Some(CrashKind::Mem);
         e.timed_restart = cause == Some(CrashKind::Timed);
+        e.timeout_restart = cause == Some(CrashKind::Hang) && e.timed_out;
         e.alive.then_some((e.inst.pid, e.start_time))
     }
 
@@ -737,6 +754,7 @@ impl Tracker {
             e.closing = false;
             e.mem_restart = false;
             e.timed_restart = false;
+            e.timeout_restart = false;
         }
     }
 
@@ -1319,7 +1337,7 @@ impl Tracker {
                         static ONCE: std::sync::Once = std::sync::Once::new();
                         ONCE.call_once(|| log::warn!("LOCALAPPDATA not set: Roblox client logs can't be followed"));
                     }
-                    s.tracker.set_startup_window_timeout_s(v.startup_window_timeout_s);
+                    s.tracker.set_timeouts(v.starting_timeout_s, v.no_window_timeout_s, v.join_timeout_s);
                     let moved = s.tracker.poll(dir.as_deref(), &Live, &user_of, crate::commands::now_ms());
                     // The shared login files are held only while Ressen's clients run (or launch).
                     s.multi.release_if(|| !s.tracker.any_running());
@@ -1529,14 +1547,18 @@ impl Tracker {
         let mut taken_logs: Vec<PathBuf> = work.iter().filter_map(|e| e.log.clone()).collect();
         let all_btids: Vec<(String, i64)> = work.iter().filter(|e| e.btid != 0).map(|e| (e.inst.id.clone(), e.btid)).collect();
         let mut roblox = None;
-        let startup_window_timeout_ms = i64::from(self.startup_window_timeout_s.load(Ordering::Relaxed)) * 1_000;
+        let timeouts = Timeouts {
+            starting_ms: i64::from(self.starting_timeout_s.load(Ordering::Relaxed)) * 1_000,
+            no_window_ms: i64::from(self.no_window_timeout_s.load(Ordering::Relaxed)) * 1_000,
+            join_ms: i64::from(self.join_timeout_s.load(Ordering::Relaxed)) * 1_000,
+        };
         for e in &mut work {
             if !e.user_checked {
                 e.expected_user = user_of(e.inst.account_id);
                 e.user_checked = true;
             }
             let other_btids: Vec<i64> = all_btids.iter().filter(|(id, _)| *id != e.inst.id).map(|(_, b)| *b).collect();
-            observe(e, dir, procs, &mut roblox, &mut taken, &mut taken_logs, &other_btids, now, startup_window_timeout_ms);
+            observe(e, dir, procs, &mut roblox, &mut taken, &mut taken_logs, &other_btids, now, timeouts);
         }
         let mut entries = self.entries();
         let mut moved = Vec::new();
@@ -1734,7 +1756,7 @@ fn ended(e: &Entry, kind: CrashKind, now: i64) -> Ended {
         at: now,
         uptime_ms: (now - e.inst.started_at).max(0),
         reason: match kind {
-            CrashKind::Hang => Some(hung()),
+            CrashKind::Hang => Some(if e.timeout_restart { tr!("Relaunched after timing out") } else { hung() }),
             CrashKind::Mem => Some(tr!("Commit size reached {mb} MB", mb = e.mem_mb)),
             CrashKind::Timed => Some(tr!("Restarted on its timer after {hours} h", hours = (now - e.inst.started_at).max(0) / 3_600_000)),
             _ => e.facts.reason.clone(),
@@ -1824,7 +1846,7 @@ fn observe(
     taken_logs: &mut Vec<PathBuf>,
     other_btids: &[i64],
     now: i64,
-    startup_window_timeout_ms: i64,
+    timeouts: Timeouts,
 ) {
     let seen = procs.start_time(e.inst.pid);
     // 0: unread so far. The first good read is its identity, else a client read late never matches.
@@ -1862,7 +1884,7 @@ fn observe(
         e.suspended_clients.clear();
     }
     let Some(dir) = dir else {
-        update_startup_window(e, procs, now, startup_window_timeout_ms);
+        update_startup_window(e, procs, now, timeouts);
         return;
     };
     // Read back from the database: a value too large must not panic.
@@ -1947,10 +1969,18 @@ fn observe(
         log::info!("instance {}: rebound from process {} to {} (it writes its log)", e.inst.id, e.inst.pid, p.pid);
         adopt(e, p, taken);
     }
-    update_startup_window(e, procs, now, startup_window_timeout_ms);
+    update_startup_window(e, procs, now, timeouts);
 }
 
-fn update_startup_window(e: &mut Entry, procs: &dyn Procs, now: i64, timeout_ms: i64) {
+/// The three startup timeouts, in ms: Starting, no main window, Joining.
+#[derive(Clone, Copy)]
+struct Timeouts {
+    starting_ms: i64,
+    no_window_ms: i64,
+    join_ms: i64,
+}
+
+fn update_startup_window(e: &mut Entry, procs: &dyn Procs, now: i64, timeouts: Timeouts) {
     let loading = e.adopted
         && e.alive
         && !e.facts.in_game
@@ -1961,16 +1991,26 @@ fn update_startup_window(e: &mut Entry, procs: &dyn Procs, now: i64, timeout_ms:
         && !e.facts.auth_failed
         && !matches!((e.facts.user_id, e.expected_user), (Some(got), Some(want)) if got != want);
     let joining = loading && (e.facts.teleporting || e.log.is_some());
-    let no_window_starting = loading && !joining && !procs.has_window(e.inst.pid);
-    let no_window_timed_out = if no_window_starting {
+    let starting = loading && !joining;
+    if joining {
+        e.joining_since.get_or_insert(now);
+    } else {
+        e.joining_since = None;
+    }
+    let starting_timed_out = starting && e.loading_since.is_some_and(|since| now.saturating_sub(since) >= timeouts.starting_ms);
+    let no_window_timed_out = if loading && !procs.has_window(e.inst.pid) {
         let since = *e.no_window_since.get_or_insert(now);
-        now.saturating_sub(since) >= timeout_ms
+        now.saturating_sub(since) >= timeouts.no_window_ms
     } else {
         e.no_window_since = None;
         false
     };
-    let joining_timed_out = joining && e.loading_since.is_some_and(|since| now.saturating_sub(since) >= timeout_ms);
-    e.startup_stuck = no_window_timed_out || joining_timed_out;
+    let joining_timed_out = joining && e.joining_since.is_some_and(|since| now.saturating_sub(since) >= timeouts.join_ms);
+    e.startup_stuck = starting_timed_out || no_window_timed_out || joining_timed_out;
+    // Kept once it is gone, so the end of a client Ressen then closed still says it timed out.
+    if e.alive {
+        e.timed_out = e.startup_stuck;
+    }
 }
 
 fn adopt(e: &mut Entry, p: ProcInfo, taken: &mut Vec<u32>) {
@@ -1981,6 +2021,9 @@ fn adopt(e: &mut Entry, p: ProcInfo, taken: &mut Vec<u32>) {
     e.died_at = None;
     e.writer_at = None;
     e.no_window_since = None;
+    e.joining_since = None;
+    e.timed_out = false;
+    e.timeout_restart = false;
     e.suspended_clients.clear();
     e.startup_stuck = false;
     // Its load starts now, not with the bootstrapper or the client it replaces.
@@ -2044,7 +2087,7 @@ fn settle(e: &mut Entry, now: i64) -> Option<CrashKind> {
     let crash = match ended {
         true if e.closing && e.mem_restart => Some(CrashKind::Mem),
         true if e.closing && e.timed_restart => Some(CrashKind::Timed),
-        true => crash_kind(&e.facts, e.hung() || e.startup_stuck, note.as_deref()),
+        true => crash_kind(&e.facts, e.hung() || e.startup_stuck || e.timeout_restart, note.as_deref()),
         false => None,
     };
     e.inst.sign_in_problem = note.as_ref().is_some_and(|n| *n == wrong_account() || *n == challenged() || *n == auth_failed());
@@ -3224,7 +3267,7 @@ mod tests {
         let secs = (start / 1000) as u64;
         let t = Tracker::new();
         let timeout_ms = 45_000;
-        t.set_startup_window_timeout_s((timeout_ms / 1_000) as u32);
+        t.set_timeouts((timeout_ms / 1_000) as u32, (timeout_ms / 1_000) as u32, (timeout_ms / 1_000) as u32);
         let id = t.register(&info(100, start, false), target()).id;
         let procs = Fake::new(&[(100, secs)]);
         procs.set_windows(&[]);
@@ -3243,7 +3286,7 @@ mod tests {
         assert_eq!(rejoins[0].cause, CrashKind::Hang);
         let mut entries = t.entries();
         entries[0].facts.challenged = true;
-        update_startup_window(&mut entries[0], &procs, start + 1_000 + timeout_ms + 1, timeout_ms);
+        update_startup_window(&mut entries[0], &procs, start + 1_000 + timeout_ms + 1, Timeouts { starting_ms: timeout_ms, no_window_ms: timeout_ms, join_ms: timeout_ms });
         assert!(!entries[0].startup_stuck, "a human check isn't a hung launch");
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -3255,7 +3298,7 @@ mod tests {
         let secs = (start / 1000) as u64;
         let t = Tracker::new();
         let timeout_ms = 45_000;
-        t.set_startup_window_timeout_s((timeout_ms / 1_000) as u32);
+        t.set_timeouts((timeout_ms / 1_000) as u32, (timeout_ms / 1_000) as u32, (timeout_ms / 1_000) as u32);
         let id = t.register(&info(100, start, false), target()).id;
         let procs = Fake::new(&[(100, secs)]);
         procs.set_windows(&[100]);
@@ -3276,14 +3319,44 @@ mod tests {
     }
 
     #[test]
+    fn each_startup_phase_has_its_own_timeout() {
+        let dir = temp_dir();
+        let start = now_ms();
+        let secs = (start / 1000) as u64;
+        let t = Tracker::new();
+        // Only Joining is short: Starting and no-window keep the default hour.
+        t.set_timeouts(3600, 3600, 45);
+        let id = t.register(&info(100, start, false), target()).id;
+        let procs = Fake::new(&[(100, secs)]);
+        procs.set_windows(&[100]);
+        let poll = |at| t.poll(Some(&dir), &procs, &user_of, at);
+
+        poll(start + 1_000);
+        poll(start + 100_000);
+        assert_eq!(state(&t, &id), (Starting, None, 100), "Starting has its own, longer timeout");
+
+        let log = dir.join("0.744.0.7441080_20261024T120000Z_Player_ABCDE_last.log");
+        append(&log, &[btid_line(BTID)]);
+        poll(start + 101_000);
+        assert_eq!(state(&t, &id), (Joining, None, 100));
+        poll(start + 101_000 + 45_000 - 1);
+        assert_eq!(state(&t, &id), (Joining, None, 100), "Joining counts from when it began");
+        poll(start + 101_000 + 45_000);
+        assert_eq!(state(&t, &id), (Joining, note(HUNG), 100));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn a_starting_client_without_a_window_times_out_but_bootstrappers_do_not() {
         let dir = temp_dir();
         let start = now_ms();
         let secs = (start / 1000) as u64;
         let t = Tracker::new();
-        assert_eq!(crate::model::Settings::default().startup_window_timeout_s, 180);
+        assert_eq!(crate::model::Settings::default().starting_timeout_s, 180);
+        assert_eq!(crate::model::Settings::default().no_window_timeout_s, 180);
+        assert_eq!(crate::model::Settings::default().join_timeout_s, 180);
         let timeout_ms = 45_000;
-        t.set_startup_window_timeout_s((timeout_ms / 1_000) as u32);
+        t.set_timeouts((timeout_ms / 1_000) as u32, (timeout_ms / 1_000) as u32, (timeout_ms / 1_000) as u32);
         let id = t.register(&info(100, start, false), target()).id;
         let procs = Fake::new(&[(100, secs)]);
         procs.set_windows(&[]);
@@ -3314,6 +3387,33 @@ mod tests {
         boot_poll(start + 1_000 + timeout_ms + 1);
         assert_eq!(state(&bootstrapped, &boot_id), (Starting, None, 101), "don't kill a bootstrapper before its client is identified");
         assert!(bootstrapped.take_rejoins().is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_client_relaunched_after_its_timeout_says_so_in_its_history() {
+        let dir = temp_dir();
+        let start = now_ms();
+        let secs = (start / 1000) as u64;
+        let t = Tracker::new();
+        let timeout_ms = 45_000;
+        t.set_timeouts(45, 45, 45);
+        let id = t.register(&info(100, start, false), target()).id;
+        let procs = Fake::new(&[(100, secs)]);
+        procs.set_windows(&[]);
+        let poll = |at| t.poll(Some(&dir), &procs, &user_of, at);
+
+        poll(start + 1_000);
+        poll(start + 1_000 + timeout_ms);
+        let relaunch = t.take_rejoins();
+        assert_eq!(relaunch.len(), 1);
+        assert_eq!(relaunch[0].cause, CrashKind::Hang);
+        assert!(t.mark_restart(&id, Some(CrashKind::Hang)).is_some());
+        procs.set(&[]);
+        poll(start + 1_000 + timeout_ms + 1_000);
+        let ended = t.take_crashes();
+        assert_eq!((ended.len(), ended[0].kind), (1, CrashKind::Hang));
+        assert_eq!(ended[0].reason.as_deref(), Some("Relaunched after timing out"));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -60,7 +60,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "يجب أن يكون حد سجل النظرة العامة -1 أو بين 0 و10000.",
   "Restart interval minutes must be between 0 and 59.": "يجب أن تكون دقائق فترة إعادة التشغيل بين 0 و59.",
   "The restart interval must be at least one minute.": "يجب ألا تقل فترة إعادة التشغيل عن دقيقة واحدة.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "يجب أن تكون مهلة بدء التشغيل بلا نافذة بين 1 و3600 ثانية.",
+  "The starting timeout must be between 1 and 3600 seconds.": "يجب أن تكون مهلة بدء التشغيل بين 1 و3600 ثانية.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "يجب أن تكون مهلة انعدام النافذة بين 1 و3600 ثانية.",
+  "The joining timeout must be between 1 and 3600 seconds.": "يجب أن تكون مهلة الانضمام بين 1 و3600 ثانية.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "يجب أن تكون نافذة إعادة التشغيل بين 1 و1440 دقيقة (24 ساعة).",
   "The close grace must be between 1 and 60 seconds.": "يجب أن تكون مهلة الإغلاق بين 1 و60 ثانية.",
   "Anti-AFK must press a key every 1 to 19 minutes.": "يجب أن يضغط Anti-AFK مفتاحًا كل 1 إلى 19 دقيقة.",
@@ -486,5 +488,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote متوقف مؤقتًا. استأنفه قبل اقتران جهاز.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "يطلب Roblox التحقق البشري من عدة حسابات متتالية. انتظر بضع دقائق.",
   "Links must start with https:// and have no spaces.": "يجب أن تبدأ الروابط بـ https:// وألا تحتوي على مسافات.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "يبدو أن شبكة VPN قيد التشغيل، وRoblox يرفض عناوين VPN أكثر من غيرها. جرّب بدونها، أو استثنِ Roblox وRessen منها (تقسيم الأنفاق)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "يبدو أن شبكة VPN قيد التشغيل، وRoblox يرفض عناوين VPN أكثر من غيرها. جرّب بدونها، أو استثنِ Roblox وRessen منها (تقسيم الأنفاق).",
+  "Relaunched after timing out": "أُعيد التشغيل بعد انتهاء المهلة"
 }

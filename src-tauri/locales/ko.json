@@ -60,7 +60,9 @@
   "The Overview history limit must be -1 or between 0 and 10000.": "Overview 기록 한도는 -1 또는 0~10,000이어야 해요.",
   "Restart interval minutes must be between 0 and 59.": "재시작 간격의 분은 0~59여야 해요.",
   "The restart interval must be at least one minute.": "재시작 간격은 최소 1분이어야 해요.",
-  "The no-window startup timeout must be between 1 and 3600 seconds.": "창 없이 시작할 때 대기 시간은 1~3600초여야 해요.",
+  "The starting timeout must be between 1 and 3600 seconds.": "시작 대기 시간은 1~3600초여야 해요.",
+  "The no-window timeout must be between 1 and 3600 seconds.": "창 없음 대기 시간은 1~3600초여야 해요.",
+  "The joining timeout must be between 1 and 3600 seconds.": "참가 대기 시간은 1~3600초여야 해요.",
   "The restart window must be between 1 and 1440 minutes (24 hours).": "재시작 시간 범위는 1~1440분(24시간)이어야 해요.",
   "The close grace must be between 1 and 60 seconds.": "종료 유예는 1~60초여야 해요.",
   "Anti-AFK must press a key every 1 to 19 minutes.": "잠수 방지 키 입력 간격은 1~19분이어야 해요.",
@@ -426,5 +428,6 @@
   "Remote is paused. Resume it before pairing a device.": "Remote가 일시 중지되었습니다. 기기를 페어링하기 전에 다시 시작하세요.",
   "Roblox wants human checks from several accounts in a row. Wait a few minutes.": "Roblox가 여러 계정에 연달아 사람 확인을 요구해요. 몇 분 기다리세요.",
   "Links must start with https:// and have no spaces.": "링크는 https://로 시작하고 공백이 없어야 해요.",
-  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "VPN이 켜져 있는 것 같습니다. Roblox는 VPN 주소를 더 자주 거부합니다. VPN 없이 시도하거나 Roblox와 Ressen를 VPN에서 제외하세요(스플릿 터널링)."
+  "A VPN seems to be on, and Roblox refuses VPN addresses more often. Try without it, or leave Roblox and Ressen out of it (split tunneling).": "VPN이 켜져 있는 것 같습니다. Roblox는 VPN 주소를 더 자주 거부합니다. VPN 없이 시도하거나 Roblox와 Ressen를 VPN에서 제외하세요(스플릿 터널링).",
+  "Relaunched after timing out": "시간 초과 후 다시 실행됨"
 }

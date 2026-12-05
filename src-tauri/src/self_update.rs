@@ -57,7 +57,7 @@ const TEMP_PREFIX: &str = "ressen-update-";
 const INSTALLER_ARGS: [&str; 5] = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/RELAUNCH"];
 /// The release signing key (P-256, uncompressed X‖Y): its private half is the `RESSEN_UPDATE_KEY`
 /// secret of the release workflow, never in this repository.
-const PUBLIC_KEY: &str = "75e2530761806230914528bcedce3565121808e8576bf27eb82864485f7e5cc3031aecb007e08d37cb04bd67809c9b06c901ce058794e536ea6b71a406908623";
+const PUBLIC_KEY: &str = "5f40d128f7b22340035a4d9cc913958e09cea41a3bd72524b4beef90cf2f5b05ea4f0c3bfd69e187193397f17cc1d88a55c3dc7d7466158488438dd98c69a02c";
 
 #[derive(Default)]
 pub struct SelfUpdater {
