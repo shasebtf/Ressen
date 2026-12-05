@@ -328,8 +328,6 @@
   "settings.minimizeHint": "各クライアントはゲームに入ったときに一度、フォーカスを奪わずに最小化されます。フル画質のアカウントは表示のままです。ホームには最後の画像が表示されます。",
   "settings.autoRejoin": "自動再参加",
   "settings.autoRejoinHint": "Roblox に切断されたクライアント (キック、サーバー終了、接続切れ) を同じ参加先へ再起動します。",
-  "settings.autoRejoinSkipWait": "Roblox の再接続を待たない",
-  "settings.autoRejoinSkipWaitHint": "再起動前の最初の待ち時間を省略します。起動間隔と、再参加を繰り返したときに待ち時間が長くなる仕組みは維持されます。",
   "settings.autoRestart": "クラッシュ後に自動再起動",
   "settings.autoRestartHint": "Ressen が閉じていないのに終了したクライアント、ウィンドウが 30 秒応答しないクライアント、ウィンドウなしで Starting のままのクライアント、設定時間を超えて Joining のままのクライアントを再起動します。Roblox のウィンドウを自分で閉じても同じに見えるので、クライアントは Ressen から閉じてください。",
   "settings.startupWindowTimeout": "起動・参加タイムアウト",

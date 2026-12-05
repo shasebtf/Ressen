@@ -336,8 +336,6 @@
   "settings.minimizeHint": "Each client is minimized once, when it first reaches a game, without taking the focus; full-quality accounts stay visible. Home shows its last picture.",
   "settings.autoRejoin": "Auto-rejoin",
   "settings.autoRejoinHint": "Relaunch a client Roblox disconnects (kicked, server shut down, connection lost) into the same target.",
-  "settings.autoRejoinSkipWait": "Don't wait for Roblox to try to reconnect",
-  "settings.autoRejoinSkipWaitHint": "Skip the initial wait before relaunching. Launch spacing and the increasing delay after repeated rejoins still apply.",
   "settings.autoRestart": "Auto-relaunch",
   "settings.autoRestartHint": "Relaunch a client that closes without Ressen closing it, whose window stops responding for 30 s, stays Starting without a window, or remains Joining past the configured timeout. Closing Roblox's window yourself looks the same, so close clients from Ressen.",
   "settings.startupWindowTimeout": "Startup and join timeout",

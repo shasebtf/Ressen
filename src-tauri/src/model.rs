@@ -330,13 +330,12 @@ pub struct Settings {
     pub protect_shared_login: bool,
     /// Bulk launch: wait between two launches (±1 s jitter is added), 2 000..=60 000.
     pub launch_delay_ms: u32,
-    /// Auto-rejoin: base wait before relaunching a disconnected client (±1 s jitter), 2 000..=60 000.
+    /// Auto-rejoin: base wait before relaunching a disconnected client (±1 s jitter), 0..=180 000;
+    /// 0 relaunches immediately.
     pub auto_rejoin_delay_ms: u32,
     /// Relaunch a client Roblox disconnects (kicked, server shut down, connection lost; not the
     /// player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
     pub auto_rejoin: bool,
-    /// Skip the initial wait before the first auto-rejoin; launch cooldowns and repeated-rejoin backoff still apply.
-    pub auto_rejoin_skip_wait: bool,
     /// Relaunch a client that ended without Ressen closing it, stopped responding, stayed
     /// Starting without a window or Joining past `startup_window_timeout_s` (a window closed by hand
     /// looks the same, so it is opt-in), within the breaker.
@@ -966,7 +965,6 @@ impl Default for Settings {
             launch_delay_ms: 45_000,
             auto_rejoin_delay_ms: 15_000,
             auto_rejoin: false,
-            auto_rejoin_skip_wait: false,
             auto_restart_on_crash: false,
             startup_window_timeout_s: STARTUP_WINDOW_TIMEOUT_DEFAULT_S,
             breaker_max: 6,
@@ -1070,8 +1068,6 @@ pub struct SettingsPatch {
     pub auto_rejoin_delay_ms: Option<u32>,
     #[ts(optional)]
     pub auto_rejoin: Option<bool>,
-    #[ts(optional)]
-    pub auto_rejoin_skip_wait: Option<bool>,
     #[ts(optional)]
     pub auto_restart_on_crash: Option<bool>,
     #[ts(optional)]

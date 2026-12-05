@@ -333,8 +333,6 @@
   "settings.minimizeHint": "Bawat client ay mini-minimize nang isang beses pagdating sa laro, nang hindi kinukuha ang focus; nananatiling nakikita ang full-quality na account. Ipinapakita ng Home ang huling larawan nito.",
   "settings.autoRejoin": "Auto-rejoin",
   "settings.autoRejoinHint": "I-relaunch ang client na na-disconnect ng Roblox (na-kick, nag-shut down ang server, nawala ang connection) sa parehong target.",
-  "settings.autoRejoinSkipWait": "Huwag hintayin ang muling pagkonekta ng Roblox",
-  "settings.autoRejoinSkipWaitHint": "Laktawan ang paunang paghihintay bago mag-relaunch. Mananatili ang pagitan ng mga launch at mas mahabang paghihintay sa mga paulit-ulit na rejoin.",
   "settings.autoRestart": "Auto-restart pagka-crash",
   "settings.autoRestartHint": "I-relaunch ang client na nagsara nang hindi isinara ng Ressen, na hindi tumutugon ang window nang 30 s, nananatiling Starting nang walang window o nananatili sa Joining lampas sa itinakdang timeout. Pareho lang ang itsura kapag ikaw mismo ang nagsara ng window ng Roblox, kaya sa Ressen magsara ng mga client.",
   "settings.startupWindowTimeout": "Timeout sa pagsisimula at pagsali",

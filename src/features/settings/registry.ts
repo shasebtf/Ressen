@@ -121,10 +121,6 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   },
   { id: "protectMain", place: launching, label: "settings.protectMain", more: "settings.protectMainHint", field: "protectMain", control: SWITCH, aliases: ["select all"] },
   { id: "autoRejoin", place: launching, label: "settings.autoRejoin", hint: "settings.autoRejoinHint", field: "autoRejoin", control: SWITCH, aliases: ["reconnect", "disconnect", "kick"] },
-  {
-    id: "autoRejoinSkipWait", place: launching, parent: "autoRejoin", when: (c) => c.s.autoRejoin,
-    label: "settings.autoRejoinSkipWait", more: "settings.autoRejoinSkipWaitHint", field: "autoRejoinSkipWait", control: SWITCH,
-  },
   { id: "autoRestart", place: launching, label: "settings.autoRestart", hint: "settings.autoRestartShort", more: "settings.autoRestartHint", field: "autoRestartOnCrash", control: SWITCH, aliases: ["crash", "hang", "relaunch"] },
   {
     id: "startupJoinTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,

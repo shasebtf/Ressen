@@ -4077,7 +4077,6 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         v.home_ended_limit = n;
     }
     if let Some(r) = patch.auto_rejoin { v.auto_rejoin = r }
-    if let Some(skip) = patch.auto_rejoin_skip_wait { v.auto_rejoin_skip_wait = skip }
     if let Some(d) = patch.auto_rejoin_delay_ms {
         if !(0..=180_000).contains(&d) {
             return Err(AppError::Invalid(tr!("The auto-rejoin delay must be between 0 and 180 seconds.")));

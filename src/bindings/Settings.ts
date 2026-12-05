@@ -67,7 +67,8 @@ protectSharedLogin: boolean,
  */
 launchDelayMs: number, 
 /**
- * Auto-rejoin: base wait before relaunching a disconnected client (±1 s jitter), 2 000..=60 000.
+ * Auto-rejoin: base wait before relaunching a disconnected client (±1 s jitter), 0..=180 000;
+ * 0 relaunches immediately.
  */
 autoRejoinDelayMs: number,
 /**
@@ -75,10 +76,6 @@ autoRejoinDelayMs: number,
  * player's own Leave or a sign-in elsewhere) into the same target, within the breaker.
  */
 autoRejoin: boolean, 
-/**
- * Skip the initial wait before the first auto-rejoin; launch cooldowns and repeated-rejoin backoff still apply.
- */
-autoRejoinSkipWait: boolean,
 /**
  * Relaunch a client that ended without Ressen closing it, stopped responding, stayed
  * Starting without a window or Joining past `startupWindowTimeoutS` (a window closed by hand looks

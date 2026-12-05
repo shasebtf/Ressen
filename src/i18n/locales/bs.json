@@ -338,8 +338,6 @@
   "settings.minimizeHint": "Svaki klijent se minimizira jednom, kad stigne u igru, bez uzimanja fokusa; računi pune kvalitete ostaju vidljivi. Početna prikazuje njegovu posljednju sliku.",
   "settings.autoRejoin": "Automatsko ponovno pridruživanje",
   "settings.autoRejoinHint": "Ponovo pokreće klijent kojeg Roblox prekine (izbačen, server ugašen, veza izgubljena) na isto odredište.",
-  "settings.autoRejoinSkipWait": "Ne čekaj da se Roblox ponovo poveže",
-  "settings.autoRejoinSkipWaitHint": "Preskoči početno čekanje prije ponovnog pokretanja. Razmak između pokretanja i duže čekanje nakon ponovljenih pokušaja ostaju na snazi.",
   "settings.autoRestart": "Automatski restart nakon pada",
   "settings.autoRestartHint": "Ponovo pokreće klijent koji se zatvori a da ga Ressen nije zatvorio, čiji prozor ne odgovara 30 s ili koji ostane u stanju Starting bez prozora ili Joining duže od podešenog vremena. Ručno zatvaranje Roblox prozora izgleda isto, pa zatvarajte klijente iz Ressen-a.",
   "settings.startupWindowTimeout": "Vremensko ograničenje pokretanja i pridruživanja",

@@ -533,7 +533,7 @@ fn delay_for(settings: &Settings, cause: CrashKind) -> u32 {
 }
 
 fn initial_wait(r: &Rejoin, settings: &Settings, recent: u32) -> Option<Duration> {
-    if r.immediate || (r.cause == CrashKind::Disconnect && settings.auto_rejoin_skip_wait && recent == 0) {
+    if r.immediate || (r.cause == CrashKind::Disconnect && settings.auto_rejoin_delay_ms == 0) {
         None
     } else {
         Some(jittered(backoff(delay_for(settings, r.cause), recent)))
@@ -667,11 +667,10 @@ mod tests {
     }
 
     #[test]
-    fn skipping_the_first_disconnect_wait_keeps_repeat_backoff_and_launch_cooldown() {
+    fn a_zero_disconnect_delay_relaunches_immediately() {
         let settings = Settings {
             launch_delay_ms: 45_000,
-            auto_rejoin_delay_ms: 15_000,
-            auto_rejoin_skip_wait: true,
+            auto_rejoin_delay_ms: 0,
             ..Settings::default()
         };
         let rejoin = Rejoin {
@@ -685,9 +684,8 @@ mod tests {
             fallback_place: false,
         };
 
-        assert_eq!(initial_wait(&rejoin, &settings, 0), None, "first disconnect skips the base wait");
-        let repeated = initial_wait(&rejoin, &settings, 1).unwrap();
-        assert!((Duration::from_secs(29)..=Duration::from_secs(31)).contains(&repeated), "repeated disconnect keeps doubled backoff: {repeated:?}");
+        assert_eq!(initial_wait(&rejoin, &settings, 0), None, "a zero delay skips the wait");
+        assert_eq!(initial_wait(&rejoin, &settings, 3), None, "nothing to back off from");
 
         let bulk = crate::launcher::bulk::Bulk::new();
         let gap = bulk.launch_gap(settings.launch_delay_ms, Instant::now());

@@ -333,8 +333,6 @@
   "settings.minimizeHint": "Jeder Client wird einmal minimiert, sobald er ein Spiel erreicht, ohne den Fokus zu nehmen; Konten mit voller Qualität bleiben sichtbar. Start zeigt sein letztes Bild.",
   "settings.autoRejoin": "Auto-Rejoin",
   "settings.autoRejoinHint": "Startet einen Client, den Roblox trennt (gekickt, Server heruntergefahren, Verbindung verloren), neu ins selbe Ziel.",
-  "settings.autoRejoinSkipWait": "Nicht auf Roblox-Wiederverbindung warten",
-  "settings.autoRejoinSkipWaitHint": "Die anfängliche Wartezeit vor dem Neustart überspringen. Startabstände und längere Wartezeiten nach wiederholten Rejoins bleiben bestehen.",
   "settings.autoRestart": "Automatischer Neustart nach Absturz",
   "settings.autoRestartHint": "Startet einen Client neu, der sich schließt, ohne dass Ressen ihn geschlossen hat, dessen Fenster 30 s lang nicht reagiert oder der länger als eingestellt Starting ohne Fenster oder Joining bleibt. Schließt du das Roblox-Fenster selbst, sieht das genauso aus, also schließe Clients über Ressen.",
   "settings.startupWindowTimeout": "Zeitlimit für Start und Beitritt",
