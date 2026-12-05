@@ -1,6 +1,6 @@
 //! Restores the main window's saved position and size before showing it.
 
-use tauri::{LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+use tauri::{LogicalSize, PhysicalPosition, PhysicalSize, WebviewWindow};
 use tauri_plugin_window_state::{StateFlags, WindowExt};
 
 pub const DEFAULT: (f64, f64) = (1280.0, 800.0);

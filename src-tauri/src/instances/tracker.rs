@@ -656,7 +656,7 @@ impl Tracker {
             ended.select_nth_unstable_by(take, |a, b| b.inst.ended_at.cmp(&a.inst.ended_at));
             ended.truncate(take);
         }
-        ended.sort_by(|a, b| b.inst.ended_at.cmp(&a.inst.ended_at));
+        ended.sort_by_key(|a| std::cmp::Reverse(a.inst.ended_at));
         running.extend(ended.into_iter().map(|e| e.inst.clone()));
         running
     }

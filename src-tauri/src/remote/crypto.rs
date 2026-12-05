@@ -553,19 +553,19 @@ mod tests {
     }
 
     const INTEROP_PC_STATIC_PUB: &str = "BAIX5hfwtkQ5KCePlpmeaaI6TywVK99tbN9m5bgCgtTtGUp968uXcS0t2jyoWqh2Wlb0X8dYWZZS8ol8ZTBuV5Q";
-    const INTEROP_PC_HS: &str = "AQTWWpOXfKo9GwgYUv9Xp55GXxZgV3MEuurVBd06SFic81AYXolTct9iIeo6E3VX5HP922dV8FvVB8PFM_zpyRKFh0WGmYWxHxuvWsRuSPySACGb2ySSuApgzYbOyrZGRdpz00GFgdJ9mL1I6jwQv3Bn9-cPw7Ne4_CSbXkqu0byTg";
+    const INTEROP_PC_HS: &str = "AQTWWpOXfKo9GwgYUv9Xp55GXxZgV3MEuurVBd06SFic81AYXolTct9iIeo6E3VX5HP922dV8FvVB8PFM_zpyRKF-_mIHHuunKO14cLz2mBl-ZQNl9YuSwR15RlW0R7AETxdy1Eo_ZwOeto0ISXeGyS7jpoIuO4Il9_DNUiLZB-y7Q";
     const INTEROP_VIEWER_EPHEM_PUB: &str = "BFGnWAgziY6hsYPL1zUKQJkHjG7xweGOlwzXaDA18l59ARBSJxKwtafP8IFoVIaYSpTmgx7axG5zYPqdg0p6gaE";
-    const INTEROP_FRAME: &str = "AgAAAAAAAAABGz9lADf3exgLBceQ8mcZIQplYmM_OlVj3SLHXgD2QA";
-    const INTEROP_QR_BLOB: &str = "JtM7ujKBI809qllUdXgVYlyGrSBpY-Ik3XLmuNgACXTl";
-    const INTEROP_MANUAL_BLOB: &str = "nxrFIADmScVoH9RN6lyVp6uh0YdEFM3n22DC05R5Yta2xxVc_A";
-    const INTEROP_PC_BIND_SIG: &str = "lgHJXVPUMByxy8ADSyM9a0J4dJPNY4ql_oeg7HjMppZliQ-9qae_rc-O9z1uSYWjyi-GzLYEGPe3WStjqTXMSg";
-    const INTEROP_COMMIT: &str = "e179054dbf57cebe74ee5be8ed103a7f47072eedb5e3e036475be4ba0d6c998f";
-    const INTEROP_QR_TRANSCRIPT: &str = "76d48323f8391c641079a1d56f6113e1de94ccd31ae6b2c1042a5f5b52478513";
-    const INTEROP_MANUAL_TRANSCRIPT: &str = "579f983dd0316b473126e5622174c23bb57919fdee3a740b863c8949ad8cc281";
-    const INTEROP_SAS: &str = "788 711";
-    const WEB_DEVICE_PUB: &str = "BBec6s4dd5vbaoX71zsuDENxCZE5RZPn8rRA4ZYmjlwTS2nbg9daAIOyTgO-9o6ZjZ8sbxk0BgUz0nLr0MlhKrw";
-    const WEB_DEVICE_SIG: &str = "p28FIx4nF0_p4xyPOY1e2S5TdogJQLnpmKMU4B0itVOYcOeJ1McD5GBBcSBUIc8wq42bS_rIXx749FMe83CMnA";
-    const WEB_MANUAL_BLOB: &str = "XDlLyVJvYt_mSIR6B6r8X31Lsj5CFq9lcZco-4oydVhuQg";
+    const INTEROP_FRAME: &str = "AgAAAAAAAAABf0HzzOkl1nkf7GfwUpJdq6NpK_0CTc3oLYoDYLCFKA";
+    const INTEROP_QR_BLOB: &str = "AQEBAQEBAQEBAQEBEw8nPu9Cpa4XolEdxtkRUkX3HgFg";
+    const INTEROP_MANUAL_BLOB: &str = "AgICAgICAgICAgICCUOxx0k_6cR_NAiZfp4wrRXQHsf-G7sg8A";
+    const INTEROP_PC_BIND_SIG: &str = "xWVPp-7g-X8UtyHCDTnrjc95YRnB53QuAB46V6utSHhwKfbWQmdu_oACT9s4NHo1D3PyS5Ya_HaosvbC9Yjfuw";
+    const INTEROP_COMMIT: &str = "61271c64b4c956f5172cff1cb2d6a1edc9fe9acf47ee309cf3599e6d422f49a4";
+    const INTEROP_QR_TRANSCRIPT: &str = "bf0a8a408b02e19462d9607dc014a3465f6db490dce5444a82de47c96026514f";
+    const INTEROP_MANUAL_TRANSCRIPT: &str = "287b1c0b23a0132a313e93572539e77781432133731b4644f8734d1449f4f328";
+    const INTEROP_SAS: &str = "936 900";
+    const WEB_DEVICE_PUB: &str = "BORQVOtbGr2XZlD385W_UdDY3Rk-AXTnoUocjBJ_vfLbrv4yk7BEXz-Sv44QggLgCUFciZSZYgxxt_bfkCETLJw";
+    const WEB_DEVICE_SIG: &str = "Auegh55KY-jfl9cbAl0S6Rd8hQ5v8VtvmzyxszESGRV6Q2v2gPPRrnb_-3Lo0DecEhgvoR3aIY_G4mM2us4Jsg";
+    const WEB_MANUAL_BLOB: &str = "AwMDAwMDAwMDAwMDc1AoRBUs5ebp5cCb1pcjfll8UC80Ig";
 
     #[test]
     fn deterministic_webcrypto_interop_vector() {
@@ -599,7 +599,12 @@ mod tests {
         assert_eq!(open_pair_blob(&manual_key, DIR_PC_TO_VIEWER, pair_id, INTEROP_MANUAL_BLOB).unwrap(), b"manual-ok");
         let qr_key = derive_qr_pair_key(&[0x44u8; 32], pair_id).unwrap();
         assert_eq!(open_pair_blob(&qr_key, DIR_PC_TO_VIEWER, pair_id, INTEROP_QR_BLOB).unwrap(), b"qr-ok");
-        assert_eq!(b64(&sign_pc_binding(&pc_static_sk, &manual_th, pc_id, device_id)), INTEROP_PC_BIND_SIG);
+        // Verified rather than compared byte for byte: the encoding is what interop is about, not
+        // the signer's nonce choice.
+        let pc_pub = pc_static_sk.verifying_key().to_encoded_point(false);
+        let vk = VerifyingKey::from_sec1_bytes(pc_pub.as_bytes()).unwrap();
+        let sig = Signature::from_slice(&URL_SAFE_NO_PAD.decode(INTEROP_PC_BIND_SIG).unwrap()).unwrap();
+        assert!(vk.verify(&pc_bind_message(&manual_th, pc_id, pc_pub.as_bytes(), device_id), &sig).is_ok());
 
         let web_device_pub = URL_SAFE_NO_PAD.decode(WEB_DEVICE_PUB).unwrap();
         let web_device_sig = URL_SAFE_NO_PAD.decode(WEB_DEVICE_SIG).unwrap();

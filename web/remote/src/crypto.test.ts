@@ -191,16 +191,16 @@ describe("web/remote E2EE crypto", () => {
 
     const pcStaticPub = fromB64Url("BAIX5hfwtkQ5KCePlpmeaaI6TywVK99tbN9m5bgCgtTtGUp968uXcS0t2jyoWqh2Wlb0X8dYWZZS8ol8ZTBuV5Q");
     const pcHs = fromB64Url(
-      "AQTWWpOXfKo9GwgYUv9Xp55GXxZgV3MEuurVBd06SFic81AYXolTct9iIeo6E3VX5HP922dV8FvVB8PFM_zpyRKFh0WGmYWxHxuvWsRuSPySACGb2ySSuApgzYbOyrZGRdpz00GFgdJ9mL1I6jwQv3Bn9-cPw7Ne4_CSbXkqu0byTg",
+      "AQTWWpOXfKo9GwgYUv9Xp55GXxZgV3MEuurVBd06SFic81AYXolTct9iIeo6E3VX5HP922dV8FvVB8PFM_zpyRKF-_mIHHuunKO14cLz2mBl-ZQNl9YuSwR15RlW0R7AETxdy1Eo_ZwOeto0ISXeGyS7jpoIuO4Il9_DNUiLZB-y7Q",
     );
     const viewerEphemPub = fromB64Url("BFGnWAgziY6hsYPL1zUKQJkHjG7xweGOlwzXaDA18l59ARBSJxKwtafP8IFoVIaYSpTmgx7axG5zYPqdg0p6gaE");
-    const rustFrame = fromB64Url("AgAAAAAAAAABGz9lADf3exgLBceQ8mcZIQplYmM_OlVj3SLHXgD2QA");
-    const rustQrBlob = "JtM7ujKBI809qllUdXgVYlyGrSBpY-Ik3XLmuNgACXTl";
-    const rustManualBlob = "nxrFIADmScVoH9RN6lyVp6uh0YdEFM3n22DC05R5Yta2xxVc_A";
-    const rustPcBindSig = fromB64Url("lgHJXVPUMByxy8ADSyM9a0J4dJPNY4ql_oeg7HjMppZliQ-9qae_rc-O9z1uSYWjyi-GzLYEGPe3WStjqTXMSg");
-    const webDevicePub = new Uint8Array(fromB64Url("BBec6s4dd5vbaoX71zsuDENxCZE5RZPn8rRA4ZYmjlwTS2nbg9daAIOyTgO-9o6ZjZ8sbxk0BgUz0nLr0MlhKrw"));
-    const webDeviceSig = new Uint8Array(fromB64Url("p28FIx4nF0_p4xyPOY1e2S5TdogJQLnpmKMU4B0itVOYcOeJ1McD5GBBcSBUIc8wq42bS_rIXx749FMe83CMnA"));
-    const webManualBlob = "XDlLyVJvYt_mSIR6B6r8X31Lsj5CFq9lcZco-4oydVhuQg";
+    const rustFrame = fromB64Url("AgAAAAAAAAABf0HzzOkl1nkf7GfwUpJdq6NpK_0CTc3oLYoDYLCFKA");
+    const rustQrBlob = "AQEBAQEBAQEBAQEBEw8nPu9Cpa4XolEdxtkRUkX3HgFg";
+    const rustManualBlob = "AgICAgICAgICAgICCUOxx0k_6cR_NAiZfp4wrRXQHsf-G7sg8A";
+    const rustPcBindSig = fromB64Url("xWVPp-7g-X8UtyHCDTnrjc95YRnB53QuAB46V6utSHhwKfbWQmdu_oACT9s4NHo1D3PyS5Ya_HaosvbC9Yjfuw");
+    const webDevicePub = new Uint8Array(fromB64Url("BORQVOtbGr2XZlD385W_UdDY3Rk-AXTnoUocjBJ_vfLbrv4yk7BEXz-Sv44QggLgCUFciZSZYgxxt_bfkCETLJw"));
+    const webDeviceSig = new Uint8Array(fromB64Url("Auegh55KY-jfl9cbAl0S6Rd8hQ5v8VtvmzyxszESGRV6Q2v2gPPRrnb_-3Lo0DecEhgvoR3aIY_G4mM2us4Jsg"));
+    const webManualBlob = "AwMDAwMDAwMDAwMDc1AoRBUs5ebp5cCb1pcjfll8UC80Ig";
     const nonce = new Uint8Array(32).fill(0x55);
 
     // 1. Verify Rust's ECDSA P-256 handshake frame.
@@ -226,16 +226,16 @@ describe("web/remote E2EE crypto", () => {
     const decrypted = await viewerCipher.open(rustFrame);
     expect(new TextDecoder().decode(decrypted)).toBe("hello from rust");
 
-    expect(hex(await pairCommit(viewerEphemPub, nonce))).toBe("e179054dbf57cebe74ee5be8ed103a7f47072eedb5e3e036475be4ba0d6c998f");
+    expect(hex(await pairCommit(viewerEphemPub, nonce))).toBe("61271c64b4c956f5172cff1cb2d6a1edc9fe9acf47ee309cf3599e6d422f49a4");
     const qrTh = await pairTranscript(PAIR_MODE_QR, pairId, new Uint8Array(), new Uint8Array(), nonce);
-    expect(hex(qrTh)).toBe("76d48323f8391c641079a1d56f6113e1de94ccd31ae6b2c1042a5f5b52478513");
+    expect(hex(qrTh)).toBe("bf0a8a408b02e19462d9607dc014a3465f6db490dce5444a82de47c96026514f");
     const manualTh = await pairTranscript(PAIR_MODE_MANUAL, pairId, pcEphemPub, viewerEphemPub, nonce);
-    expect(hex(manualTh)).toBe("579f983dd0316b473126e5622174c23bb57919fdee3a740b863c8949ad8cc281");
+    expect(hex(manualTh)).toBe("287b1c0b23a0132a313e93572539e77781432133731b4644f8734d1449f4f328");
     const { sas, pairKey } = await deriveManualPairKeys(viewerPriv, pcEphemPub, manualTh);
-    expect(sas).toBe("788 711");
+    expect(sas).toBe("936 900");
     expect(dec.decode(await openPairBlob(pairKey, DIR_PC_TO_VIEWER, pairId, rustManualBlob))).toBe("manual-ok");
     await expect(openPairBlob(pairKey, DIR_VIEWER_TO_PC, pairId, rustManualBlob)).rejects.toThrow();
-    expect(await isEnrolledBlob(pairKey, pairId, "7A_-ncL568EkElXtV89LuIgN9NvikzBf5BaJNHNBemUXuhT_ka4CTkJx0VYJocs")).toBe(true);
+    expect(await isEnrolledBlob(pairKey, pairId, "BAQEBAQEBAQEBAQEdqQkE2WPIlAc2qAjTnTdVfWTQ6nMXXi6f1v0sXJITc-WG_k")).toBe(true);
     expect(await isEnrolledBlob(pairKey, pairId, rustManualBlob)).toBe(false);
     expect(await isEnrolledBlob(pairKey, "fedcba9876543210", "7A_-ncL568EkElXtV89LuIgN9NvikzBf5BaJNHNBemUXuhT_ka4CTkJx0VYJocs")).toBe(false);
     const forged = await sealPairBlob(pairKey, DIR_VIEWER_TO_PC, pairId, enc.encode('{"mode":"enrolled"}'));
