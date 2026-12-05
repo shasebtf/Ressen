@@ -109,11 +109,11 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   },
   {
     id: "launchDelay", place: launching, label: "settings.launchDelay", more: "settings.launchDelayHint", field: "launchDelayMs",
-    control: { kind: "number", min: 2, max: 60, step: 0.5, scale: 1000, unit: "settings.unit.secondsBetween", short: "settings.unit.s" }, aliases: ["stagger", "wait"],
+    control: { kind: "number", min: 1, max: 28800, step: 0.5, scale: 1000, unit: "settings.unit.secondsBetween", short: "settings.unit.s" }, aliases: ["stagger", "wait"],
   },
   {
     id: "autoRejoinDelay", place: launching, label: "settings.autoRejoinDelay", more: "settings.autoRejoinDelayHint", field: "autoRejoinDelayMs",
-    control: { kind: "number", min: 2, max: 60, step: 0.5, scale: 1000, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["rejoin", "reconnect", "delay", "wait"],
+    control: { kind: "number", min: 0, max: 180, step: 0.5, scale: 1000, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["rejoin", "reconnect", "delay", "wait"],
   },
   {
     id: "launchArgs", place: launching, label: "settings.launchArgs", hint: "settings.launchArgsShort", more: "settings.launchArgsHint", field: "launchArgs",
@@ -129,7 +129,7 @@ const SETTINGS_ENTRIES: readonly Entry[] = [
   {
     id: "startupJoinTimeout", place: launching, parent: "autoRestart", when: (c) => c.s.autoRestartOnCrash,
     label: "settings.startupWindowTimeout", hint: "settings.startupWindowTimeoutHint", field: "startupWindowTimeoutS",
-    control: { kind: "number", min: 30, max: 900, step: 15, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["starting", "joining", "loading", "window", "timeout", "startup", "seconds"],
+    control: { kind: "number", min: 1, max: 3600, step: 1, unit: "settings.unit.seconds", short: "settings.unit.s" }, aliases: ["starting", "joining", "loading", "window", "timeout", "startup", "seconds"],
   },
   { id: "breaker", place: launching, label: "settings.breaker", more: "settings.breakerHint", field: ["breakerMax", "breakerWindowMin"], control: CUSTOM, aliases: ["breaker", "retries", "tries"] },
   {

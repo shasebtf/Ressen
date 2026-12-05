@@ -4079,15 +4079,15 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
     if let Some(r) = patch.auto_rejoin { v.auto_rejoin = r }
     if let Some(skip) = patch.auto_rejoin_skip_wait { v.auto_rejoin_skip_wait = skip }
     if let Some(d) = patch.auto_rejoin_delay_ms {
-        if !(2_000..=60_000).contains(&d) {
-            return Err(AppError::Invalid(tr!("The auto-rejoin delay must be between 2 and 60 seconds.")));
+        if !(0..=180_000).contains(&d) {
+            return Err(AppError::Invalid(tr!("The auto-rejoin delay must be between 0 and 180 seconds.")));
         }
         v.auto_rejoin_delay_ms = d;
     }
     if let Some(r) = patch.auto_restart_on_crash { v.auto_restart_on_crash = r }
     if let Some(timeout) = patch.startup_window_timeout_s {
-        if !(30..=900).contains(&timeout) {
-            return Err(AppError::Invalid(tr!("The no-window startup timeout must be between 30 and 900 seconds.")));
+        if !(1..=3600).contains(&timeout) {
+            return Err(AppError::Invalid(tr!("The no-window startup timeout must be between 1 and 3600 seconds.")));
         }
         v.startup_window_timeout_s = timeout;
     }
@@ -4098,8 +4098,8 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
         v.breaker_max = n;
     }
     if let Some(m) = patch.breaker_window_min {
-        if !(1..=240).contains(&m) {
-            return Err(AppError::Invalid(tr!("The restart window must be between 1 minute and 4 hours.")));
+        if !(1..=1440).contains(&m) {
+            return Err(AppError::Invalid(tr!("The restart window must be between 1 and 1440 minutes (24 hours).")));
         }
         v.breaker_window_min = m;
     }
@@ -4200,8 +4200,8 @@ pub(crate) fn set_settings(app: &AppHandle, s: &App, patch: SettingsPatch) -> Re
     if let Some(r) = patch.rolimons_values { v.rolimons_values = r }
     if let Some(c) = patch.clean_logs { v.clean_logs = c }
     if let Some(d) = patch.launch_delay_ms {
-        if !(2_000..=60_000).contains(&d) {
-            return Err(AppError::Invalid(tr!("The launch delay must be between 2 and 60 seconds.")));
+        if !(1_000..=28_800_000).contains(&d) {
+            return Err(AppError::Invalid(tr!("The launch delay must be between 1 and 28800 seconds (8 hours).")));
         }
         v.launch_delay_ms = d;
     }
